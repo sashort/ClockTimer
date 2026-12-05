@@ -157,6 +157,8 @@
         #tripEventSyncPromise;
 
         #completedTripQueue = [];
+        #completedTripsMemoryOnly = false;
+        #temporaryTripChangesPending = false;
         #syncUserId;
         #completedTripsRestored = false;
         #completedTripSyncPromise;
@@ -3228,6 +3230,7 @@
         }
 
         #setOffline(detail = {}) {
+            if (this.#pendingTripEvents.some(event => !event.synced)) this.#temporaryTripChangesPending = true;
             const previousNetworkStatus =
                 this.networkStatus;
 
@@ -3709,6 +3712,7 @@
             this.#pendingTripEvents.push(
                 queued
             );
+            if (this.#connectionState !== "connected") this.#temporaryTripChangesPending = true;
 
             return queued;
         }
@@ -3831,6 +3835,8 @@
                     event =>
                         event.synced !== true
                 );
+            this.#temporaryTripChangesPending = false;
+            this.#emitClockTimerEvent("tripRecoveryStatusChanged");
         }
 
         async #restoreCompletedTrips() {
@@ -3840,8 +3846,9 @@
             if (!store) throw new Error("Asynchronous storage is unavailable.");
             const saved = await store.getItem(key);
             const trips = typeof saved === "string" ? JSON.parse(saved || "[]") : saved;
-            if (Array.isArray(trips)) this.#completedTripQueue = [...trips.filter(trip =>
-                trip?.payload?.clientToken && Array.isArray(trip.events)), ...this.#completedTripQueue];
+            if (Array.isArray(trips)) this.#completedTripQueue = [...new Map([...trips, ...this.#completedTripQueue]
+                .filter(trip => trip?.payload?.clientToken && Array.isArray(trip.events))
+                .map(trip => [trip.payload.clientToken, trip])).values()];
         }
 
         async #saveCompletedTrips() {
@@ -3849,11 +3856,46 @@
             const key = this.getAttribute("offline-trip-storage-key");
             if (!key) return true;
             await this.#completedTripsReady;
+            let persisted = false;
             try {
-                if (!globalThis.WMOFPersistence) return false;
-                await globalThis.WMOFPersistence.setItem(key, this.#completedTripQueue);
-                return true;
-            } catch {return false;}
+                const store = globalThis.WMOFPersistence;
+                if (store?.setRecoveryItem) persisted = await store.setRecoveryItem(key, this.#completedTripQueue);
+                else if (store) {await store.setItem(key, this.#completedTripQueue); persisted = true;}
+            } catch {}
+            this.#completedTripsMemoryOnly = !persisted && this.#completedTripQueue.length > 0;
+            this.#emitClockTimerEvent("tripRecoveryStatusChanged");
+            return persisted;
+        }
+
+        get hasTemporaryTripChanges() {
+            return this.#completedTripsMemoryOnly && this.#completedTripQueue.length > 0 ||
+                (this.#temporaryTripChangesPending || this.#connectionState !== "connected") && this.#pendingTripEvents.some(event => !event.synced);
+        }
+
+        get hasPendingTripChanges() {
+            return this.#pendingTripEvents.some(event => !event.synced) || this.#completedTripQueue.some(trip =>
+                trip.userId === undefined || trip.userId === this.#syncUserId);
+        }
+
+        get temporaryTripAction() {
+            const queued = this.#pendingTripEvents.filter(event => !event.synced);
+            const trip = this.#completedTripQueue.at(-1);
+            const event = queued.at(-1) || trip?.events?.at(-1);
+            const start = [...queued, ...(trip?.log?.events || []), ...this.#stateEvents()].find(candidate =>
+                candidate.event === "interval.started" && candidate.value?.intervalKey === event?.value?.intervalKey);
+            return {event: event?.event, previousTripUnsaved: Boolean(this.#completedTripsMemoryOnly && this.#completedTripQueue.length > 0),
+                type: event?.record?.type || start?.value?.type || event?.value?.type,
+                breakType: event?.record?.otherAttributes?.breakType || start?.value?.attributes?.breakType};
+        }
+
+        async retryTemporaryTripChanges() {
+            // Retry outside user transactions so a full disk cannot lock controls.
+            if (this.#stateTransaction || this.#observerOnly) return false;
+            if (this.#completedTripsMemoryOnly) await this.#saveCompletedTrips();
+            return this.#protectedSync(async () => {
+                if (this.#hasStartProperties()) await this.#syncTripEvents();
+                else await this.#syncCompletedTrips();
+            });
         }
 
         #localLogEvents(snapshot) {
@@ -3921,6 +3963,8 @@
 
         async #flushCompletedTrips() {
             await this.#completedTripsReady;
+            // Account settings may have loaded a legacy queue after startup.
+            await this.#restoreCompletedTrips();
             let uploaded = false;
             for (const originalTrip of [...this.#completedTripQueue]) {
                 const trip = structuredClone(originalTrip);
@@ -3936,7 +3980,7 @@
                     trip.payload.scheduledStartTime=new Date(midnight+scheduled).toISOString();
                     if(!/^\d{4}-\d\d-\d\d[T ]/.test(trip.payload.startTime||''))trip.payload.startTime=start.timestamp;
                 }
-                if (!(await this.#saveCompletedTrips())) throw new Error("The offline trip checkpoint could not be saved.");
+                await this.#saveCompletedTrips();
                 if (!Number.isInteger(trip.tripId)) {
                     const data = await this.#apiRequest("trips", {
                         method: "POST", csrf: true, body: trip.payload
@@ -3952,7 +3996,7 @@
                     });
                 }
                 trip.pending = false;
-                if (!(await this.#saveCompletedTrips())) throw new Error("The offline trip checkpoint could not be saved.");
+                await this.#saveCompletedTrips();
                 for (const event of trip.events) {
                     if (event.synced) continue;
                     const data = await this.#apiRequest("trip-events", {
@@ -3975,7 +4019,7 @@
                         });
                     }
                     event.synced = true;
-                    if (!(await this.#saveCompletedTrips())) throw new Error("The offline trip checkpoint could not be saved.");
+                    await this.#saveCompletedTrips();
                 }
                 if (trip.deleted) {
                     try {
@@ -3989,7 +4033,7 @@
                     }
                 }
                 this.#completedTripQueue = this.#completedTripQueue.filter(item => item !== trip);
-                if (!(await this.#saveCompletedTrips())) throw new Error("The offline trip checkpoint could not be saved.");
+                await this.#saveCompletedTrips();
                 uploaded = true;
             }
             if (uploaded) this.#emitClockTimerEvent("completedTripsSynced", {synced: true});
@@ -6564,10 +6608,9 @@
                     events: this.#pendingTripEvents.map(({event, timestamp, scheduledStartTime, value, clientToken, synced}) =>
                         ({event, timestamp, scheduledStartTime, value, clientToken, synced}))
                 }];
-                if (!(await this.#saveCompletedTrips())) {
-                    this.#completedTripQueue = this.#completedTripQueue.slice(0, -1);
-                    throw new Error("The completed trip could not be buffered locally. Free browser storage and try again.");
-                }
+                // The in-memory queue remains available even when the browser
+                // cannot write a recovery copy. Never discard the completed trip.
+                await this.#saveCompletedTrips();
             }
             const tripId = this.#tripId;
             if (!this.#clearLocal()) throw new Error("The completed trip could not be reset.");

@@ -50,6 +50,22 @@
             }
             return this.commit([[key, value]]);
         }
+        setRecoveryItem(key, value) {
+            // A recovery checkpoint must not roll back an otherwise valid trip
+            // transition. Keep the latest copy in memory if the disk is full.
+            // Bypass transactional staging/retries: the caller tracks durability
+            // and retries this checkpoint without holding the interaction lock.
+            const snapshot = structuredClone(value);
+            const work = this.#queue.then(async () => {
+                let persisted = false;
+                try {await this.#ready; await this.#request("batch", undefined, [[key, snapshot]]); persisted = true;}
+                catch {}
+                this.#cache.set(key, snapshot);
+                return persisted;
+            });
+            this.#queue = work.catch(() => {});
+            return work;
+        }
         commit(entries, signal) {
 
             const work = this.#queue.then(async () => {

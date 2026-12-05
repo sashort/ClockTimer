@@ -195,6 +195,7 @@ jobs:
           node tests/dst-timeline.mjs
           node tests/dst-completion.mjs
           node tests/async-persistence.mjs
+          node tests/app-state-transactions.mjs --offline-cloud-rollback
           node tests/vosk-phrase-list-compiler.mjs
           node tests/spoken-duration.mjs
           node tests/spoken-time.mjs
@@ -319,6 +320,7 @@ jobs:
       - run: node scripts/ci-browser-resume.cjs node tests/hamburger-menu-coverage-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/mic-modal-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/clock-timer-cadence-recovery-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/trip-storage-recovery-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/trip-log-splitter-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/trip-log-downtime-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/trip-log-down-filters-browser.cjs

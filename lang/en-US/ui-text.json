@@ -7582,6 +7582,76 @@
       "id": "d8a00001-0000-4000-8000-000000000003",
       "text": "Tap Custom above to sync with these dates.",
       "default": "Tap Custom above to sync with these dates."
+    },
+    "d8b00001-0000-4000-8000-000000000001": {
+      "id": "d8b00001-0000-4000-8000-000000000001",
+      "text": "Trip start acknowledged, not saved",
+      "default": "Trip start acknowledged, not saved"
+    },
+    "d8b00001-0000-4000-8000-000000000002": {
+      "id": "d8b00001-0000-4000-8000-000000000002",
+      "text": "Trip end acknowledged, not saved",
+      "default": "Trip end acknowledged, not saved"
+    },
+    "d8b00001-0000-4000-8000-000000000003": {
+      "id": "d8b00001-0000-4000-8000-000000000003",
+      "text": "Break start acknowledged, not saved",
+      "default": "Break start acknowledged, not saved"
+    },
+    "d8b00001-0000-4000-8000-000000000004": {
+      "id": "d8b00001-0000-4000-8000-000000000004",
+      "text": "Break end acknowledged, not saved",
+      "default": "Break end acknowledged, not saved"
+    },
+    "d8b00001-0000-4000-8000-000000000005": {
+      "id": "d8b00001-0000-4000-8000-000000000005",
+      "text": "Short break start acknowledged, not saved",
+      "default": "Short break start acknowledged, not saved"
+    },
+    "d8b00001-0000-4000-8000-000000000006": {
+      "id": "d8b00001-0000-4000-8000-000000000006",
+      "text": "Short break end acknowledged, not saved",
+      "default": "Short break end acknowledged, not saved"
+    },
+    "d8b00001-0000-4000-8000-000000000007": {
+      "id": "d8b00001-0000-4000-8000-000000000007",
+      "text": "Lunch start acknowledged, not saved",
+      "default": "Lunch start acknowledged, not saved"
+    },
+    "d8b00001-0000-4000-8000-000000000008": {
+      "id": "d8b00001-0000-4000-8000-000000000008",
+      "text": "Lunch end acknowledged, not saved",
+      "default": "Lunch end acknowledged, not saved"
+    },
+    "d8b00001-0000-4000-8000-000000000009": {
+      "id": "d8b00001-0000-4000-8000-000000000009",
+      "text": "Down time start acknowledged, not saved",
+      "default": "Down time start acknowledged, not saved"
+    },
+    "d8b00001-0000-4000-8000-00000000000a": {
+      "id": "d8b00001-0000-4000-8000-00000000000a",
+      "text": "Down time end acknowledged, not saved",
+      "default": "Down time end acknowledged, not saved"
+    },
+    "d8b00001-0000-4000-8000-00000000000b": {
+      "id": "d8b00001-0000-4000-8000-00000000000b",
+      "text": "Down time cancellation acknowledged, not saved",
+      "default": "Down time cancellation acknowledged, not saved"
+    },
+    "d8b00001-0000-4000-8000-00000000000c": {
+      "id": "d8b00001-0000-4000-8000-00000000000c",
+      "text": "Changes acknowledged, not saved",
+      "default": "Changes acknowledged, not saved"
+    },
+    "d8b00001-0000-4000-8000-00000000000d": {
+      "id": "d8b00001-0000-4000-8000-00000000000d",
+      "text": "Keep this page open. Retrying save…",
+      "default": "Keep this page open. Retrying save…"
+    },
+    "d8b00001-0000-4000-8000-00000000000e": {
+      "id": "d8b00001-0000-4000-8000-00000000000e",
+      "text": "Trip end and next start acknowledged, not saved",
+      "default": "Trip end and next start acknowledged, not saved"
     }
   }
 }

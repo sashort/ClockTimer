@@ -119,6 +119,42 @@ window.eval(appSource);
 
 const settle=()=>new Promise(resolve=>setTimeout(resolve,150));await settle();
 const timer=window.document.querySelector('#clockTimer');
+if(process.argv.includes('--offline-cloud-rollback')) {
+ await timer.connect('test','test');await settle();
+ await timer.start({standardTimeMilliseconds:600000});window.__testTime+=60000;await settle();
+ const cloud=window.document.querySelector('#scopeConnectionButton');assert.equal(timer.networkStatus,'online');assert.equal(cloud.hidden,true);
+ const fetch=window.fetch,save=storage.setItem.bind(storage);
+ window.fetch=async()=>{throw new TypeError('Network unavailable');};
+ await timer.stop();await settle();
+ storage.setItem=(key,value)=>key===timer.getAttribute('offline-trip-storage-key')?Promise.reject(new Error('Disk write failed')):save(key,value);
+ const result=await window.WMOFCoordinator.run('reset-completed-offline',()=>timer.resetCompletedTrip());await settle();
+ assert.equal(result.synced,false);assert.equal(timer.status,'ready');assert.equal(timer.networkStatus,'offline');
+ assert.equal(cloud.hidden,false,'memory fallback retains a visible offline cloud');
+ assert.equal(cloud.dataset.cloudState,'offline');assert.equal(cloud.disabled,false,'offline cloud remains usable for retry');
+ const warning=window.document.querySelector('.trip-recovery-warning');
+ assert.equal(warning.hidden,false);assert.match(warning.textContent,/Trip end acknowledged, not saved/);
+ assert.equal(window.document.querySelector('.persistence-status').hidden,true,'storage failure does not revert trip completion');
+ assert(await window.WMOFCoordinator.run('start-next-offline',()=>timer.start({standardTimeMilliseconds:600000})));
+ await settle();assert.match(warning.textContent,/Trip end and next start acknowledged, not saved/);
+ window.__testTime+=10000;
+ assert(await window.WMOFCoordinator.run('start-break-offline',()=>timer.startInterval('break',60000,{breakType:'short'},10000,10000)));
+ await settle();assert.match(warning.textContent,/Short break start acknowledged, not saved/);
+ assert.equal(timer.getActiveIntervalState().phase,'start-buffer');
+ window.__testTime+=2000;
+ assert(await window.WMOFCoordinator.run('end-break-offline',()=>timer.endInterval()));
+ await settle();assert.match(warning.textContent,/Short break end acknowledged, not saved/);
+ window.__testTime+=10000;
+ assert(await window.WMOFCoordinator.run('start-down-offline',()=>timer.startInterval('down')));
+ await settle();assert.match(warning.textContent,/Down time start acknowledged, not saved/);
+ window.__testTime+=10000;
+ assert(await window.WMOFCoordinator.run('cancel-down-offline',()=>timer.cancelInterval()));
+ await settle();assert.match(warning.textContent,/Down time cancellation acknowledged, not saved/);
+ window.fetch=fetch;storage.setItem=save;await timer.connect('test','test');await settle();
+ assert.equal(cloud.hidden,true,'successful reconnection restores normal cloud visibility');
+ assert.equal(warning.hidden,true,'server confirmation clears the temporary-save warning');
+ console.log('PASS low-storage trip completion, next start, buffered Break/Down transitions, action captions, offline cloud and reconnect');
+ await storage.flush();window.happyDOM.abort();process.exit(0);
+}
 if(process.argv.includes('--vosk-alternatives')) {
  await window.WMOFActions.handleSpeechRuntimeStarted();window.document.querySelector('#speechMicBar').isOpen=true;await settle();
  const loginOwner=window.SpeechMenu.testBegin();

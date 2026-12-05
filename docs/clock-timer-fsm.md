@@ -641,3 +641,27 @@ Official percentages still require a completed trip.
 Deleting the active trip transitions to Ready and clears pending interval state.
 `trip_completed` is false for deletion/reset, so the avatar returns to idle without
 finish/confetti. A normal trip stop retains its completed state and celebration.
+
+## Storage failures during trip transitions
+
+The completed-trip recovery queue is device data, not an account setting. Old
+account-settings copies merge into the device queue by client token; a newer
+device checkpoint takes precedence. Legacy copies retire only after a durable
+replacement exists. Uploads remain idempotent across interrupted checkpoints.
+
+Trip, Break, Lunch and Down transitions keep their accepted model state when a
+recovery checkpoint cannot be written. Completed trips remain in a memory queue,
+separate from the next trip. Checkpoint failure never blocks upload or discards
+the queue. Server validation failures still reject invalid commands.
+
+A warning below the mode header identifies the latest action as acknowledged,
+not saved. A memory-only trip end followed by a new trip uses the combined trip
+end/next start caption. The banner wraps without shrinking text, reserves its own
+header space, and stays amber during Down. Buffers continue from their original
+boundaries. Keep-page-open protection remains until memory-only changes are safe.
+
+Pending data retries every 15 seconds and when the browser reports reconnection,
+without overlapping a retry or a locked user command. This includes both durable
+queued trips and memory-only changes. Explicit logout and settings-only embeds
+do not reconnect automatically. A successful session handshake alone does not
+hide a warning for changes still awaiting acknowledgement.

@@ -693,6 +693,54 @@
         PERMISSION_DEVELOPER;
 
     const app = $("#app");
+    const tripRecoveryWarning = document.createElement("div");
+    tripRecoveryWarning.className = "trip-recovery-warning";
+    tripRecoveryWarning.hidden = true;
+    tripRecoveryWarning.setAttribute("role", "status");
+    tripRecoveryWarning.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20Z"/><path d="M12 9v5"/><circle cx="12" cy="17" r=".7"/></svg><div><strong></strong><span></span></div>';
+    app.querySelector(".app-header")?.append(tripRecoveryWarning);
+    const tripRecoveryText = number => globalThis.WMOFLanguagePack.text("d8b00001-0000-4000-8000-" + number.toString(16).padStart(12, "0"));
+    function refreshTripRecoveryWarning() {
+        const visible = clockTimer.hasTemporaryTripChanges;
+        if (visible && tripRecoveryWarning.hidden) {
+            app.style.setProperty("--trip-recovery-header-height", app.querySelector(".app-header").getBoundingClientRect().height + "px");
+        }
+        tripRecoveryWarning.hidden = !visible;
+        app.toggleAttribute("data-trip-recovery", visible);
+        if (!visible) return;
+        const action = clockTimer.temporaryTripAction, end = action.event === "interval.ended";
+        const caption = action.event === "trip.started" ? (action.previousTripUnsaved ? 14 : 1) : action.event === "trip.stopped" ? 2 :
+            action.event === "interval.deleted" && action.type === "down" ? 11 :
+            ["interval.started", "interval.ended"].includes(action.event) ?
+                action.type === "down" ? (end ? 10 : 9) : action.type === "lunch" ? (end ? 8 : 7) :
+                    ["short", "short-break"].includes(action.breakType) ? (end ? 6 : 5) : (end ? 4 : 3) : 12;
+        const title = tripRecoveryWarning.querySelector("strong"), reminder = tripRecoveryWarning.querySelector("span");
+        const text = tripRecoveryText(caption);
+        if (title.textContent !== text) title.textContent = text;
+        const reminderText = tripRecoveryText(13);
+        if (reminder.textContent !== reminderText) reminder.textContent = reminderText;
+        app.style.setProperty("--trip-recovery-warning-height", Math.ceil(tripRecoveryWarning.getBoundingClientRect().height) + "px");
+    }
+    const tripRecoveryResize = new ResizeObserver(() => {
+        if (!tripRecoveryWarning.hidden) app.style.setProperty("--trip-recovery-warning-height", Math.ceil(tripRecoveryWarning.getBoundingClientRect().height) + "px");
+    });
+    tripRecoveryResize.observe(tripRecoveryWarning);
+    for (const name of ["uiStateChanged", "networkStatusChanged", "tripRecoveryStatusChanged", "completedTripsSynced"]) {
+        clockTimer.addEventListener(name, refreshTripRecoveryWarning);
+    }
+    let tripRecoveryRetrying = false;
+    async function retryTemporaryTripChanges() {
+        if (document.documentElement.dataset.clocktimerAppReady !== "true" || settingsOnlyPage || deliberatelyLoggedOut || tripRecoveryRetrying || !clockTimer.hasPendingTripChanges || globalThis.WMOFCoordinator?.lockCount) return;
+        tripRecoveryRetrying = true;
+        try {await clockTimer.retryTemporaryTripChanges();} catch {}
+        finally {tripRecoveryRetrying = false; refreshTripRecoveryWarning();}
+    }
+    setInterval(retryTemporaryTripChanges, 15000);
+    window.addEventListener("online", retryTemporaryTripChanges);
+    window.addEventListener("beforeunload", event => {
+        if (!clockTimer.hasTemporaryTripChanges) return;
+        event.preventDefault(); event.returnValue = "";
+    });
     // A portal identity change also changes this tab's PHP session. Reload
     // before its old account state can submit work under the new identity.
     const accountIdentityChannel = typeof BroadcastChannel === 'function'
@@ -9061,7 +9109,10 @@
         syncScopeConnectionCloud(networkStatus);
 
         if (offline) {
-            if (!speechEditorPreview && !loginIsOpen()) {
+            // Once logged in, keep offline trip controls available. Reauthentication
+            // remains available explicitly from the cloud instead of interrupting
+            // every failed background save with a modal login prompt.
+            if (!loginConfirmedThisLoad && !speechEditorPreview && !loginIsOpen()) {
                 showInitialLoginDialog();
             }
             return;

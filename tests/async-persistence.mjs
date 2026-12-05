@@ -109,4 +109,12 @@ context.self.onmessage({data: {id: 2, operation: 'batch', value: [['three', 3]]}
 await tick(); pending[1].error = new Error('Quota exceeded'); pending[1].onabort(); await tick();
 assert.match(replies[1].error, /Quota exceeded/);
 console.log('PASS asynchronous persistence, atomic acknowledgements, optimistic acceptance, chain rollback, dependent cancellation and late callbacks');
+worker.fail=true;
+assert.equal(await store.setRecoveryItem('completed-trips',[{id:1}]),false,'failed checkpoint reports memory-only durability');
+assert.deepEqual(store.peek('completed-trips'),[{id:1}],'failed checkpoint retains its memory copy');
+assert.equal(worker.values.has('completed-trips'),false,'memory fallback does not claim durable storage');
+worker.fail=false;
+assert.equal(await store.setRecoveryItem('completed-trips',store.peek('completed-trips')),true,'recovery can checkpoint once storage returns');
+assert.deepEqual(worker.values.get('completed-trips'),[{id:1}]);
+console.log('PASS recovery checkpoint memory fallback and later durable retry without transaction rollback');
 await window.happyDOM.close();
