@@ -62,6 +62,13 @@ const fixture=require('./order-filler-master-fixture.cjs');
   assert.equal(await p.evaluate(()=>clockTimer.uiState.trip_active),true,'the next trip remains running after recovery');
   assert.equal(await p.evaluate(()=>{const event=new Event('beforeunload',{cancelable:true});return dispatchEvent(event);}),true,'saved state no longer guards unload');
   await p.evaluate(()=>{
+   window.recoveryMutations=0;
+   window.recoveryObserver=new MutationObserver(records=>recoveryMutations+=records.length);
+   recoveryObserver.observe(document.querySelector('.trip-recovery-warning'),{attributes:true,childList:true,subtree:true,characterData:true});
+  });
+  await p.clock.runFor(2200);
+  assert.equal(await p.evaluate(()=>{recoveryObserver.disconnect();return recoveryMutations;}),0,'normal ticks must not churn the hidden recovery warning DOM');
+  await p.evaluate(()=>{
    window.recoveryCaption={event:'trip.started',previousTripUnsaved:true};
    Object.defineProperty(clockTimer,'hasTemporaryTripChanges',{configurable:true,get:()=>true});
    Object.defineProperty(clockTimer,'temporaryTripAction',{configurable:true,get:()=>recoveryCaption});

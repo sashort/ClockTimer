@@ -1448,7 +1448,7 @@
             return true;
         }
 
-        #emitClockTimerEvent(name, detail = {}, { cancelable = false } = {}) {
+        #emitClockTimerEvent(name, detail = {}, { cancelable = false, uiState = true } = {}) {
             if (!this.#eventsReady) {
                 return true;
             }
@@ -1464,7 +1464,7 @@
                 cancelable
             }));
 
-            if (!this.#configuring && name !== "uiStateChanged") {
+            if (uiState && !this.#configuring && name !== "uiStateChanged") {
                 this.#emitUIState(name, detail?.summary);
             }
 
@@ -3835,8 +3835,9 @@
                     event =>
                         event.synced !== true
                 );
-            this.#temporaryTripChangesPending = false;
-            this.#emitClockTimerEvent("tripRecoveryStatusChanged");
+            const wasTemporary = this.#temporaryTripChangesPending;
+            this.#temporaryTripChangesPending = wasTemporary && this.#pendingTripEvents.length > 0;
+            if (wasTemporary !== this.#temporaryTripChangesPending) this.#emitClockTimerEvent("tripRecoveryStatusChanged", {}, {uiState:false});
         }
 
         async #restoreCompletedTrips() {
@@ -3862,8 +3863,9 @@
                 if (store?.setRecoveryItem) persisted = await store.setRecoveryItem(key, this.#completedTripQueue);
                 else if (store) {await store.setItem(key, this.#completedTripQueue); persisted = true;}
             } catch {}
+            const wasMemoryOnly = this.#completedTripsMemoryOnly;
             this.#completedTripsMemoryOnly = !persisted && this.#completedTripQueue.length > 0;
-            this.#emitClockTimerEvent("tripRecoveryStatusChanged");
+            if (wasMemoryOnly !== this.#completedTripsMemoryOnly) this.#emitClockTimerEvent("tripRecoveryStatusChanged", {}, {uiState:false});
             return persisted;
         }
 
@@ -3890,7 +3892,7 @@
 
         async retryTemporaryTripChanges() {
             // Retry outside user transactions so a full disk cannot lock controls.
-            if (this.#stateTransaction || this.#observerOnly) return false;
+            if (this.#stateTransaction || this.#observerOnly || this.#tripEventSyncPromise || this.#completedTripSyncPromise) return false;
             if (this.#completedTripsMemoryOnly) await this.#saveCompletedTrips();
             return this.#protectedSync(async () => {
                 if (this.#hasStartProperties()) await this.#syncTripEvents();

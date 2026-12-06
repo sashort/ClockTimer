@@ -701,12 +701,12 @@
     app.querySelector(".app-header")?.append(tripRecoveryWarning);
     const tripRecoveryText = number => globalThis.WMOFLanguagePack.text("d8b00001-0000-4000-8000-" + number.toString(16).padStart(12, "0"));
     function refreshTripRecoveryWarning() {
-        const visible = clockTimer.hasTemporaryTripChanges;
+        const visible = Boolean(clockTimer.hasTemporaryTripChanges);
         if (visible && tripRecoveryWarning.hidden) {
             app.style.setProperty("--trip-recovery-header-height", app.querySelector(".app-header").getBoundingClientRect().height + "px");
         }
-        tripRecoveryWarning.hidden = !visible;
-        app.toggleAttribute("data-trip-recovery", visible);
+        if (tripRecoveryWarning.hidden === visible) tripRecoveryWarning.hidden = !visible;
+        if (app.hasAttribute("data-trip-recovery") !== visible) app.toggleAttribute("data-trip-recovery", visible);
         if (!visible) return;
         const action = clockTimer.temporaryTripAction, end = action.event === "interval.ended";
         const caption = action.event === "trip.started" ? (action.previousTripUnsaved ? 14 : 1) : action.event === "trip.stopped" ? 2 :
@@ -719,10 +719,14 @@
         if (title.textContent !== text) title.textContent = text;
         const reminderText = tripRecoveryText(13);
         if (reminder.textContent !== reminderText) reminder.textContent = reminderText;
-        app.style.setProperty("--trip-recovery-warning-height", Math.ceil(tripRecoveryWarning.getBoundingClientRect().height) + "px");
+        const height = Math.ceil(tripRecoveryWarning.getBoundingClientRect().height) + "px";
+        if (app.style.getPropertyValue("--trip-recovery-warning-height") !== height) app.style.setProperty("--trip-recovery-warning-height", height);
     }
     const tripRecoveryResize = new ResizeObserver(() => {
-        if (!tripRecoveryWarning.hidden) app.style.setProperty("--trip-recovery-warning-height", Math.ceil(tripRecoveryWarning.getBoundingClientRect().height) + "px");
+        if (!tripRecoveryWarning.hidden) {
+            const height = Math.ceil(tripRecoveryWarning.getBoundingClientRect().height) + "px";
+            if (app.style.getPropertyValue("--trip-recovery-warning-height") !== height) app.style.setProperty("--trip-recovery-warning-height", height);
+        }
     });
     tripRecoveryResize.observe(tripRecoveryWarning);
     for (const name of ["uiStateChanged", "networkStatusChanged", "tripRecoveryStatusChanged", "completedTripsSynced"]) {

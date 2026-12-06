@@ -1918,7 +1918,9 @@ if(process.argv.includes('--down-break')) {
      assert.equal(timer.getActiveIntervalState()?.intervalType,type,choice+' starts from Down via '+mode);
      assert.equal(stored.filter(e=>e.event==='interval.started').length,starts+1,'break starts exactly once: '+JSON.stringify(stored));
      assert.equal(stored.filter(e=>e.event==='interval.ended'&&e.value.intervalKey===down.intervalKey).length,1,'Down ends exactly once');
-     assert.equal(window.WMOFCoordinator.lockCount,0);
+      const handoffDeadline=Date.now()+2000;
+      while(window.WMOFCoordinator.lockCount&&Date.now()<handoffDeadline)await new Promise(resolve=>setTimeout(resolve,20));
+      assert.equal(window.WMOFCoordinator.lockCount,0,JSON.stringify({choice,mode,pending:window.WMOFCoordinator.pending,errors,consoleErrors}));
      await say('break end okay');assert(!timer.getActiveIntervalState(),'ending the break resumes the trip');
    }
  }
