@@ -9,9 +9,10 @@ function reusable({before,after,changed,referenced=()=>false}){
  if(normalizeWorkflow(before)!==normalizeWorkflow(after))return [];
  const list=commands(after),entries=new Set(list.map(c=>c.split(' ')[1]));
  const infrastructure=new Set([workflow,'scripts/ci-browser-resume.cjs','tests/ci-browser-resume.cjs']);
+ const metadata=file=>infrastructure.has(file)||/^docs\/.*\.md$/.test(file);
  const entrypoint=file=>entries.has(file)||normalizeWorkflow(after).includes('node '+file);
- if(changed.some(f=>!infrastructure.has(f)&&!entrypoint(f)))return [];
- return list.filter(c=>!changed.includes(c.split(' ')[1])&&!changed.some(f=>!infrastructure.has(f)&&referenced(f,c)));
+ if(changed.some(f=>!metadata(f)&&!entrypoint(f)))return [];
+ return list.filter(c=>!changed.includes(c.split(' ')[1])&&!changed.some(f=>!metadata(f)&&referenced(f,c)));
 
 }
 module.exports={normalizeWorkflow,commands,reusable};
