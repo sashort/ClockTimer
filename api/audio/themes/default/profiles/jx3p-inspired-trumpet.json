@@ -821,23 +821,23 @@
         {
           "offset": "1.04",
           "tone": "D#3",
-          "length": "1/2",
+          "length": "1 1/4",
           "dynamic": "ff",
           "instrument": "jx3p-inspired-trumpet"
         }
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/53425f53441de375291754bd.wav",
-          "key": "53425f53441de375291754bd"
+          "url": "api/audio/wav/fef7e621b0422b4ba009962e.wav",
+          "key": "fef7e621b0422b4ba009962e"
         },
         "0.8": {
-          "url": "api/audio/wav/99337c250954cc998248f53c.wav",
-          "key": "99337c250954cc998248f53c"
+          "url": "api/audio/wav/551878a3eb588fba2d51e697.wav",
+          "key": "551878a3eb588fba2d51e697"
         },
         "1.2": {
-          "url": "api/audio/wav/7520367db1d07fadfec7c0c7.wav",
-          "key": "7520367db1d07fadfec7c0c7"
+          "url": "api/audio/wav/ffc81d2e95f3fa79907c56a8.wav",
+          "key": "ffc81d2e95f3fa79907c56a8"
         }
       },
       "speechStartSeconds": null,

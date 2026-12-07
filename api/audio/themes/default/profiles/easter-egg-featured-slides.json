@@ -821,23 +821,23 @@
         {
           "offset": "1.04",
           "tone": "D#3",
-          "length": "1/2",
+          "length": "1 1/4",
           "dynamic": "ff",
           "instrument": "easter-egg-featured-slides"
         }
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/2d95c2a0b65c8de4a015d96b.wav",
-          "key": "2d95c2a0b65c8de4a015d96b"
+          "url": "api/audio/wav/75716c5d9fbfcc2746e5990d.wav",
+          "key": "75716c5d9fbfcc2746e5990d"
         },
         "0.8": {
-          "url": "api/audio/wav/bbab78a6172c08120bf9d8bd.wav",
-          "key": "bbab78a6172c08120bf9d8bd"
+          "url": "api/audio/wav/da552dcc11809f5226c4ec84.wav",
+          "key": "da552dcc11809f5226c4ec84"
         },
         "1.2": {
-          "url": "api/audio/wav/4b59774dff462ffb38d12870.wav",
-          "key": "4b59774dff462ffb38d12870"
+          "url": "api/audio/wav/88cace5fb89d461929fb21f7.wav",
+          "key": "88cace5fb89d461929fb21f7"
         }
       },
       "speechStartSeconds": null,

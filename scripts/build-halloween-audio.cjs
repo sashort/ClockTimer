@@ -25,5 +25,6 @@ const aliases={
  '10-mic-on':['microphone-activated'],'11-mic-off':['microphone-deactivated'],
  '12-speech-rejected':['speech-rejected'],'13-drop-in-message':['observer-message']};
 for(const cue of cues.cues){const events=arrangement(cue.events,cues.instruments,'halloween-cue-');const gain=cues.reports.find(r=>r.id===cue.id&&r.speed===1).gain;for(const name of aliases[cue.id])songs[name]={bpm:120,instrument:events[0].instrument,events,seasonalGain:gain};}
+songs['trip-resumed-automatically']=read('api/audio/instruments/auto-resume-cues.json').scores.halloween;
 fs.writeFileSync(path.join(root,'api/audio/halloween.json'),JSON.stringify({instruments,songs,touchtones:{notes:first.map(e=>e.tone),pulseGain:.4,attackSeconds:.008,releaseSeconds:score.instruments['finale-pulse'].envelope.release,timeoutSeconds:1},opening:{cue:'keypad-open',instrument:'halloween-keypad-bell',note:'D4',naturalDecay:true}},null,2)+'\n');
 console.log('Built '+Object.keys(songs).length+' Halloween event mappings, bell opening and single opening-string start chord.');

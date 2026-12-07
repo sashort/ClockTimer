@@ -1901,6 +1901,8 @@ if(process.argv.includes('--down-break')) {
        window.document.querySelector('#breakDialog [data-break-type="'+choice.replace(' ','-')+'"]').click();await settle();
        assert.equal(timer.getActiveIntervalState().intervalKey,down.intervalKey,'choosing a type keeps Down until OK');
        window.document.querySelector('#breakTypeOK').click();await settle();
+       assert(window.document.querySelector('#downBreakBufferDialog').open);
+       await window.WMOFActions.confirmDownBreakBuffer(true);await settle();
      } else if(mode==='separate') {
        await say('break start');assert(window.document.querySelector('#breakDialog').open);
        await say(choice);assert.equal(timer.getActiveIntervalState().intervalKey,down.intervalKey,'spoken type waits for OK');
@@ -1929,6 +1931,28 @@ if(process.argv.includes('--down-break')) {
  assert.equal(timer.getActiveIntervalState().intervalKey,down.intervalKey,'canceling the chooser preserves Down');
  assert.equal(window.WMOFCoordinator.lockCount,0);assert.deepEqual(consoleErrors,[]);assert.deepEqual(errors,[]);
  console.log('PASS Down to Break/Short Break/Lunch via pointer, separate, chained and incremental commands; cancel preserves Down');
+ await window.happyDOM.close();process.exit(0);
+}
+if(process.argv.includes('--touch-break-start-time')) {
+ await window.WMOFCoordinator.run('test-start',()=>timer.start({standardTimeMilliseconds:3600000}));await settle();
+ const open=async id=>{window.document.querySelector('#'+id).dispatchEvent(new window.Event('pointerup',{bubbles:true}));await settle();assert(window.document.querySelector('#breakDialog').open);};
+ const confirm=async()=>{await window.WMOFActions.chooseBreakType('break');assert(await window.WMOFActions.confirmBreakType());await settle();};
+ window.__testTime+=60000;const pressed=window.__testTime;await open('breakButton');window.__testTime+=12000;await confirm();
+ assert.equal(Date.parse(timer.getActiveIntervalState().startTime),pressed,'touch Break begins when picker was opened');
+ assert.equal(timer.getActiveIntervalState().elapsedMilliseconds,12000,'picker time consumes buffer');
+ await timer.endInterval(new window.Date());await settle();window.__testTime+=60000;
+ await open('breakButton');window.__testTime+=7000;await window.WMOFActions.closeActiveSurface();for(let i=0;i<100&&window.document.querySelector('#breakDialog').open;i++)await new Promise(r=>setTimeout(r,20));assert(!window.document.querySelector('#breakDialog').open,'cancel finishes closing picker');assert(!timer.getActiveIntervalState(),'cancel never starts a break');
+ window.__testTime+=9000;const reopened=window.__testTime;await open('breakButton');window.__testTime+=5000;await confirm();
+ assert.equal(Date.parse(timer.getActiveIntervalState().startTime),reopened,'reopening captures a fresh time');
+ await timer.endInterval(new window.Date());await settle();window.__testTime+=60000;await window.WMOFActions.startDownTime();await settle();
+ window.__testTime+=30000;const downToBreak=window.__testTime;await open('downBreakButton');window.__testTime+=8000;await confirm();
+ assert(window.document.querySelector('#downBreakBufferDialog').open);assert.equal(timer.getActiveIntervalState().intervalType,'down','buffer question leaves Down unchanged');
+ window.__testTime+=6000;const bufferResult=await window.WMOFActions.confirmDownBreakBuffer(false);await settle();assert(bufferResult,JSON.stringify({consoleErrors,errors,open:window.document.querySelector('#downBreakBufferDialog').open,pending:window.WMOFCoordinator.pending}));
+ assert.equal(timer.getActiveIntervalState().phase,'break','No omits the front buffer');
+ assert.equal(Date.parse(timer.getActiveIntervalState().startTime),downToBreak,'Down-to-Break starts at picker press');
+ const downEnd=stored.findLast(e=>e.event==='interval.ended');assert.equal(Date.parse(downEnd.timestamp),downToBreak,'Down ends at same boundary');
+ assert.deepEqual(consoleErrors,[]);assert.deepEqual(errors,[]);
+ console.log('PASS touch Break picker opening anchors start and buffers, cancellation/reopen and Down boundary');
  await window.happyDOM.close();process.exit(0);
 }
 if(process.argv.includes('--interval-actions')) {

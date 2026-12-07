@@ -6597,8 +6597,8 @@
     },
     "c2f0557c-cc10-580b-8bd6-697b15fe0933": {
       "id": "c2f0557c-cc10-580b-8bd6-697b15fe0933",
-      "text": "Break buffer color",
-      "default": "Break buffer color"
+      "text": "To/From Break Color",
+      "default": "To/From Break Color"
     },
     "ccd33927-397d-5d4e-a075-0911896ef5b6": {
       "id": "ccd33927-397d-5d4e-a075-0911896ef5b6",
@@ -6692,8 +6692,8 @@
     },
     "d804af31-46f2-509e-a288-5dd525603b56": {
       "id": "d804af31-46f2-509e-a288-5dd525603b56",
-      "text": "Show break buffer",
-      "default": "Show break buffer"
+      "text": "Show To/From Break",
+      "default": "Show To/From Break"
     },
     "32ea09ef-8c47-5db0-a5c3-80da8cbe48dd": {
       "id": "32ea09ef-8c47-5db0-a5c3-80da8cbe48dd",
@@ -7440,8 +7440,8 @@
     },
     "7331a561-6a67-583c-94ae-49386f019d72": {
       "id": "7331a561-6a67-583c-94ae-49386f019d72",
-      "text": "Break Buffers",
-      "default": "Break Buffers"
+      "text": "To/From Break",
+      "default": "To/From Break"
     },
     "355164aa-7393-54fa-8742-91078b551c21": {
       "id": "355164aa-7393-54fa-8742-91078b551c21",
@@ -7652,6 +7652,81 @@
       "id": "d8b00001-0000-4000-8000-00000000000e",
       "text": "Trip end and next start acknowledged, not saved",
       "default": "Trip end and next start acknowledged, not saved"
+    },
+    "d8b00002-0000-4000-8000-000000000001": {
+      "id": "d8b00002-0000-4000-8000-000000000001",
+      "text": "Reconnected",
+      "default": "Reconnected"
+    },
+    "d8b00001-0000-4000-8000-00000000000f": {
+      "id": "d8b00001-0000-4000-8000-00000000000f",
+      "text": "Keep this page open. Next save attempt in {seconds}s.",
+      "default": "Keep this page open. Next save attempt in {seconds}s."
+    },
+    "d8b00001-0000-4000-8000-000000000010": {
+      "id": "d8b00001-0000-4000-8000-000000000010",
+      "text": "Saved on this device",
+      "default": "Saved on this device"
+    },
+    "d8b00001-0000-4000-8000-000000000011": {
+      "id": "d8b00001-0000-4000-8000-000000000011",
+      "text": "Next upload attempt in {seconds}s.",
+      "default": "Next upload attempt in {seconds}s."
+    },
+    "d8b00001-0000-4000-8000-000000000012": {
+      "id": "d8b00001-0000-4000-8000-000000000012",
+      "text": "Uploading saved changes…",
+      "default": "Uploading saved changes…"
+    },
+    "d8b00003-0000-4000-8000-000000000001": {
+      "id": "d8b00003-0000-4000-8000-000000000001",
+      "text": "To {break}",
+      "default": "To {break}"
+    },
+    "d8b00003-0000-4000-8000-000000000002": {
+      "id": "d8b00003-0000-4000-8000-000000000002",
+      "text": "Allow 2½ minutes to get to {destination}?",
+      "default": "Allow 2½ minutes to get to {destination}?"
+    },
+    "d8b00003-0000-4000-8000-000000000003": {
+      "id": "d8b00003-0000-4000-8000-000000000003",
+      "text": "Yes",
+      "default": "Yes"
+    },
+    "d8b00003-0000-4000-8000-000000000004": {
+      "id": "d8b00003-0000-4000-8000-000000000004",
+      "text": "No",
+      "default": "No"
+    },
+    "d8b00003-0000-4000-8000-000000000005": {
+      "id": "d8b00003-0000-4000-8000-000000000005",
+      "text": "Cancel",
+      "default": "Cancel"
+    },
+    "d8b00003-0000-4000-8000-000000000006": {
+      "id": "d8b00003-0000-4000-8000-000000000006",
+      "text": "Break Starts",
+      "default": "Break Starts"
+    },
+    "d8b00003-0000-4000-8000-000000000007": {
+      "id": "d8b00003-0000-4000-8000-000000000007",
+      "text": "your break",
+      "default": "your break"
+    },
+    "d8b00003-0000-4000-8000-000000000008": {
+      "id": "d8b00003-0000-4000-8000-000000000008",
+      "text": "lunch",
+      "default": "lunch"
+    },
+    "d8b00003-0000-4000-8000-000000000009": {
+      "id": "d8b00003-0000-4000-8000-000000000009",
+      "text": "your short break",
+      "default": "your short break"
+    },
+    "e6100001-0000-4000-8000-000000000001": {
+      "id": "e6100001-0000-4000-8000-000000000001",
+      "text": "Christmas",
+      "default": "Christmas"
     }
   }
 }

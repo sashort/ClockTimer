@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "event": "trip-resumed-automatically",
+  "scores": {
+    "default": {
+      "bpm": 225,
+      "instrument": "cinematic-pulse-bass",
+      "events": [
+        {
+          "offset": "0",
+          "tone": "G2",
+          "length": "1/2",
+          "dynamic": "ff"
+        },
+        {
+          "offset": "0.52",
+          "tone": "B2",
+          "length": "1/2",
+          "dynamic": "ff"
+        },
+        {
+          "offset": "1.04",
+          "tone": "D#3",
+          "length": "1 1/4",
+          "dynamic": "ff"
+        }
+      ]
+    },
+    "halloween": {
+      "bpm": 120,
+      "instrument": "halloween-cue-pulse",
+      "events": [
+        {
+          "offset": "0",
+          "tone": "A2",
+          "length": "0.28",
+          "instrument": "halloween-cue-pulse",
+          "dynamic": "mf"
+        },
+        {
+          "offset": "0.26",
+          "tone": "C3",
+          "length": "0.28",
+          "instrument": "halloween-cue-pulse",
+          "dynamic": "mf"
+        },
+        {
+          "offset": "0.52",
+          "tone": "D3",
+          "length": "0.75",
+          "instrument": "halloween-cue-pulse",
+          "dynamic": "mf"
+        },
+        {
+          "offset": "0.52",
+          "tone": "D4",
+          "length": "0.56",
+          "instrument": "halloween-cue-horns",
+          "dynamic": "mp"
+        },
+        {
+          "offset": "0.52",
+          "tone": "F4",
+          "length": "0.56",
+          "instrument": "halloween-cue-horns",
+          "dynamic": "mp"
+        },
+        {
+          "offset": "0.52",
+          "tone": "A4",
+          "length": "0.56",
+          "instrument": "halloween-cue-horns",
+          "dynamic": "mp"
+        },
+        {
+          "offset": "0.52",
+          "tone": "A4",
+          "length": "0.5",
+          "instrument": "halloween-cue-strings",
+          "dynamic": "mf"
+        },
+        {
+          "offset": "0.52",
+          "tone": "D5",
+          "length": "0.5",
+          "instrument": "halloween-cue-strings",
+          "dynamic": "mf"
+        }
+      ],
+      "seasonalGain": 0.9585650799388006
+    }
+  }
+}

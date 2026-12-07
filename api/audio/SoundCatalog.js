@@ -5,7 +5,7 @@
     const pending = new Map();
     const events = new Map();
     const templates = new Map();
-    const theme = () => globalThis.WMOFSeasonalTheme?.active ? 'halloween' : 'default';
+    const theme = () => globalThis.WMOFSeasonalTheme?.theme || (globalThis.WMOFSeasonalTheme?.active ? 'halloween' : 'default');
     function json(url) {
         if (!pending.has(url)) pending.set(url, fetch(versioned(url), {signal:globalThis.AbortSignal?.timeout?.(8000)}).then(r => {
             if (!r.ok) throw Error('Sound catalog unavailable: ' + url);
@@ -33,7 +33,7 @@
         return { ...sound, speechStartSeconds, clip, speed:effectiveSpeed, theme:selectedTheme };
     }
     async function prepareEvents() {
-        await Promise.all(['default','halloween'].map(async name => {
+        await Promise.all(['default','halloween','christmas'].map(async name => {
             const config=await json('api/audio/themes/'+name+'/events.json');
             events.set(name,config.events||{});
             templates.set(name,config.templates||{});

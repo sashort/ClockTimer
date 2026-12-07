@@ -665,3 +665,45 @@ without overlapping a retry or a locked user command. This includes both durable
 queued trips and memory-only changes. Explicit logout and settings-only embeds
 do not reconnect automatically. A successful session handshake alone does not
 hide a warning for changes still awaiting acknowledgement.
+
+### Offline successor and session recovery
+
+Ending a normal trip while offline opens the successor Standard Time editor
+without waiting for a remote summary. Its scheduled and actual start use the
+completed trip's exact end instant, including milliseconds; confirmation time
+does not move that boundary. The completed trip remains queued independently.
+
+Cloud retries first resume the browser's existing cookie session and refresh
+CSRF. A network-only failure settles back to the offline cloud without a login
+prompt. An explicit server 401 marks authentication as required and permits the
+cloud retry to open login. A successful session handshake clears that flag.
+
+Down approval editors confirm even an unchanged prefilled value: accepting the
+recorded Pending duration explicitly approves it. Editor Save Changes still
+commits the draft.
+
+Touch-started Break/Short Break/Lunch timing is anchored when the break picker
+opens. Confirmation applies the selected interval at that instant, including
+buffer time spent in the picker. From Down, the Down end and break start share
+that instant. Cancel leaves the original running/Down state unchanged; reopening
+captures a fresh instant. Voice commands retain their utterance timestamp rules.
+
+Touch Down-to-break confirmation opens a Yes/No/Cancel prompt for the 2.5-minute
+front buffer. Yes uses the standard front buffer; No omits it. Both keep the
+original picker-open boundary and retain the end buffer. Cancel does not end
+Down. The picker and buffer prompt display a provisional front-buffer countdown
+from that boundary; no interval is persisted until final confirmation.
+
+Recovery banners distinguish durable device queues from memory-only state. The
+retry countdown updates once per second and switches to upload/retry wording
+while an attempt is in flight. Explicit cloud retries show a nonblocking centered
+Reconnected confirmation for 2.5 seconds on success; background retries do not.
+
+Order Filler enables the runtime `autoResumeBreaks` policy for running trips.
+A Break/Short Break/Lunch ends at the final buffer boundary and the same trip
+resumes. Historical late-break preferences cannot override this runtime policy.
+A delayed/background tick records the scheduled boundary rather than the time
+of observation, does not create latency, and emits a single automatic-resume
+notification. The semantic announcement uses the active theme's
+`trip-resumed-automatically` cue, followed by the break-ended/automatic-resume
+speech template. Standalone break sessions keep their standalone ending wording.

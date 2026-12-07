@@ -821,23 +821,23 @@
         {
           "offset": "1.04",
           "tone": "D#3",
-          "length": "1/2",
+          "length": "1 1/4",
           "dynamic": "ff",
           "instrument": "easter-egg-lead-tuba"
         }
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/21ac28e7256049ba0ad78b03.wav",
-          "key": "21ac28e7256049ba0ad78b03"
+          "url": "api/audio/wav/7e59d99e64386e1fab87afa9.wav",
+          "key": "7e59d99e64386e1fab87afa9"
         },
         "0.8": {
-          "url": "api/audio/wav/1dc9c60d850bf71b0811965e.wav",
-          "key": "1dc9c60d850bf71b0811965e"
+          "url": "api/audio/wav/7e6e2ef40ce39a14b81926a9.wav",
+          "key": "7e6e2ef40ce39a14b81926a9"
         },
         "1.2": {
-          "url": "api/audio/wav/4e993df668c7c7472cd20abc.wav",
-          "key": "4e993df668c7c7472cd20abc"
+          "url": "api/audio/wav/839825ae6961b90e9a368084.wav",
+          "key": "839825ae6961b90e9a368084"
         }
       },
       "speechStartSeconds": null,

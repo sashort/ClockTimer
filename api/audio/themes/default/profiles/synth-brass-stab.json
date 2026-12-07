@@ -821,23 +821,23 @@
         {
           "offset": "1.04",
           "tone": "D#3",
-          "length": "1/2",
+          "length": "1 1/4",
           "dynamic": "ff",
           "instrument": "synth-brass-stab"
         }
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/17081a89fb836158b50ee15c.wav",
-          "key": "17081a89fb836158b50ee15c"
+          "url": "api/audio/wav/946382232742ea543e0efc26.wav",
+          "key": "946382232742ea543e0efc26"
         },
         "0.8": {
-          "url": "api/audio/wav/5024b3e4097b629be57b7c2d.wav",
-          "key": "5024b3e4097b629be57b7c2d"
+          "url": "api/audio/wav/54a5b624baf7d622fb90f7d6.wav",
+          "key": "54a5b624baf7d622fb90f7d6"
         },
         "1.2": {
-          "url": "api/audio/wav/b84704423e50fe084a6e5fc5.wav",
-          "key": "b84704423e50fe084a6e5fc5"
+          "url": "api/audio/wav/d0089a6be40ccab0490075e9.wav",
+          "key": "d0089a6be40ccab0490075e9"
         }
       },
       "speechStartSeconds": null,

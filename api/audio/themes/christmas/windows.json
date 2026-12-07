@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "windows": {
+    "numberpad": {
+      "opening": {
+        "cue": "keypad-open",
+        "finishOnClose": true
+      },
+      "controls": {
+        "press": {
+          "instrument": "christmas-keypad-original-pulse",
+          "kind": "arpeggio",
+          "rows": [
+            [
+              "D2",
+              "F2",
+              "A2"
+            ],
+            [
+              "D3",
+              "F3",
+              "A3"
+            ],
+            [
+              "D4",
+              "F4",
+              "A4"
+            ],
+            [
+              "D5",
+              "F5",
+              "A5"
+            ]
+          ],
+          "pulseGain": 0.74,
+          "attackSeconds": 0.008,
+          "layers": [
+            {
+              "instrument": "christmas-keypad-bell",
+              "kind": "pitched",
+              "volume": 0.7,
+              "octaveRows": [
+                4,
+                4,
+                5,
+                5
+              ]
+            },
+            {
+              "instrument": "christmas-keypad-sleigh",
+              "kind": "percussive",
+              "volume": 0.7,
+              "note": "C5"
+            }
+          ],
+          "gain": 0.85
+        }
+      }
+    }
+  }
+}

@@ -821,23 +821,23 @@
         {
           "offset": "1.04",
           "tone": "D#3",
-          "length": "1/2",
+          "length": "1 1/4",
           "dynamic": "ff",
           "instrument": "easter-egg-eighties-kick"
         }
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/14fcb392b5b6ec611c9ff861.wav",
-          "key": "14fcb392b5b6ec611c9ff861"
+          "url": "api/audio/wav/d57dfb52e5aa23c78a4eac11.wav",
+          "key": "d57dfb52e5aa23c78a4eac11"
         },
         "0.8": {
-          "url": "api/audio/wav/0ed9ecdfeafc03852f5df433.wav",
-          "key": "0ed9ecdfeafc03852f5df433"
+          "url": "api/audio/wav/0f6d75d1df6eb940a1639074.wav",
+          "key": "0f6d75d1df6eb940a1639074"
         },
         "1.2": {
-          "url": "api/audio/wav/d4e753523714e3c7aa673aac.wav",
-          "key": "d4e753523714e3c7aa673aac"
+          "url": "api/audio/wav/d1d55975a25e4189ed4ee1ef.wav",
+          "key": "d1d55975a25e4189ed4ee1ef"
         }
       },
       "speechStartSeconds": null,

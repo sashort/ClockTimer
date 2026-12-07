@@ -821,23 +821,23 @@
         {
           "offset": "1.04",
           "tone": "D#3",
-          "length": "1/2",
+          "length": "1 1/4",
           "dynamic": "ff",
           "instrument": "eighties-drum-kick"
         }
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/e65f6aab02b3c403cbc2b79f.wav",
-          "key": "e65f6aab02b3c403cbc2b79f"
+          "url": "api/audio/wav/ded429744e1823e5c6dae43b.wav",
+          "key": "ded429744e1823e5c6dae43b"
         },
         "0.8": {
-          "url": "api/audio/wav/b399bae7bcc7a12fdf94c855.wav",
-          "key": "b399bae7bcc7a12fdf94c855"
+          "url": "api/audio/wav/7b90f00ee62d9ea484aa26e0.wav",
+          "key": "7b90f00ee62d9ea484aa26e0"
         },
         "1.2": {
-          "url": "api/audio/wav/5dfc5df7268a3fb92ed18cb4.wav",
-          "key": "5dfc5df7268a3fb92ed18cb4"
+          "url": "api/audio/wav/2b909c3c9032d4668efb58bd.wav",
+          "key": "2b909c3c9032d4668efb58bd"
         }
       },
       "speechStartSeconds": null,

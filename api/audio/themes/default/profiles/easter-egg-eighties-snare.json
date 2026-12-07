@@ -821,23 +821,23 @@
         {
           "offset": "1.04",
           "tone": "D#3",
-          "length": "1/2",
+          "length": "1 1/4",
           "dynamic": "ff",
           "instrument": "easter-egg-eighties-snare"
         }
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/19d4424e6b8209a514eaa8ef.wav",
-          "key": "19d4424e6b8209a514eaa8ef"
+          "url": "api/audio/wav/44cf01ae9bc5c46f7fd3bf54.wav",
+          "key": "44cf01ae9bc5c46f7fd3bf54"
         },
         "0.8": {
-          "url": "api/audio/wav/004208f747465440fc7082a3.wav",
-          "key": "004208f747465440fc7082a3"
+          "url": "api/audio/wav/214a16c6906e4ca16bfd5dac.wav",
+          "key": "214a16c6906e4ca16bfd5dac"
         },
         "1.2": {
-          "url": "api/audio/wav/89034b2620c78a4c072c63e5.wav",
-          "key": "89034b2620c78a4c072c63e5"
+          "url": "api/audio/wav/00f32e3efae6659796f8598b.wav",
+          "key": "00f32e3efae6659796f8598b"
         }
       },
       "speechStartSeconds": null,

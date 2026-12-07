@@ -4,7 +4,7 @@ Product event sounds use `WMOFAudio.playSound`, which resolves a WAV from the ac
 
 ## Server files
 
-- `api/audio/themes/default/` and `api/audio/themes/halloween/` contain `catalog.json`, lazy instrument profiles, `windows.json`, and `events.json`.
+- `api/audio/themes/default/`, `api/audio/themes/halloween/`, and `api/audio/themes/christmas/` contain `catalog.json`, lazy instrument profiles, `windows.json`, and `events.json`.
 - `api/audio/instruments/library.json` contains shared synthesis/sample definitions. `instruments/interactions.json` contains shared held-tone presets. Theme configuration references instruments by ID.
 - `api/audio/wav/<content-hash>.wav` contains immutable complete-cue recordings. Browsers fetch/decode on demand and reuse buffers; idle decoded buffers are evicted. Apache serves hashed WAVs with a one-year immutable cache policy. These static requests do not synthesize audio or query the database.
 
@@ -29,3 +29,21 @@ Both themes use the same semantic speech queue. Recorded-cue handles expose the 
 Run `node scripts/build-wav-catalogs.cjs`, then `node scripts/render-wav-library.cjs`, then `node scripts/verify-wav-library.cjs`. Rendering uses the development engine in an OfflineAudioContext, preserves authored arrangements, and deduplicates aliases. Each supported instrument/speed has a recording; full-song WAVs retain their existing recordings and seeking. When a full-song sample is selected as a short-cue instrument, its envelope gates the note instead of playing the entire song.
 
 CI renders four independent cached shards, tests the complete merged library, and stages the immutable files on the server before activating the new application code. New themes use the same contracts. Source arrangements remain in the development catalogs; theme catalogs describe recorded runtime playback.
+
+## Automatic resume
+
+`trip-resumed-automatically` is the shared event for all themes. The approved
+Default and Halloween arrangements are authored in
+`api/audio/instruments/auto-resume-cues.json`. Default keeps the three rising
+Cinematic Pulse Bass pitches with a longer final note; Halloween uses its own
+rising pulse line with the existing resume horns and strings. Theme builders
+apply those scores to the existing semantic cue ID and generate WAV recordings
+for supported speeds/instrument profiles. Future themes inherit Default's cue
+unless they author a theme-specific arrangement for that same event. The cue is
+followed by the localized break-ended/automatic-resume speech. Trip Start and
+manual Resume mappings retain their existing arrangements.
+
+## Christmas
+
+The approved Christmas arrangements, dynamic layered keypad, event mappings,
+recording provenance and validation are documented in [christmas-theme.md](christmas-theme.md).

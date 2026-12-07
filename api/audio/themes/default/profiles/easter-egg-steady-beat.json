@@ -821,23 +821,23 @@
         {
           "offset": "1.04",
           "tone": "D#3",
-          "length": "1/2",
+          "length": "1 1/4",
           "dynamic": "ff",
           "instrument": "easter-egg-steady-beat"
         }
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/23618cadeae8cdeb57e8eb2d.wav",
-          "key": "23618cadeae8cdeb57e8eb2d"
+          "url": "api/audio/wav/fb0fafbd1d6f4631e8a332cd.wav",
+          "key": "fb0fafbd1d6f4631e8a332cd"
         },
         "0.8": {
-          "url": "api/audio/wav/59584083150079935fe29636.wav",
-          "key": "59584083150079935fe29636"
+          "url": "api/audio/wav/e848abb9d23cf54ca29aacb3.wav",
+          "key": "e848abb9d23cf54ca29aacb3"
         },
         "1.2": {
-          "url": "api/audio/wav/430cbe12e99bc5667db1f584.wav",
-          "key": "430cbe12e99bc5667db1f584"
+          "url": "api/audio/wav/89ada99e9a94175237ce8fce.wav",
+          "key": "89ada99e9a94175237ce8fce"
         }
       },
       "speechStartSeconds": null,

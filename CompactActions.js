@@ -50,10 +50,10 @@
         fitOverGoal(host);
         const full=host.id==='endTripButton',padX=Math.min(9,Math.max(0,(host.clientWidth-(group.right-group.left))/2-1)),padY=full?Math.min(7,Math.max(0,(host.clientHeight-(group.bottom-group.top))/2-1)):7;
         const sides=[...host.querySelectorAll(':scope > .break-buffer-side')].map(e=>e.getBoundingClientRect()),buffered=sides.length===2;
-        const app=host.closest('.app'),area=app.getBoundingClientRect(),style=getComputedStyle(app),split=full&&box.width<area.width*.75,left=buffered?Math.max(area.left+(parseFloat(style.paddingLeft)||0),split?box.left:-Infinity):group.left-padX,right=buffered?Math.min(area.right-(parseFloat(style.paddingRight)||0),split?box.right:Infinity):group.right+padX,top=group.top-padY,bottom=group.bottom+padY,width=right-left,height=bottom-top;
+        const app=host.closest('.app')||host,area=app.getBoundingClientRect(),style=getComputedStyle(app),split=full&&box.width<area.width*.75,left=buffered?Math.max(area.left+(parseFloat(style.paddingLeft)||0),split?box.left:-Infinity):group.left-padX,right=buffered?Math.min(area.right-(parseFloat(style.paddingRight)||0),split?box.right:Infinity):group.right+padX,top=group.top-padY,bottom=group.bottom+padY,width=right-left,height=bottom-top;
         if(!(width>3&&height>3)){frame.hidden=true;return;}
         for(const [key,value] of Object.entries({left:left-box.left-host.clientLeft,top:top-box.top-host.clientTop,width,height})){const text=value+'px';if(frame.style[key]!==text)frame.style[key]=text;}
-        const x1=1.5,x2=width-1.5,y1=1.5,y2=height-1.5,panelLeft=group.left-padX-left,panelRight=group.right+padX-left,armTop=Math.max(y1,Math.min(...sides.map(r=>r.top))-4-top),armBottom=Math.min(y2,Math.max(...sides.map(r=>r.bottom))+4-top);
+        const x1=1.5,x2=width-1.5,y1=1.5,y2=height-1.5,panelLeft=group.left-padX-left,panelRight=group.right+padX-left,armTop=Math.max(y1,Math.min(...sides.map(r=>r.top))-1.5-top),armBottom=Math.min(y2,Math.max(...sides.map(r=>r.bottom))+1.5-top);
         const progress=Number(host.style.getPropertyValue('--buffer-wing-open'))||0,wingLeft=panelLeft+(x1-panelLeft)*progress,wingRight=panelRight+(x2-panelRight)*progress;
         const points=buffered&&progress>0?[[wingLeft,armTop],[panelLeft,armTop],[panelLeft,y1],[panelRight,y1],[panelRight,armTop],[wingRight,armTop],[wingRight,armBottom],[panelRight,armBottom],[panelRight,y2],[panelLeft,y2],[panelLeft,armBottom],[wingLeft,armBottom]]:buffered?[[panelLeft,y1],[panelRight,y1],[panelRight,y2],[panelLeft,y2]]:[[x1,y1],[x2,y1],[x2,y2],[x1,y2]],d=roundedOutline(points);
         frame.dataset.shape=buffered&&progress>0?'buffered':'timer';
@@ -78,8 +78,8 @@
         const labels=timerLabels(host).map(e=>e.getBoundingClientRect());if(!labels.length)return;
         const box=host.getBoundingClientRect(),app=host.closest('.app'),a=(app||host).getBoundingClientRect(),style=getComputedStyle(app||host),paddingLeft=parseFloat(style.paddingLeft)||0,paddingRight=parseFloat(style.paddingRight)||0;
         const split=host.id==='endTripButton'&&box.width<a.width*.75;
-        const group={left:Math.min(...labels.map(r=>r.left)),right:Math.max(...labels.map(r=>r.right)),top:Math.min(...labels.map(r=>r.top)),bottom:Math.max(...labels.map(r=>r.bottom))},left=Math.max(a.left+paddingLeft+4,split?box.left+4:-Infinity),right=Math.min(a.right-paddingRight-4,split?box.right-4:Infinity),height=(group.bottom-group.top)/3;
-        for(const side of sides){const isLeft=side.classList.contains('left'),start=isLeft?left:group.right+paddingRight,end=isLeft?group.left-paddingLeft:right;side.style.left=(start-box.left-host.clientLeft)+'px';side.style.width=Math.max(0,end-start)+'px';side.style.height=height+'px';side.style.top=((group.top+group.bottom)/2-box.top-host.clientTop)+'px';}
+        const group={left:Math.min(...labels.map(r=>r.left)),right:Math.max(...labels.map(r=>r.right)),top:Math.min(...labels.map(r=>r.top)),bottom:Math.max(...labels.map(r=>r.bottom))},left=Math.max(a.left+paddingLeft+3,split?box.left+3:-Infinity),right=Math.min(a.right-paddingRight-3,split?box.right-3:Infinity),height=(group.bottom-group.top)/3,panelPadding=Math.min(9,Math.max(0,(host.clientWidth-(group.right-group.left))/2-1));
+        for(const side of sides){const isLeft=side.classList.contains('left'),start=isLeft?left:group.right+panelPadding,end=isLeft?group.left-panelPadding:right;side.style.left=(start-box.left-host.clientLeft)+'px';side.style.width=Math.max(0,end-start)+'px';side.style.height=height+'px';side.style.top=((group.top+group.bottom)/2-box.top-host.clientTop)+'px';}
         fitAttention(host);
     }
     function renderBuffers(host,buffer){
@@ -232,5 +232,18 @@
         };
         layoutQueue=layoutQueue.catch(()=>{}).then(run);return layoutQueue;
     }});
-    globalThis.WMOFCompactActions=Object.freeze({render});
+    function renderCountdown(host,{label,clock,buffer,kind='break'}={}) {
+        if(!host.closest('.app')) {
+            const app=document.querySelector('.app');
+            if(app){const colors=getComputedStyle(app);for(const key of ['fill','base','mid','light','ink','glow']){const property='--timer-attention-'+key,value=colors.getPropertyValue(property);if(host.style.getPropertyValue(property)!==value)host.style.setProperty(property,value);}}
+        }
+
+        let caption=host.querySelector(':scope > .break-action-label'),value=host.querySelector(':scope > output');
+        if(!caption){caption=document.createElement('span');caption.className='break-action-label';host.append(caption);}
+        if(!value){value=document.createElement('output');host.append(value);}
+        if(caption.textContent!==label)caption.textContent=label||'';
+        if(value.textContent!==clock)value.textContent=clock||'';
+        renderBuffers(host,buffer);renderAttention(host,kind);
+    }
+    globalThis.WMOFCompactActions=Object.freeze({render,renderCountdown});
 })();

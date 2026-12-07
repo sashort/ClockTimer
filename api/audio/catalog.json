@@ -3259,17 +3259,10 @@
         {
           "offset": "1.04",
           "tone": "D#3",
-          "length": "1/2",
+          "length": "1 1/4",
           "dynamic": "ff"
         }
-      ],
-      "loudness": {
-        "method": "RMS over musical duration",
-        "referenceToneVolume": 0.15,
-        "rmsDbFS": -17.110536576486766,
-        "peakDbFS": -7.824508472306613,
-        "instrument": "cinematic-pulse-bass"
-      }
+      ]
     },
     "trip-resumed-after-break": {
       "bpm": 225,

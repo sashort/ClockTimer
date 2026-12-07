@@ -821,23 +821,23 @@
         {
           "offset": "1.04",
           "tone": "D#3",
-          "length": "1/2",
+          "length": "1 1/4",
           "dynamic": "ff",
           "instrument": "easter-egg-lead-oboe"
         }
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/027defc3c933c10a32884fb3.wav",
-          "key": "027defc3c933c10a32884fb3"
+          "url": "api/audio/wav/840559fc8fe07071458dc60a.wav",
+          "key": "840559fc8fe07071458dc60a"
         },
         "0.8": {
-          "url": "api/audio/wav/7e835ed07c95228d92e3d203.wav",
-          "key": "7e835ed07c95228d92e3d203"
+          "url": "api/audio/wav/59e2ad5041be540818dc00b8.wav",
+          "key": "59e2ad5041be540818dc00b8"
         },
         "1.2": {
-          "url": "api/audio/wav/fef483f13fccf26cfb8338f7.wav",
-          "key": "fef483f13fccf26cfb8338f7"
+          "url": "api/audio/wav/e2677a3a7528d2ed4888abae.wav",
+          "key": "e2677a3a7528d2ed4888abae"
         }
       },
       "speechStartSeconds": null,

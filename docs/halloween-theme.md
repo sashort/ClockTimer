@@ -67,3 +67,8 @@ record this orthogonal appearance/audio setting. The state inventory includes
 the Themes pane and effective Default/Halloween states.
 
 Deferred ordinary fixes remain in [post-halloween-follow-ups.md](post-halloween-follow-ups.md).
+
+Christmas is now an independent choice beside Halloween. Shared selection
+exposes `theme` (`default`, `halloween`, `christmas`) and `active` (any seasonal
+theme). Halloween-specific consumers test the theme identity. See
+[christmas-theme.md](christmas-theme.md).

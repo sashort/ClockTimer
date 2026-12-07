@@ -821,23 +821,23 @@
         {
           "offset": "1.04",
           "tone": "D#3",
-          "length": "1/2",
+          "length": "1 1/4",
           "dynamic": "ff",
           "instrument": "easter-egg-lead-flute"
         }
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/1a17e4978677a654c2daf64e.wav",
-          "key": "1a17e4978677a654c2daf64e"
+          "url": "api/audio/wav/06aa39ce7e63e338da7521e3.wav",
+          "key": "06aa39ce7e63e338da7521e3"
         },
         "0.8": {
-          "url": "api/audio/wav/ee19400717a376f88c753674.wav",
-          "key": "ee19400717a376f88c753674"
+          "url": "api/audio/wav/6582e10cf6389332fc02cbf7.wav",
+          "key": "6582e10cf6389332fc02cbf7"
         },
         "1.2": {
-          "url": "api/audio/wav/5430207de6db27bd211c1e5a.wav",
-          "key": "5430207de6db27bd211c1e5a"
+          "url": "api/audio/wav/03d377a2d975789f5b8d23cd.wav",
+          "key": "03d377a2d975789f5b8d23cd"
         }
       },
       "speechStartSeconds": null,

@@ -821,23 +821,23 @@
         {
           "offset": "1.04",
           "tone": "D#3",
-          "length": "1/2",
+          "length": "1 1/4",
           "dynamic": "ff",
           "instrument": "gated-snare"
         }
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/c65288793e6fb84ff9a3840f.wav",
-          "key": "c65288793e6fb84ff9a3840f"
+          "url": "api/audio/wav/bdab1bb8900c13d79a2b7e3b.wav",
+          "key": "bdab1bb8900c13d79a2b7e3b"
         },
         "0.8": {
-          "url": "api/audio/wav/e984cf6e43aeb46cfefecdf5.wav",
-          "key": "e984cf6e43aeb46cfefecdf5"
+          "url": "api/audio/wav/924e6a736983558f17b7a59e.wav",
+          "key": "924e6a736983558f17b7a59e"
         },
         "1.2": {
-          "url": "api/audio/wav/daca8d2cc97a57d884af2611.wav",
-          "key": "daca8d2cc97a57d884af2611"
+          "url": "api/audio/wav/4a5bd467fdcdf451563fcec6.wav",
+          "key": "4a5bd467fdcdf451563fcec6"
         }
       },
       "speechStartSeconds": null,

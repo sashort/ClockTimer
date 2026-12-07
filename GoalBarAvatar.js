@@ -1,6 +1,7 @@
 (() => {
  'use strict';
  const avatarScale=()=>Math.max(2,globalThis.WMOFHalloweenAvatar?.scale??2);
+ const decorateAvatar=pose=>{if(globalThis.WMOFSeasonalTheme?.theme!=='christmas')globalThis.WMOFChristmasAvatar?.remove(pose);globalThis.WMOFHalloweenAvatar?.decorate(pose);globalThis.WMOFChristmasAvatar?.decorate(pose);};
  const ns='http://www.w3.org/2000/svg',assets=globalThis.WMOFGoalBarAvatarAssets;
  if(!assets)return;
  const svg=(tag,attrs={})=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;};
@@ -57,7 +58,7 @@
    this.canvas=document.createElement('canvas');this.canvas.className='goal-bar-confetti';this.canvas.setAttribute('aria-hidden','true');row.append(this.canvas);
    this.mode=null;this.visiblePose=null;this.session=null;this.initialized=false;this.enabled=false;this.sequence=0;this.animations=new Set();this.waiters=new Map();this.completed=new Set();this.burstTimers=[];this.context=null;this.rig=null;
    this.motionPreference=matchMedia('(prefers-reduced-motion: reduce)');this.visibility=()=>{if(document.hidden){this.cancel();this.root.hidden=true;this.root.style.display='none';}else if(this.enabled){this.root.style.display='';this.change(this.mode,{entryOnly:true});}};
-   this.themeChanged=()=>{globalThis.WMOFHalloweenAvatar?.decorate(this.pose);this.position();};window.addEventListener('wmof-seasonal-theme-change',this.themeChanged);
+   this.themeChanged=()=>{decorateAvatar(this.pose);this.position();};window.addEventListener('wmof-seasonal-theme-change',this.themeChanged);
    document.addEventListener('visibilitychange',this.visibility);this.preferenceChanged=()=>{if(this.enabled)this.change(this.mode,{entryOnly:true});};this.motionPreference.addEventListener?.('change',this.preferenceChanged);
   }
   reduced(){return this.motionPreference.matches;}
@@ -79,7 +80,7 @@
   setPose(name){
    this.visiblePose=name;this.pose.style.opacity='';this.root.dataset.pose=name;this.pose.innerHTML=assets.poses[name];this.root.classList.remove('is-arm-transition');
    this.rig=name==='break'?{sit:0,turn:0,chair:34}:null;
-   globalThis.WMOFHalloweenAvatar?.decorate(this.pose);
+   decorateAvatar(this.pose);
    if(this.reduced())this.pose.querySelectorAll('animate').forEach(e=>e.remove());
    if(this.rig)this.drawRig();this.position();
   }
@@ -89,7 +90,7 @@
    root.querySelector('.rig-body').style.opacity='1';root.querySelector('.rig-spine').setAttribute('d',path(g.spine));
    const head=root.querySelector('.rig-head');head.setAttribute('cx',g.head[0]);head.setAttribute('cy',g.head[1]);
    for(let i=0;i<2;i++){root.querySelector('.rig-leg-'+i).setAttribute('d',path(g.legs[i].screen));root.querySelector('.rig-arm-'+i).setAttribute('d',path(g.arms[i]));}
-   globalThis.WMOFHalloweenAvatar?.update(this.pose);
+   globalThis.WMOFHalloweenAvatar?.update(this.pose);globalThis.WMOFChristmasAvatar?.update(this.pose);
   }
   rigTo(to,duration){
    if(this.reduced()){this.rig={...to};this.drawRig();return Promise.resolve(true);}

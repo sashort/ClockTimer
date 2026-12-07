@@ -79,7 +79,7 @@
     const RENDERED_TIME_MODES = ["remaining", "calculated-end", "elapsed"];
     const PERCENT_MODES = ["trip", "total", "auto"];
     const TRIP_PREFERENCE_DEFAULTS = {
-        lateBreakBehavior: "showLateWindow",
+        lateBreakBehavior: "autoRestartTrip",
         goalBounding: true,
         syncGoals: false
     };
@@ -622,6 +622,7 @@
     };
 
     const clockTimer = $("#clockTimer");
+    clockTimer.autoResumeBreaks = true;
 
     const currentActionSignal =
         () =>
@@ -700,8 +701,11 @@
     tripRecoveryWarning.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20Z"/><path d="M12 9v5"/><circle cx="12" cy="17" r=".7"/></svg><div><strong></strong><span></span></div>';
     app.querySelector(".app-header")?.append(tripRecoveryWarning);
     const tripRecoveryText = number => globalThis.WMOFLanguagePack.text("d8b00001-0000-4000-8000-" + number.toString(16).padStart(12, "0"));
+    let tripRecoveryRetrying = false, tripRecoveryManualRetrying = false;
+    let tripRecoveryNextAttempt = Date.now() + 15000;
     function refreshTripRecoveryWarning() {
-        const visible = Boolean(clockTimer.hasTemporaryTripChanges);
+        const memoryOnly = Boolean(clockTimer.hasTemporaryTripChanges);
+        const visible = memoryOnly || Boolean(clockTimer.hasPendingTripChanges && (clockTimer.networkStatus === "offline" || !tripRecoveryWarning.hidden));
         if (visible && tripRecoveryWarning.hidden) {
             app.style.setProperty("--trip-recovery-header-height", app.querySelector(".app-header").getBoundingClientRect().height + "px");
         }
@@ -715,9 +719,18 @@
                 action.type === "down" ? (end ? 10 : 9) : action.type === "lunch" ? (end ? 8 : 7) :
                     ["short", "short-break"].includes(action.breakType) ? (end ? 6 : 5) : (end ? 4 : 3) : 12;
         const title = tripRecoveryWarning.querySelector("strong"), reminder = tripRecoveryWarning.querySelector("span");
-        const text = tripRecoveryText(caption);
+        const storage = memoryOnly ? "memory" : "device";
+        if (tripRecoveryWarning.dataset.storage !== storage) {
+            tripRecoveryWarning.dataset.storage = storage;
+            tripRecoveryWarning.querySelector("svg").innerHTML = memoryOnly
+                ? '<path d="M12 3 2 21h20Z"/><path d="M12 9v5"/><circle cx="12" cy="17" r=".7"/>'
+                : '<path d="M7 18a5 5 0 0 1-1-10 7 7 0 0 1 13-1 5.5 5.5 0 0 1 0 11"/><path d="M12 11v10m-3-3 3 3 3-3"/>';
+        }
+        const text = memoryOnly ? tripRecoveryText(caption) : tripRecoveryText(16);
         if (title.textContent !== text) title.textContent = text;
-        const reminderText = tripRecoveryText(13);
+        const reminderText = tripRecoveryRetrying || tripRecoveryManualRetrying
+            ? tripRecoveryText(memoryOnly ? 13 : 18)
+            : globalThis.WMOFLanguagePack.text("d8b00001-0000-4000-8000-" + (memoryOnly ? 15 : 17).toString(16).padStart(12,"0"), {seconds:Math.max(0,Math.ceil((tripRecoveryNextAttempt-Date.now())/1000))});
         if (reminder.textContent !== reminderText) reminder.textContent = reminderText;
         const height = Math.ceil(tripRecoveryWarning.getBoundingClientRect().height) + "px";
         if (app.style.getPropertyValue("--trip-recovery-warning-height") !== height) app.style.setProperty("--trip-recovery-warning-height", height);
@@ -732,14 +745,20 @@
     for (const name of ["uiStateChanged", "networkStatusChanged", "tripRecoveryStatusChanged", "completedTripsSynced"]) {
         clockTimer.addEventListener(name, refreshTripRecoveryWarning);
     }
-    let tripRecoveryRetrying = false;
     async function retryTemporaryTripChanges() {
         if (document.documentElement.dataset.clocktimerAppReady !== "true" || settingsOnlyPage || deliberatelyLoggedOut || tripRecoveryRetrying || !clockTimer.hasPendingTripChanges || globalThis.WMOFCoordinator?.lockCount) return;
         tripRecoveryRetrying = true;
+        refreshTripRecoveryWarning();
         try {await clockTimer.retryTemporaryTripChanges();} catch {}
-        finally {tripRecoveryRetrying = false; refreshTripRecoveryWarning();}
+        finally {tripRecoveryRetrying = false; tripRecoveryNextAttempt=Date.now()+15000; refreshTripRecoveryWarning();}
     }
-    setInterval(retryTemporaryTripChanges, 15000);
+    setInterval(() => {
+        if (Date.now() >= tripRecoveryNextAttempt) {
+            tripRecoveryNextAttempt=Date.now()+15000;
+            void retryTemporaryTripChanges();
+        }
+        if (!tripRecoveryWarning.hidden) refreshTripRecoveryWarning();
+    }, 1000);
     window.addEventListener("online", retryTemporaryTripChanges);
     window.addEventListener("beforeunload", event => {
         if (!clockTimer.hasTemporaryTripChanges) return;
@@ -2928,6 +2947,64 @@
     const downResumeButton = $("#downResumeButton");
     const downCancelButton = $("#downCancelButton");
     const breakDialog = $("#breakDialog");
+    let touchBreakPickerStart;
+    let downBreakBufferChoice;
+    const touchBreakBufferPreview=document.createElement("div");
+    touchBreakBufferPreview.className="break-picker-buffer-preview";touchBreakBufferPreview.hidden=true;
+    breakDialog.querySelector(".dialog-header").after(touchBreakBufferPreview);
+    const downBreakBufferPreview=touchBreakBufferPreview.cloneNode();
+    const mainBreakBufferPreview=document.createElement("div");
+    mainBreakBufferPreview.className="pending-break-main-preview";mainBreakBufferPreview.hidden=true;
+    app.querySelector(".trip-summary").append(mainBreakBufferPreview);
+
+    function refreshTouchBreakBufferPreview() {
+        const pickerOpen=breakDialog.open&&!breakDialog.classList.contains('dialog-closing');
+        const choiceOpen=downBreakBufferDialog.open&&!downBreakBufferDialog.classList.contains('dialog-closing');
+        const mainAt=choiceOpen?downBreakBufferChoice?.at:pickerOpen?touchBreakPickerStart:undefined;
+        app.toggleAttribute('data-break-picker-preview',mainAt instanceof Date);
+        for(const [target,at,visible] of [[touchBreakBufferPreview,touchBreakPickerStart,pickerOpen],[downBreakBufferPreview,downBreakBufferChoice?.at,choiceOpen],[mainBreakBufferPreview,mainAt,Boolean(mainAt)]]) {
+            target.hidden=!(at instanceof Date && visible);
+            if(target.hidden)continue;
+            const remaining=Math.max(0,at.getTime()+150000-Date.now()),seconds=Math.ceil(remaining/1000);
+            globalThis.WMOFCompactActions?.renderCountdown(target,{
+                label:globalThis.WMOFLanguagePack.text('f5a64f28-3d2b-5b65-9eca-172821913a61',{break:globalThis.WMOFLanguagePack.text(({break:'02ed5f1f-4450-5830-bd59-d8a504774d62',lunch:'d2580406-52e9-59b4-bbd2-e3bb470a35dc','short-break':'b0525b2e-e64d-5c4c-97ac-45f51d84f9fb'})[downBreakBufferChoice?.kind||breakDialog.querySelector('.speech-focused[data-break-type]')?.dataset.breakType||'break'])}),
+                clock:Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0"),
+                buffer:{phase:'start-buffer',durationMilliseconds:150000,remainingMilliseconds:remaining,endTime:new Date(at.getTime()+150000).toISOString()}
+            });
+        }
+    }
+    setInterval(refreshTouchBreakBufferPreview,250);
+
+    const downBreakBufferDialog = document.createElement("dialog");
+    downBreakBufferDialog.id = "downBreakBufferDialog";
+    downBreakBufferDialog.className = "app-dialog down-break-buffer-dialog";
+    const downBreakBufferText = (n,kind='break') => {
+        const ids={break:'02ed5f1f-4450-5830-bd59-d8a504774d62',lunch:'d2580406-52e9-59b4-bbd2-e3bb470a35dc','short-break':'b0525b2e-e64d-5c4c-97ac-45f51d84f9fb'};
+        const destination=kind==='lunch'?8:kind==='short-break'?9:7;
+        return globalThis.WMOFLanguagePack.text("d8b00003-0000-4000-8000-"+n.toString(16).padStart(12,"0"),{
+            break:globalThis.WMOFLanguagePack.text(ids[kind]||ids.break),
+            destination:globalThis.WMOFLanguagePack.text("d8b00003-0000-4000-8000-"+destination.toString(16).padStart(12,"0"))
+        });
+    };
+    const bufferHeader=document.createElement("header");bufferHeader.className="dialog-header";
+    const bufferHeading=document.createElement("h2");bufferHeading.textContent=downBreakBufferText(1);
+    const bufferClose=document.createElement("button");bufferClose.type="button";bufferClose.className="dialog-close";bufferClose.textContent="×";
+    bufferClose.setAttribute("aria-label",downBreakBufferText(5));
+    bufferClose.addEventListener("click",()=>void globalThis.WMOFActions.confirmDownBreakBuffer(null));
+    bufferHeader.append(bufferHeading,bufferClose);
+    const bufferQuestion=document.createElement("p");bufferQuestion.textContent=downBreakBufferText(2);
+    downBreakBufferDialog.append(bufferHeader,bufferQuestion,downBreakBufferPreview);
+    const bufferActions=document.createElement("div");bufferActions.className="dialog-actions";
+    for(const [label,value] of [[3,true],[4,false],[5,null]]) {
+        const button=document.createElement("button");button.type="button";button.textContent=downBreakBufferText(label);
+        button.dataset.startBufferChoice=String(value);
+        button.addEventListener("click",()=>void globalThis.WMOFActions.confirmDownBreakBuffer(value));
+        bufferActions.append(button);
+    }
+    downBreakBufferDialog.append(bufferActions);document.body.append(downBreakBufferDialog);
+    sharedModal?.register(downBreakBufferDialog);
+    downBreakBufferDialog.addEventListener("close",()=>{downBreakBufferChoice=undefined;});
+
     setOkAllowed(
         breakDialog,
         false
@@ -7130,11 +7207,7 @@
         }
         catch {}
 
-        const lateBreakBehavior =
-            stored.lateBreakBehavior ===
-                "autoRestartTrip"
-                ? "autoRestartTrip"
-                : TRIP_PREFERENCE_DEFAULTS.lateBreakBehavior;
+        const lateBreakBehavior = "autoRestartTrip";
 
         return {
             lateBreakBehavior,
@@ -7167,6 +7240,7 @@
 
         form.elements.lateBreakBehavior.value =
             preferences.lateBreakBehavior;
+        form.elements.lateBreakBehavior.disabled = true;
     }
 
     function getSyncGoalsState() {
@@ -8585,6 +8659,23 @@
             );
     }
 
+    let reconnectedPopover, reconnectedPopoverTimer;
+    function showReconnectedPopover() {
+        if (!reconnectedPopover) {
+            reconnectedPopover = document.createElement("div");
+            reconnectedPopover.className = "connection-restored-popover";
+            reconnectedPopover.setAttribute("popover", "manual");
+            reconnectedPopover.setAttribute("role", "status");
+            reconnectedPopover.setAttribute("aria-live", "polite");
+            reconnectedPopover.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 24H8a6 6 0 0 1-1-12 9 9 0 0 1 17-2 7 7 0 0 1 0 14h-1"/><path d="m12 21 4 4 8-9"/></svg><span></span>';
+            document.body.append(reconnectedPopover);
+        }
+        reconnectedPopover.querySelector("span").textContent = globalThis.WMOFLanguagePack.text("d8b00002-0000-4000-8000-000000000001");
+        clearTimeout(reconnectedPopoverTimer);
+        reconnectedPopover.showPopover();
+        reconnectedPopoverTimer = setTimeout(() => reconnectedPopover.hidePopover(), 2500);
+    }
+
     async function resumeConnectionFromCloud({ source = "trip-settings" } = {}) {
         if (connectionCloudPhase !== "settled") {
             return false;
@@ -8652,7 +8743,10 @@
                     });
         }
 
-        await connectionResumePromise;
+        tripRecoveryManualRetrying = true;
+        refreshTripRecoveryWarning();
+        try {await connectionResumePromise;}
+        finally {tripRecoveryManualRetrying=false; tripRecoveryNextAttempt=Date.now()+15000; refreshTripRecoveryWarning();}
 
         if (sequence !== connectionCloudSequence) {
             return false;
@@ -8662,12 +8756,19 @@
             normalizedConnectionStatus();
 
         if (status === "online") {
+            showReconnectedPopover();
             settleConnectionCloudPresentation(
                 "online",
                 token,
                 sequence
             );
             return true;
+        }
+
+        // A failed network retry is not evidence that the session expired.
+        if (loginConfirmedThisLoad && !clockTimer.authenticationRequired) {
+            settleConnectionCloudPresentation("offline", token, sequence);
+            return false;
         }
 
         connectionCloudPhase =
@@ -19968,6 +20069,14 @@
         if (signal?.aborted || clockTimer.status !== "stopped") return false;
         await clockTimer.resetCompletedTrip();
         renderTripActionState();
+        if (clockTimer.networkStatus === "offline") {
+            // The completed trip is retained locally; summary reads must not
+            // block entering its successor or move the successor's start time.
+            dismissCompletedTripSummary();
+            return beginNewTripWorkflow({initialValue:"", tripMoment:effectiveTime,
+                inputMode:globalThis.SpeechMenu?.executionContext && voicePadAvailable()?"voice":"touch",
+                endStartTransition:true, signal});
+        }
         return true;
     }
 
@@ -20160,7 +20269,8 @@
     async function startBreakInterval(
         kind,
         transactionTime =
-            speechTransactionDate()
+            speechTransactionDate(),
+        startBufferMilliseconds = 150000
     ) {
         const configs = {
             break: { type: "break", lengthMilliseconds: 15 * 60 * 1000, attributes: { breakType: "break" } },
@@ -20172,7 +20282,7 @@
         if (clockTimer.breakOnly) return false;
         if (!clockTimer.getUIState(transactionTime).trip_active) {
             const result = await clockTimer.startBreakSession(config.type, config.lengthMilliseconds,
-                config.attributes, 150000, 150000, transactionTime);
+                config.attributes, startBufferMilliseconds, 150000, transactionTime);
             updateSummaryValues();
             renderTripActionState();
             return Boolean(result);
@@ -20225,7 +20335,7 @@
                     config.type,
                     config.lengthMilliseconds,
                     config.attributes,
-                    2 * 60 * 1000 + 30 * 1000,
+                    startBufferMilliseconds || undefined,
                     2 * 60 * 1000 + 30 * 1000,
                     transactionTime
                 );
@@ -21210,9 +21320,13 @@
                 const completion = milliseconds === 0 || announcement === "trip-resumed-automatically" ? "normal"
                     : announcement === "trip-resumed-early" ? "early" : "late";
                 parts[0] = announcementText(`messages.standaloneBreakEnd.${completion}.${type}`);
+            } else if (announcement === "trip-resumed-automatically") {
+                const kind=String(detail?.breakType || detail?.intervalType || "break").toLowerCase();
+                const type=["short","short-break","short_break"].includes(kind)?"short-break":kind==="lunch"?"lunch":"break";
+                parts[0]=announcementText(`announcements.${announcement}.summary`,{break:announcementText(`messages.standaloneBreakEnd.normal.${type}`).replace(/\.$/,'')});
             } else parts[0] = announcementText(`announcements.${announcement}.summary`);
         }
-        if (detail?.breakOnly !== true && Number.isFinite(milliseconds) && consumeAnnouncementAction(announcement, "details").perform)
+        if (detail?.breakOnly !== true && announcement !== "trip-resumed-automatically" && Number.isFinite(milliseconds) && consumeAnnouncementAction(announcement, "details").perform)
             parts[1] = announcementText(`announcements.${announcement}.details`, {
                 duration: formatGoalFailureDuration(Math.abs(milliseconds))
             });
@@ -22189,9 +22303,7 @@
 
     function onBreakEndedAutomatically(event) {
         reserveSemanticEvent(event, "Break or lunch automatically ended at the end-buffer boundary");
-        if (event.detail?.breakOnly === true)
-            void playSemanticSongThenSpeak("trip-resumed-automatically", tripTimingSpeech(event.detail, "trip-resumed-automatically"));
-        else playSemanticSong("trip-resumed-automatically");
+        void playSemanticSongThenSpeak("trip-resumed-automatically", tripTimingSpeech(event.detail, "trip-resumed-automatically"));
         finishLunchClockCues(
             event.detail
         );
@@ -24714,16 +24826,16 @@
                     false
                 );
 
-                return openDialog(
-                    "breakDialog",
-                    {
-                        reason
-                    }
-                );
+                const openedAt = new Date();
+                const opened = openDialog("breakDialog", {reason});
+                if (opened) touchBreakPickerStart = globalThis.SpeechMenu?.executionContext ? undefined : openedAt;
+                refreshTouchBreakBufferPreview();
+                return opened;
             },
 
             openBreakStartMenu() {
                 if (!readInteractionState().actions.openBreakSelector) return false;
+                touchBreakPickerStart = undefined;
                 breakDialog.querySelectorAll(".speech-focused").forEach(item => item.classList.remove("speech-focused"));
                 setOkAllowed(breakDialog, false);
                 const session = speechBreakSelection = {pending: true};
@@ -24813,8 +24925,8 @@
             },
 
             async confirmBreakType() {
-                const transactionTime =
-                    speechTransactionDate();
+                const transactionTime = globalThis.SpeechMenu?.executionContext
+                    ? speechTransactionDate() : touchBreakPickerStart;
 
                 const button =
                     breakDialog
@@ -24834,6 +24946,7 @@
                 const kind =
                     button.dataset
                         .breakType;
+                touchBreakPickerStart = undefined;
                 if (speechBreakSelection) speechBreakSelection.pending = false;
 
                 setOkAllowed(
@@ -24849,10 +24962,27 @@
                     }
                 );
 
-                return startBreakInterval(
-                    kind,
-                    transactionTime
-                );
+                const active=clockTimer.getActiveIntervalState?.();
+                if (!globalThis.SpeechMenu?.executionContext && active?.intervalType === "down") {
+                    downBreakBufferChoice={kind,at:transactionTime,intervalKey:active.intervalKey};
+                    bufferHeading.textContent=downBreakBufferText(1,kind);
+                    bufferQuestion.textContent=downBreakBufferText(2,kind);
+                    const opened=openDialog("downBreakBufferDialog",{reason:"down-break-buffer"});
+                    refreshTouchBreakBufferPreview();return opened;
+                }
+                return startBreakInterval(kind,transactionTime);
+            },
+
+            async confirmDownBreakBuffer(includeBuffer) {
+                const pending=downBreakBufferChoice;
+                if (!downBreakBufferDialog.open || !pending) return false;
+                if (includeBuffer !== null && typeof includeBuffer !== "boolean") return false;
+                const active=clockTimer.getActiveIntervalState?.();
+                if (includeBuffer !== null && (active?.intervalType !== "down" || active.intervalKey !== pending.intervalKey)) return false;
+                downBreakBufferChoice=undefined;
+                closeDialog(downBreakBufferDialog,{reason:"down-break-buffer-selected",immediate:true});
+                if (includeBuffer === null) return true;
+                return startBreakInterval(pending.kind,pending.at,includeBuffer ? 150000 : 0);
             },
 
             async startBreak(
@@ -28993,7 +29123,7 @@
             },
             capture: () => ({
                 focus: document.activeElement, audio: structuredClone(audioSettings), draft: tripDraft && {...tripDraft},
-                ready: pendingSpeechReady, breakPrompt: speechBreakPromptState && {...speechBreakPromptState},
+                ready: pendingSpeechReady, breakPrompt: speechBreakPromptState && {...speechBreakPromptState}, touchBreakPickerStart, downBreakBufferChoice,
                 numberPad: numberPadState && {...numberPadState, tripDefaults: numberPadState.tripDefaults && {...numberPadState.tripDefaults}},
                 voice: voiceEntryState && {...voiceEntryState}, voiceValue: voiceEntryValue?.textContent || "",
                 workflowLocked: newTripWorkflowLocked, stagedTime: stagedStandardTimeMilliseconds,
@@ -29013,7 +29143,7 @@
             }),
             restore: snapshot => {
                 audioSettings = snapshot.audio; tripDraft = snapshot.draft;
-                pendingSpeechReady = snapshot.ready; speechBreakPromptState = snapshot.breakPrompt; numberPadState = snapshot.numberPad; voiceEntryState = snapshot.voice;
+                pendingSpeechReady = snapshot.ready; speechBreakPromptState = snapshot.breakPrompt; touchBreakPickerStart = snapshot.touchBreakPickerStart; downBreakBufferChoice = snapshot.downBreakBufferChoice; numberPadState = snapshot.numberPad; voiceEntryState = snapshot.voice;
                 newTripWorkflowLocked = snapshot.workflowLocked; stagedStandardTimeMilliseconds = snapshot.stagedTime;
                 voicePadEnableRequest = snapshot.voicePadEnableRequest;
                 completedTripSummary = snapshot.completedTripSummary;

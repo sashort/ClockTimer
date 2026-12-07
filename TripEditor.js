@@ -176,12 +176,12 @@
             if(target){target.tabIndex=-1;target.scrollIntoView({block:'center'});target.focus({preventScroll:true});}
             if(approve){if(event)await this.editApproval(event,TripDowntimeSummary.approvalState(event,this.events));else await this.editCombinedApproval();}
         }
-        async editApproval(event,state){await this.pad({mode:'duration',source:'approved-down-time',title:'Approved Down Time',allowEmpty:true,initialValue:state==='pending'?this.recordedDown(event):state==='approved'?(this.events.findLast(e=>e.event==='interval.approval-changed'&&e.value?.intervalKey===event.value.intervalKey)?.value.value??event.value.approvedTime):undefined,onConfirm:async value=>{const next=value===undefined?await this.choice('Down Time status',[['Unapproved','unapproved'],['Pending','pending']]):'approved';if(!next)return;this.setDownApproval(event,next,value);this.changed();}});}
+        async editApproval(event,state){await this.pad({mode:'duration',source:'approved-down-time',confirmUnchanged:true,title:'Approved Down Time',allowEmpty:true,initialValue:state==='pending'?this.recordedDown(event):state==='approved'?(this.events.findLast(e=>e.event==='interval.approval-changed'&&e.value?.intervalKey===event.value.intervalKey)?.value.value??event.value.approvedTime):undefined,onConfirm:async value=>{const next=value===undefined?await this.choice('Down Time status',[['Unapproved','unapproved'],['Pending','pending']]):'approved';if(!next)return;this.setDownApproval(event,next,value);this.changed();}});}
         async editCombinedApproval(){
             const downs=this.intervals().filter(event=>event.value.type==='down');if(!downs.length)return;
             if(downs.some(event=>Object.values(this.invalid(event)).some(Boolean))){this.showValidation();return;}
             const totals=TripDowntimeSummary.breakdown([{...this.trip,events:this.events}]),allPending=downs.every(event=>TripDowntimeSummary.approvalState(event,this.events)==='pending');
-            await this.pad({mode:'duration',source:'approved-down-time',title:'Total Approved Down Time',allowEmpty:true,initialValue:allPending?totals.pendingMilliseconds:totals.approvedMilliseconds,onConfirm:async value=>{
+            await this.pad({mode:'duration',source:'approved-down-time',confirmUnchanged:true,title:'Total Approved Down Time',allowEmpty:true,initialValue:allPending?totals.pendingMilliseconds:totals.approvedMilliseconds,onConfirm:async value=>{
                 if(value===undefined){const state=await this.choice('Down Time status',[['Unapproved','unapproved'],['Pending','pending']]);if(!state)return;for(const event of downs)this.setDownApproval(event,state);}
                 else{
                     if(!Number.isSafeInteger(value)||value<0)return false;

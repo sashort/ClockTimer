@@ -821,23 +821,23 @@
         {
           "offset": "1.04",
           "tone": "D#3",
-          "length": "1/2",
+          "length": "1 1/4",
           "dynamic": "ff",
           "instrument": "cinematic-pulse-bass"
         }
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/079d968d77d36e8303354a4f.wav",
-          "key": "079d968d77d36e8303354a4f"
+          "url": "api/audio/wav/2323a992ae3f732c2e44c4f6.wav",
+          "key": "2323a992ae3f732c2e44c4f6"
         },
         "0.8": {
-          "url": "api/audio/wav/0e2096218c8b0b491bea7dd5.wav",
-          "key": "0e2096218c8b0b491bea7dd5"
+          "url": "api/audio/wav/bf7bd17de5bb5a1998a15175.wav",
+          "key": "bf7bd17de5bb5a1998a15175"
         },
         "1.2": {
-          "url": "api/audio/wav/8dca90259d304d1fccc9b216.wav",
-          "key": "8dca90259d304d1fccc9b216"
+          "url": "api/audio/wav/2732edc3713aeff5568b9dcd.wav",
+          "key": "2732edc3713aeff5568b9dcd"
         }
       },
       "speechStartSeconds": null,

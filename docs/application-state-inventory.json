@@ -3737,7 +3737,7 @@
       "id": "theme",
       "source": {
         "file": "SeasonalTheme.js",
-        "owner": "setPreference / effective Halloween appearance"
+        "owner": "setPreference / effective seasonal appearance"
       },
       "cardinality": "one",
       "values": [
@@ -3750,6 +3750,11 @@
           "id": "THEME__HALLOWEEN",
           "value": "halloween",
           "meaning": "Halloween palette, pumpkin clock, skeleton avatar and coordinated keypad sounds."
+        },
+        {
+          "id": "THEME__CHRISTMAS",
+          "value": "christmas",
+          "meaning": "Christmas palette, aligned wreath, Santa rig, approved bell WAV cues and layered live pulse keypad."
         }
       ]
     },
@@ -4216,6 +4221,21 @@
       "stateIdPrefix": "SURFACE-SYNC-AGGREGATE-DIALOG",
       "kind": "dialog",
       "notes": "Button-only mandatory aggregate choice when enabling Sync; Day is default. No X, OK/Cancel, Escape/backdrop or generic Close dismissal. Custom expands draft Start/End fields and applies on the next Custom tap. Voice Sync on/off bypasses this surface."
+    },
+    {
+      "id": "downBreakBufferDialog",
+      "selector": "#downBreakBufferDialog",
+      "source": "app.js",
+      "owner": "confirmDownBreakBuffer",
+      "kind": "dynamic",
+      "states": [
+        "closed",
+        "opening",
+        "open",
+        "closing"
+      ],
+      "stateIdPrefix": "DIALOG-DOWN-BREAK-BUFFER",
+      "meaning": "Down to Break/Lunch travel-time confirmation"
     }
   ],
   "constraints": [

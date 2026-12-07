@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
 let clips=new Set();
-for(const theme of ['default','halloween']){
+for(const theme of ['default','halloween','christmas']){
  const base='api/audio/themes/'+theme+'/';
  const index=JSON.parse(fs.readFileSync(path.join(root,base+'catalog.json'),'utf8'));
  for(const file of Object.values(index.profiles)){
@@ -16,4 +16,4 @@ for(const theme of ['default','halloween']){
   }
  }
 }
-console.log('PASS '+clips.size+' unique WAV files cover both themes, every instrument profile and every supported speed');
+console.log('PASS '+clips.size+' unique WAV files cover all three themes, every instrument profile and every supported speed');

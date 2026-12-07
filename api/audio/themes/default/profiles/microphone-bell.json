@@ -821,23 +821,23 @@
         {
           "offset": "1.04",
           "tone": "D#3",
-          "length": "1/2",
+          "length": "1 1/4",
           "dynamic": "ff",
           "instrument": "microphone-bell"
         }
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/d3258337de6dc7c121d65ce7.wav",
-          "key": "d3258337de6dc7c121d65ce7"
+          "url": "api/audio/wav/9d2008c0e7d99a1b5facf81f.wav",
+          "key": "9d2008c0e7d99a1b5facf81f"
         },
         "0.8": {
-          "url": "api/audio/wav/a149e59efdafff99573159a0.wav",
-          "key": "a149e59efdafff99573159a0"
+          "url": "api/audio/wav/9c856f7534726056d6813c60.wav",
+          "key": "9c856f7534726056d6813c60"
         },
         "1.2": {
-          "url": "api/audio/wav/867b942d262282615a2eac77.wav",
-          "key": "867b942d262282615a2eac77"
+          "url": "api/audio/wav/77776535e38797ba08f4e5ce.wav",
+          "key": "77776535e38797ba08f4e5ce"
         }
       },
       "speechStartSeconds": null,

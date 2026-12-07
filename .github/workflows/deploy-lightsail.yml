@@ -29,7 +29,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: api/audio/wav
-          key: wav-v1-${{ matrix.shard }}-${{ hashFiles('api/audio/AudioEngine.js', 'api/audio/catalog.json', 'api/audio/halloween.json', 'scripts/render-wav-library.cjs') }}
+          key: wav-v1-${{ matrix.shard }}-${{ hashFiles('api/audio/AudioEngine.js', 'api/audio/catalog.json', 'api/audio/halloween.json', 'api/audio/christmas.json', 'scripts/render-wav-library.cjs') }}
           restore-keys: wav-v1-${{ matrix.shard }}-
       - run: node scripts/build-wav-catalogs.cjs
       - name: Render immutable WAV recordings
@@ -107,6 +107,7 @@ jobs:
           node tests/audio-sample-cache.mjs
           node tests/audio-gesture-order.mjs
           node tests/theme-audio-config.mjs
+          node tests/christmas-audio-config.mjs
           node tests/neon-countdown-song.mjs
           node tests/cinematic-robot-pulse.mjs
           node tests/beat-tempo-ramp.mjs
@@ -147,6 +148,9 @@ jobs:
           node tests/app-state-transactions.mjs --range-permissions
           node tests/app-state-transactions.mjs --voicepad-continuation
           node tests/app-state-transactions.mjs --interval-actions
+          node tests/app-state-transactions.mjs --touch-break-start-time
+          node tests/auto-resume-breaks.mjs
+          node tests/auto-resume-announcement.mjs
           node tests/app-state-transactions.mjs --break-boundaries --voice-feedback
           node tests/app-state-transactions.mjs --break-session-controls --voice-feedback
           node tests/app-state-transactions.mjs --break-end-stream --voice-feedback
@@ -248,6 +252,9 @@ jobs:
       # browser-resume:end
       - run: node scripts/ci-browser-resume.cjs node tests/main-page-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/halloween-theme-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/christmas-theme-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/christmas-embedded-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/christmas-keypad-levels.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/halloween-keypad-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/halloween-keypad-levels.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/halloween-trip-playback-browser.cjs
@@ -321,6 +328,8 @@ jobs:
       - run: node scripts/ci-browser-resume.cjs node tests/mic-modal-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/clock-timer-cadence-recovery-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/trip-storage-recovery-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/offline-trip-handoff-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/touch-break-picker-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/trip-log-splitter-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/trip-log-downtime-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/trip-log-down-filters-browser.cjs

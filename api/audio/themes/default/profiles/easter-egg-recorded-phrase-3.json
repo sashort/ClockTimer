@@ -821,23 +821,23 @@
         {
           "offset": "1.04",
           "tone": "D#3",
-          "length": "1/2",
+          "length": "1 1/4",
           "dynamic": "ff",
           "instrument": "easter-egg-recorded-phrase-3"
         }
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/911569182803ade16de149ab.wav",
-          "key": "911569182803ade16de149ab"
+          "url": "api/audio/wav/40c1cba03d1e82969cdad33b.wav",
+          "key": "40c1cba03d1e82969cdad33b"
         },
         "0.8": {
-          "url": "api/audio/wav/2735646f0cd7c2964ed9e723.wav",
-          "key": "2735646f0cd7c2964ed9e723"
+          "url": "api/audio/wav/71d9f3b1c3706f99c96da4f8.wav",
+          "key": "71d9f3b1c3706f99c96da4f8"
         },
         "1.2": {
-          "url": "api/audio/wav/dedc6e1083eaf88b0e37c7ad.wav",
-          "key": "dedc6e1083eaf88b0e37c7ad"
+          "url": "api/audio/wav/b2c7a70d0f5fc43c4bb802e5.wav",
+          "key": "b2c7a70d0f5fc43c4bb802e5"
         }
       },
       "speechStartSeconds": null,

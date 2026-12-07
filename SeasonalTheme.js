@@ -2,7 +2,7 @@
     'use strict';
     const records = new Map(), literalCache = new Map();
     const ns = 'http://www.w3.org/2000/svg';
-    let active = false, preference = null, nextId = 0, queued = false, boundary;
+    let active = false, activeTheme = 'default', preference = null, nextId = 0, queued = false, boundary;
     const preferenceKey = 'wmof.clock.theme';
     const palette = new Set(['#ef8b21','#ffd34e','#806094','#ffc83f','#a67b4c','#817c74','#c39a39','#9e5832','#a775c4','#ff6328','#d46324','#ed9124','#ef982f','#e98a20','#f3a329','#ffd04f','#ffd778','#f1a240','#a17ac5']);
     const names = {blue:'#0000ff',navy:'#000080',cyan:'#00ffff',aqua:'#00ffff',teal:'#008080',
@@ -10,7 +10,7 @@
         purple:'#800080',violet:'#ee82ee',magenta:'#ff00ff',green:'#008000',lime:'#00ff00',
         red:'#ff0000',pink:'#ffc0cb',yellow:'#ffff00',orange:'#ffa500'};
     function color(token, foreground = false) {
-        const key = token + ':' + foreground;
+        const key = activeTheme + ':' + token + ':' + foreground;
         if (literalCache.has(key)) return literalCache.get(key);
         const original = token, named = names[token.toLowerCase()];
         if (named) token = named;
@@ -34,10 +34,11 @@
             alpha = v[3] ?? 1;
         }
         if (!rgb || rgb.length !== 3 || rgb.some(n => !Number.isFinite(n))) return original;
-        if (palette.has('#' + rgb.map(n=>Math.round(n).toString(16).padStart(2,'0')).join(''))) return original;
+        if ((activeTheme==='christmas'?new Set(globalThis.WMOFChristmasTheme.palette):palette).has('#' + rgb.map(n=>Math.round(n).toString(16).padStart(2,'0')).join(''))) return original;
         const [r,g,b] = rgb, max = Math.max(...rgb), min = Math.min(...rgb);
         let replacement;
-        if (max-min > 18) {
+        if (activeTheme==='christmas') replacement=globalThis.WMOFChristmasTheme.mapColor(rgb,foreground);
+        else if (max-min > 18) {
             if (b > r+12 && r > g*1.18) replacement = '#a17ac5'; // purple stays a highlight
             else if ((b > r+12 && b >= g*.98) || (g > r+18 && b > r+18))
                 replacement = max > 185 ? (foreground ? '#ffd778' : min > 110 ? '#eeb55a' : '#2a1a10') :
@@ -139,7 +140,7 @@
         }
     }
     function queue() {if (!queued) {queued = true; queueMicrotask(flush);}}
-    const semantic = `--clock-timer-trip-color:#ef8b21!important;--clock-timer-early-start-color:#ffd34e!important;
+    const halloweenSemantic = `--clock-timer-trip-color:#ef8b21!important;--clock-timer-early-start-color:#ffd34e!important;
         --clock-timer-break-color:#806094!important;--clock-timer-lunch-color:#ffc83f!important;
         --clock-timer-break-buffer-color:#a67b4c!important;--clock-timer-down-color:#817c74!important;
         --clock-timer-approval-surplus-color:#c39a39!important;--clock-timer-approval-deficit-color:#9e5832!important;
@@ -148,20 +149,24 @@
         --clock-timer-minute-hand-color:#fff6df!important;--clock-timer-second-hand-color:#21170d!important;
         --clock-timer-time-color:#fff7e6!important;--clock-timer-tick-color:#fff4dc!important;
         --clock-timer-border-color:#271808!important;`;
+    let semantic=halloweenSemantic;
     function enhanceClock(record) {
         if (record.root.host?.localName !== 'clock-timer') return;
         const face = record.root.querySelector('#clock-face'); if (!face) return;
+        globalThis.WMOFChristmasTheme?.enhanceClock(record.root,activeTheme==='christmas');
+        if (!record.pumpkin && activeTheme!=='halloween') return;
         if (!record.pumpkin) {
             const pumpkin = document.createElementNS(ns,'svg'); pumpkin.classList.add('halloween-pumpkin');
             pumpkin.setAttribute('viewBox','0 0 100 100'); pumpkin.setAttribute('aria-hidden','true');
             pumpkin.innerHTML = '<circle cx="50" cy="50" r="43" fill="#ed9124"/><path d="M48 10Q45 4 52 2L55 5Q49 8 53 12" fill="#80549b"/><path d="M39 13Q22 48 40 88M60 13Q78 50 61 88" fill="none" stroke="#b85f14" stroke-width="1" opacity=".55"/><path d="M24 40L35 25L40 42Z M60 42L66 25L78 40Z" fill="#21150a"/><path d="M23 65L34 69L40 65L45 71L52 67L58 71L67 65L78 63Q70 84 50 84Q31 82 23 65" fill="#21150a"/><path d="M35 69L41 70L40 76L35 74Z M62 70L68 67L66 74L62 76Z" fill="#ffdc69"/>';
             face.append(pumpkin); record.pumpkin = pumpkin;
         }
-        const display = active ? '' : 'none';
+        const display = activeTheme==='halloween' ? '' : 'none';
         if (record.pumpkin.style.display !== display) record.pumpkin.style.display = display;
     }
     function extra(record) {
         const host = record.root.host?.localName;
+        if(activeTheme==='christmas') return globalThis.WMOFChristmasTheme.componentCSS(host);
         if (host === 'clock-timer') return `:host{${semantic}--clock-timer-face-background-color:#6e370f!important;}
             .halloween-pumpkin{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;}
             .halloween-pumpkin[hidden]{display:none;}#hands{filter:drop-shadow(0 0 1px #21150a);}`;
@@ -201,34 +206,34 @@
         scanSheet(record); scan(record,record.root); enhanceClock(record);
         record.extra.textContent = extra(record); record.dirty = true; queue();
     }
-    function isHalloween(date = new Date()) {
-        try {if (parent !== window && parent.WMOFSeasonalTheme) return parent.WMOFSeasonalTheme.active;} catch {}
-        if (preference === 'halloween') return true;
-        if (preference === 'default') return false;
-        const preview = new URLSearchParams(location.search);
-        if (preview.get('halloweenPreview') === '1' || preview.get('theme') === 'halloween') return true;
-        return date.getMonth() === 9 && date.getDate() === 31;
+    function selectedTheme(date = new Date()) {
+        try {if(parent!==window && parent.WMOFSeasonalTheme) return parent.WMOFSeasonalTheme.theme || (parent.WMOFSeasonalTheme.active?'halloween':'default');}catch{}
+        if(['default','halloween','christmas'].includes(preference)) return preference;
+        const query=new URLSearchParams(location.search),theme=query.get('theme');
+        if(['halloween','christmas'].includes(theme))return theme;
+        if(query.get('halloweenPreview')==='1')return 'halloween';
+        return date.getMonth()===9&&date.getDate()===31?'halloween':'default';
     }
     function refresh(date = new Date()) {
-        const next = isHalloween(date), changed = next !== active; active = next;
-        if (active) document.documentElement.dataset.seasonalTheme = 'halloween';
-        else delete document.documentElement.dataset.seasonalTheme;
-        const toggle = document.querySelector('#halloweenThemeToggle'); if (toggle) toggle.checked = active;
-        if (changed) {
-            for (const record of records.values()) {
-                if (active) activate(record);
-                else {
-                    record.sheet.textContent = record.dynamic.textContent = record.extra.textContent = '';
-                    record.inline.clear(); if (record.pumpkin) record.pumpkin.style.display = 'none';
-                }
+        const next=selectedTheme(date),changed=next!==activeTheme;activeTheme=next;active=next!=='default';
+        semantic=next==='christmas'?globalThis.WMOFChristmasTheme.semantic:halloweenSemantic;
+        if(active)document.documentElement.dataset.seasonalTheme=next;else delete document.documentElement.dataset.seasonalTheme;
+        for(const theme of ['halloween','christmas']){const toggle=document.querySelector('#'+theme+'ThemeToggle');if(toggle)toggle.checked=next===theme;}
+        if(changed){
+            literalCache.clear();
+            for(const record of records.values()){
+                record.sheet.textContent=record.dynamic.textContent=record.extra.textContent='';record.inline.clear();
+                if(record.pumpkin)record.pumpkin.style.display='none';
+                if(record.root.host?.localName==='clock-timer')globalThis.WMOFChristmasTheme?.enhanceClock(record.root,next==='christmas');
+                if(active)activate(record);
             }
-            window.dispatchEvent(new CustomEvent('wmof-seasonal-theme-change',{detail:{active,theme:active?'halloween':null}}));
+            window.dispatchEvent(new CustomEvent('wmof-seasonal-theme-change',{detail:{active,theme:active?next:null}}));
         }
         return active;
     }
     async function setPreference(value, {persist = true} = {}) {
         const previous = preference;
-        preference = ['halloween','default'].includes(value) ? value : null;
+        preference = ['halloween','christmas','default'].includes(value) ? value : null;
         refresh();
         if (persist) try {
             const account = globalThis.WMOFAccountSettings;
@@ -242,13 +247,11 @@
         return active;
     }
     function setupControls() {
-        const toggle = document.querySelector('#halloweenThemeToggle');
-        if (toggle && !toggle.dataset.themeBound) {
-            toggle.dataset.themeBound = 'true'; toggle.checked = active;
-            toggle.addEventListener('change',async () => {
-                const next = toggle.checked ? 'halloween' : 'default'; toggle.disabled = true;
-                try {await setPreference(next);} catch {} finally {toggle.disabled = false;}
-            });
+        for(const theme of ['halloween','christmas']){
+            const toggle=document.querySelector('#'+theme+'ThemeToggle');
+            if(toggle&&!toggle.dataset.themeBound){toggle.dataset.themeBound='true';toggle.checked=activeTheme===theme;
+                toggle.addEventListener('change',async()=>{const next=toggle.checked?theme:'default';const controls=[...document.querySelectorAll('#halloweenThemeToggle,#christmasThemeToggle')];controls.forEach(e=>e.disabled=true);try{await setPreference(next);}catch{}finally{controls.forEach(e=>e.disabled=false);}});
+            }
         }
         const account = globalThis.WMOFAccountSettings;
         if (account && !account.seasonalThemeBound) {
@@ -268,7 +271,7 @@
         boundary = setTimeout(() => {refresh(); schedule();},next-now+50);
     }
     try {preference = localStorage.getItem('wmof.anonymous.theme');} catch {}
-    globalThis.WMOFSeasonalTheme = Object.freeze({get active(){return active;},get preference(){return preference;},refresh,setPreference,registerRoot,colors,semantic});
+    globalThis.WMOFSeasonalTheme = Object.freeze({get active(){return active;},get preference(){return preference;},get theme(){return activeTheme;},refresh,setPreference,registerRoot,colors,get semantic(){return semantic;}});
     refresh(); registerRoot(document); schedule();
     document.addEventListener('DOMContentLoaded',() => {setupControls();if(active) for(const r of records.values()) activate(r);},{once:true});
     window.addEventListener('clocktimer-app-ready',setupControls);

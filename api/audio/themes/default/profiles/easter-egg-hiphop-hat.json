@@ -821,23 +821,23 @@
         {
           "offset": "1.04",
           "tone": "D#3",
-          "length": "1/2",
+          "length": "1 1/4",
           "dynamic": "ff",
           "instrument": "easter-egg-hiphop-hat"
         }
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/ffa8caa06971194fc1e5a0a2.wav",
-          "key": "ffa8caa06971194fc1e5a0a2"
+          "url": "api/audio/wav/81e47b144705705e0a884116.wav",
+          "key": "81e47b144705705e0a884116"
         },
         "0.8": {
-          "url": "api/audio/wav/e50490fd71567b10c03ceeb5.wav",
-          "key": "e50490fd71567b10c03ceeb5"
+          "url": "api/audio/wav/3f2904a4575784968b413eee.wav",
+          "key": "3f2904a4575784968b413eee"
         },
         "1.2": {
-          "url": "api/audio/wav/7da44821e74a3d4d629f2d90.wav",
-          "key": "7da44821e74a3d4d629f2d90"
+          "url": "api/audio/wav/9448eecbef9874f89d72e1e0.wav",
+          "key": "9448eecbef9874f89d72e1e0"
         }
       },
       "speechStartSeconds": null,

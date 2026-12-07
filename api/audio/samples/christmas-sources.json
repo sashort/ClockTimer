@@ -1,0 +1,18 @@
+{
+  "library": "VCSL",
+  "license": "CC0-1.0",
+  "samples": [
+    {
+      "url": "api/audio/samples/vcsl-Sleighbells_Hit_rr1_Mid.wav",
+      "sourceUrl": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Sleigh%20Bells/Sleighbells_Hit_rr1_Mid.wav",
+      "sha256": "cc424c298ac98a783ebf37ce6f2152a19b227ff89c5c20bc2462ddc8261fefc5",
+      "durationSeconds": 2.5
+    },
+    {
+      "url": "api/audio/samples/vcsl-Sleighbells_Hit_rr2_Mid.wav",
+      "sourceUrl": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Sleigh%20Bells/Sleighbells_Hit_rr2_Mid.wav",
+      "sha256": "e28bd0095861e6ff3ddf353bb06228eccabd7feae6eebc3a9b52acd36c146617",
+      "durationSeconds": 2.4627210884353743
+    }
+  ]
+}

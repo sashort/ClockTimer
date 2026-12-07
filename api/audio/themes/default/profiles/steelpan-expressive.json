@@ -821,23 +821,23 @@
         {
           "offset": "1.04",
           "tone": "D#3",
-          "length": "1/2",
+          "length": "1 1/4",
           "dynamic": "ff",
           "instrument": "steelpan-expressive"
         }
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/74a02e87d6d74165caf636fc.wav",
-          "key": "74a02e87d6d74165caf636fc"
+          "url": "api/audio/wav/a151bbf9f435224a26007141.wav",
+          "key": "a151bbf9f435224a26007141"
         },
         "0.8": {
-          "url": "api/audio/wav/14b5b8d9e1350dc7b55d7488.wav",
-          "key": "14b5b8d9e1350dc7b55d7488"
+          "url": "api/audio/wav/ef66774ed58bf9e9102ef5d8.wav",
+          "key": "ef66774ed58bf9e9102ef5d8"
         },
         "1.2": {
-          "url": "api/audio/wav/8991f918df9d7f5615435b51.wav",
-          "key": "8991f918df9d7f5615435b51"
+          "url": "api/audio/wav/4b2bdf44eda3a9c85629a945.wav",
+          "key": "4b2bdf44eda3a9c85629a945"
         }
       },
       "speechStartSeconds": null,

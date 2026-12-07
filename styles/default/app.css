@@ -8729,3 +8729,63 @@ html[data-seasonal-theme="halloween"] #syncCustomDates input {background:#382717
 .trip-recovery-warning strong {display:block;font-size:13px;color:#ffe09a;overflow-wrap:anywhere;}
 .trip-recovery-warning span {display:block;font-size:11px;color:#fff1c9;}
 .app[data-trip-recovery][data-interval-state="down"] .app-header {filter:none;position:relative;z-index:3002;}
+
+/* Brief confirmation for an explicit cloud reconnect; never blocks controls. */
+.connection-restored-popover {
+    position:fixed;inset:0;margin:auto;width:max-content;max-width:calc(100vw - 32px);
+    height:max-content;padding:18px 26px;border:2px solid var(--wm-blue-light);
+    border-radius:16px;background:var(--wm-blue-dark);color:var(--wm-white);
+    box-shadow:0 12px 36px rgb(0 0 0 / 35%);font:700 22px Helvetica,Arial,sans-serif;
+    pointer-events:none;
+}
+.connection-restored-popover:popover-open {display:flex;align-items:center;gap:14px;animation:connection-restored-enter 160ms ease-out;}
+.connection-restored-popover svg {width:34px;height:34px;flex:none;fill:none;stroke:var(--wm-blue-light);stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;}
+@keyframes connection-restored-enter {from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.connection-restored-popover:popover-open{animation:none}}
+
+.trip-recovery-warning[data-storage="device"] {background:#102d48;border-color:#91c8e6;border-left-color:#91c8e6;color:#e6f4ff;}
+.trip-recovery-warning[data-storage="device"] strong,.trip-recovery-warning[data-storage="device"] span {color:#e6f4ff;}
+.trip-recovery-warning[data-storage="device"] svg {stroke:#91c8e6;}
+
+.down-break-buffer-dialog {width:360px;max-width:calc(100vw - 32px);padding:20px;}
+.down-break-buffer-dialog h2 {margin:0 0 12px;font-size:22px;}
+.down-break-buffer-dialog p {margin:0 0 20px;line-height:1.4;}
+.down-break-buffer-dialog .dialog-actions {display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.down-break-buffer-dialog button {min-height:44px;}
+.down-break-buffer-dialog button:last-child {grid-column:1/-1;}
+
+.break-picker-buffer-preview {display:block;width:100%;padding:12px;margin:10px 0 16px;border:2px solid var(--wm-blue-light);border-radius:12px;background:var(--wm-blue-dark);color:var(--wm-white);text-align:center;font-size:24px;font-variant-numeric:tabular-nums;}
+.break-picker-buffer-preview[hidden] {display:none;}
+
+.break-dialog-content > .break-picker-buffer-preview {width:auto;min-width:0;}
+
+/* The provisional timer reuses the live countdown's wings and outline. */
+.break-picker-buffer-preview {position:relative;display:grid;justify-items:center;align-content:center;gap:3px;border:0;background:transparent;min-height:84px;padding:8px 0;color:var(--wm-white);}
+.break-picker-buffer-preview .break-action-label {font-size:17px;line-height:1.15;}
+.break-picker-buffer-preview > output {font-size:30px;line-height:1.1;}
+.pending-break-main-preview {position:relative;display:grid;grid-column:1/-1;grid-row:2;justify-items:center;align-content:center;gap:4px;min-height:84px;padding:5px 0;color:var(--wm-white);z-index:3001;font-variant-numeric:tabular-nums;}
+.pending-break-main-preview[hidden] {display:none;}
+.pending-break-main-preview .break-action-label {font-size:18px;line-height:1.1;}
+.pending-break-main-preview > output {font-size:34px;line-height:1.1;}
+.app[data-break-picker-preview] {--timer-summary-row-height:calc(var(--timer-summary-header-height) + var(--timer-summary-classic-height) + var(--compact-timer-space,90px));}
+.app[data-break-picker-preview] .trip-summary {grid-template-rows:var(--timer-summary-header-height) var(--compact-timer-space,90px) var(--timer-summary-classic-height);}
+.app[data-break-picker-preview] .percent-summary {grid-row:3;}
+.app[data-break-picker-preview] .trip-summary > .compact-interval-timer {display:none!important;}
+.app[data-break-picker-preview][data-percentage-display=bar] {--timer-summary-row-height:calc(var(--timer-summary-header-height) + var(--goal-bar-slot-height) + var(--compact-timer-space,90px));}
+.app[data-break-picker-preview][data-percentage-display=bar] .trip-summary {grid-template-rows:var(--timer-summary-header-height) var(--compact-timer-space,90px) var(--goal-bar-slot-height);}
+
+.app[data-break-picker-preview] {--compact-timer-space:90px!important;}
+
+.down-break-buffer-dialog > p {text-align:center;}
+
+/* Keep the picker compact without reducing any button hit area. */
+.break-dialog-content {gap:10px;}
+.break-dialog-content > .break-picker-buffer-preview {margin-block:2px 0;min-height:70px;padding-block:6px;}
+
+.down-break-buffer-dialog {padding:0;overflow:hidden;}
+.down-break-buffer-dialog > .dialog-header {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;background:var(--ui-charcoal-gradient);padding:8px 12px;}
+.down-break-buffer-dialog > .dialog-header h2 {grid-column:2;grid-row:1;margin:0;text-align:center;font-size:24px;}
+.down-break-buffer-dialog > .dialog-header .dialog-close {grid-column:3;grid-row:1;position:static;width:44px;height:44px;padding:0;display:grid;place-items:center;line-height:1;}
+.down-break-buffer-dialog > p {margin:16px 20px 0;}
+.down-break-buffer-dialog > .break-picker-buffer-preview {width:auto;margin:8px 20px 16px;}
+.down-break-buffer-dialog > .dialog-actions {margin:0 20px 20px;}

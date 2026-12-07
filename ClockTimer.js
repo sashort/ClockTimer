@@ -174,6 +174,7 @@
             "offline";
 
         #csrfToken;
+        #authenticationRequired = false;
 
         #apiBase =
             "api";
@@ -293,6 +294,9 @@
 
         #autoRestartTripAfterLateBreak =
             false;
+
+        // Runtime app policy, independent of historical per-trip preferences.
+        #autoResumeBreaks = false;
 
         #toleranceTransitionState;
 
@@ -3177,6 +3181,7 @@
         }
 
         #setConnected(csrfToken, detail = {}) {
+            this.#authenticationRequired = false;
             this.#tripStorageVersion = Number(detail.tripStorageVersion) === 2 ? 2 : 1;
             if (detail.user?.id !== undefined) this.#syncUserId = detail.user.id;
             const previousNetworkStatus =
@@ -3230,6 +3235,7 @@
         }
 
         #setOffline(detail = {}) {
+            if (detail.reason === "unauthorized") this.#authenticationRequired = true;
             if (this.#pendingTripEvents.some(event => !event.synced)) this.#temporaryTripChangesPending = true;
             const previousNetworkStatus =
                 this.networkStatus;
@@ -7514,6 +7520,9 @@
             );
         }
 
+        get autoResumeBreaks() { return this.#autoResumeBreaks; }
+        set autoResumeBreaks(value) { this.#autoResumeBreaks = Boolean(value); }
+
         get autoRestartTripAfterLateBreak() {
             return this.#autoRestartTripAfterLateBreak;
         }
@@ -7648,6 +7657,10 @@
             return this.#connectionState === "connected"
                 ? "online"
                 : "offline";
+        }
+
+        get authenticationRequired() {
+            return this.#authenticationRequired;
         }
 
         get connected() {
@@ -13703,7 +13716,7 @@
                 this.#queueTripEvent(
                     "interval.elapsed",
                     this.#timelineToISO(
-                        now
+                        !this.#breakOnly && (this.#autoResumeBreaks || this.#autoRestartTripAfterLateBreak) && decision.boundaryType === "end-buffer" ? boundary : now
                     ) ??
                         new Date(),
                     {
@@ -13744,6 +13757,91 @@
                                 record
                             )
                 };
+            }
+
+            if (
+                !this.#breakOnly && (this.#autoResumeBreaks || this.#autoRestartTripAfterLateBreak) &&
+                decision.boundaryType === "end-buffer" &&
+                ["break", "lunch"].includes(String(record.type).toLowerCase())
+            ) {
+                const lifecycleScheduledEnd = boundary;
+
+                if (this.#endPendingInterval(boundary, {observeElapsed:false})) {
+                    record.clockTimerExplicitEndTimeline = boundary;
+                    const lifecycleTiming =
+                        this.#getTimingDetail(
+                            boundary,
+                            lifecycleScheduledEnd
+                        );
+
+                    const intervalEndedDetail = {
+                        ...this.#mutationResult(
+                            false,
+                            record
+                        ),
+                        ...lifecycleTiming,
+                        completion:
+                            lifecycleTiming.timing,
+                        type: record.type,
+                        startTime:
+                            record.startDate?.toISOString?.(),
+                        endTime:
+                            this.#timelineToISO(boundary),
+                        actualEndTime:
+                            this.#timelineToISO(boundary),
+                        scheduledEndTime:
+                            this.#timelineToISO(
+                                lifecycleScheduledEnd
+                            ),
+                        automaticRestart: true,
+                        endReason: "automatic-restart"
+                    };
+
+                    this.#emitClockTimerEvent(
+                        "intervalEnded",
+                        intervalEndedDetail
+                    );
+
+                    record.clockTimerEventKey ??=
+                        this.#createTripEventClientToken();
+
+                    this.#queueTripEvent(
+                        "interval.ended",
+                        this.#timelineToISO(
+                            boundary
+                        ) ??
+                            new Date(),
+                        {
+                            intervalKey:
+                                record.clockTimerEventKey,
+                            reason:
+                                "automatic-restart"
+                        }
+                    );
+
+                    this.#scheduleTripEventSync();
+
+                    this.#emitSemanticIntervalEnded(
+                        record,
+                        intervalEndedDetail,
+                        {
+                            automaticRestart: true,
+                            actualEnd: boundary,
+                            boundary
+                        }
+                    );
+
+                    this.#emitClockTimerEvent("tripAutomaticallyRestarted", {
+                        intervalId: Number.isInteger(Number(record.intervalId))
+                            ? Number(record.intervalId)
+                            : undefined,
+                        intervalType: record.type,
+                        boundaryType: decision.boundaryType,
+                        boundaryTime: this.#timelineToISO(boundary),
+                        restartTime: this.#timelineToISO(boundary)
+                    });
+                    return true;
+                }
             }
 
             const extendInterval =
@@ -13884,100 +13982,7 @@
             );
 
 
-            if (
-                !this.#breakOnly && this.#autoRestartTripAfterLateBreak &&
-                decision.boundaryType === "end-buffer" &&
-                ["break", "lunch"].includes(String(record.type).toLowerCase())
-            ) {
-                const lifecycleScheduledEnd =
-                    Number.isFinite(
-                        Number(
-                            record.clockTimerExtensionOriginalEndTimeline
-                        )
-                    )
-                        ? Number(
-                            record.clockTimerExtensionOriginalEndTimeline
-                        )
-                        : this.#getIntervalRecordEnd(
-                            record
-                        );
 
-                if (this.#endPendingInterval(now)) {
-                    const lifecycleTiming =
-                        this.#getTimingDetail(
-                            now,
-                            lifecycleScheduledEnd
-                        );
-
-                    const intervalEndedDetail = {
-                        ...this.#mutationResult(
-                            false,
-                            record
-                        ),
-                        ...lifecycleTiming,
-                        completion:
-                            lifecycleTiming.timing,
-                        type: record.type,
-                        startTime:
-                            record.startDate?.toISOString?.(),
-                        endTime:
-                            this.#timelineToISO(now),
-                        actualEndTime:
-                            this.#timelineToISO(now),
-                        scheduledEndTime:
-                            this.#timelineToISO(
-                                lifecycleScheduledEnd
-                            ),
-                        automaticRestart: true,
-                        endReason: "automatic-restart"
-                    };
-
-                    this.#emitClockTimerEvent(
-                        "intervalEnded",
-                        intervalEndedDetail
-                    );
-
-                    record.clockTimerEventKey ??=
-                        this.#createTripEventClientToken();
-
-                    this.#queueTripEvent(
-                        "interval.ended",
-                        this.#timelineToISO(
-                            now
-                        ) ??
-                            new Date(),
-                        {
-                            intervalKey:
-                                record.clockTimerEventKey,
-                            reason:
-                                "automatic-restart"
-                        }
-                    );
-
-                    this.#scheduleTripEventSync();
-
-                    this.#emitSemanticIntervalEnded(
-                        record,
-                        intervalEndedDetail,
-                        {
-                            automaticRestart: true,
-                            actualEnd: now,
-                            boundary
-                        }
-                    );
-
-                    this.#emitClockTimerEvent("tripAutomaticallyRestarted", {
-                        intervalId: Number.isInteger(Number(record.intervalId))
-                            ? Number(record.intervalId)
-                            : undefined,
-                        intervalType: record.type,
-                        boundaryType: decision.boundaryType,
-                        boundaryTime: this.#timelineToISO(boundary),
-                        restartTime: this.#timelineToISO(now)
-                    });
-                    return true;
-                }
-            }
             return true;
         }
 
@@ -14175,7 +14180,7 @@
             return true;
         }
 
-        #endPendingInterval(now) {
+        #endPendingInterval(now, {observeElapsed=true} = {}) {
             const record =
                 this.#pendingIntervalRecord;
 
@@ -14227,7 +14232,7 @@
                 return true;
             }
 
-            this.#updateIntervalElapsed(now);
+            if (observeElapsed) this.#updateIntervalElapsed(now);
 
             if (
                 record.clockTimerExtensionActive ===

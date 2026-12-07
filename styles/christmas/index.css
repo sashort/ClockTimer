@@ -1,0 +1,33 @@
+/* Christmas owns appearance only; geometry and behavior stay shared. */
+html[data-seasonal-theme="christmas"] {
+ color-scheme:dark;--wm-blue:#103d32!important;--wm-blue-dark:#081e1a!important;--wm-blue-mid:#184d3e!important;--wm-blue-light:#c0dfcf!important;--wm-blue-sky:#68ac92!important;--wm-yellow:#efcf83!important;--wm-white:#fff8e9!important;--wm-red:#bf4b59!important;--wm-gray:#aab6ad!important;
+ --ui-navy-gradient:linear-gradient(#24463d,#102e26)!important;--ui-blue-gradient:linear-gradient(#28634c,#153e31)!important;--ui-yellow-gradient:linear-gradient(#f4d993,#d7ae58)!important;accent-color:#e6c477;
+}
+html[data-seasonal-theme="christmas"] body{background:#081e1a!important}
+html[data-seasonal-theme="christmas"] .app{background:radial-gradient(ellipse at 50% 45%,#194d3a,#10372c 48%,#0a251f)!important;--goal-marker-fill:#8d3544;--goal-label-ink:#fff4d9;--timer-attention-ink:#fff8e9;--timer-attention-fill:#123d30;--timer-attention-base:#68ac92;--timer-attention-mid:#efcf83;--timer-attention-light:#fff4d9;--timer-attention-glow:rgb(104 172 146 / 22%)}
+html[data-seasonal-theme="christmas"] .app::before{content:'';pointer-events:none;position:absolute;inset:0 0 auto;height:4px;background:repeating-linear-gradient(90deg,#e8c878 0 14px,#b74b55 14px 28px,#599776 28px 42px);z-index:5}
+/* Reserve ornament space inside the existing clipping region. */
+html[data-seasonal-theme="christmas"] .clock-region>clock-timer{width:max(0px,min(var(--home-clock-preferred-size),calc(100cqw - 36px),calc(100cqh - 36px)))!important;height:max(0px,min(var(--home-clock-preferred-size),calc(100cqw - 36px),calc(100cqh - 36px)))!important}
+html[data-seasonal-theme="christmas"] :is(.hamburger-menu-popover,.mode-dropdown,dialog,.voice-entry-surface){background:#153c30!important;color:#fff8e9!important;border-color:#688c79!important}
+html[data-seasonal-theme="christmas"] :is(.auto-pane-head,.auto-pane-actions,.voice-entry-header){background:#24463d!important;color:#fff8e9!important}
+html[data-seasonal-theme="christmas"] .goal-bar-elements{--goal-marker-fill:#8d3544!important;--goal-label-ink:#fff4d9!important}
+html[data-seasonal-theme="christmas"] .goal-bar-node .goal-bar-marker{fill:#8d3544!important}
+html[data-seasonal-theme="christmas"] .goal-bar-node .goal-bar-glyph{fill:#fff4d9!important}
+html[data-seasonal-theme="christmas"] :is(.trip-log-group,.trip-log-trip,.trip-log-entry){--trip-log-active-sweep-color:#5baf80}
+html[data-seasonal-theme="christmas"] .trip-log-trip>summary{background-color:#153b2f}
+html[data-seasonal-theme="christmas"] .trip-log-aggregate-tree .trip-log-group>summary{background:#315b4b}
+html[data-seasonal-theme="christmas"] :is(.trip-log-trip.is-break-only,.trip-log-break-only-badge){color:#fff8e9!important}
+html[data-seasonal-theme="christmas"] .trip-log-break-only-badge{background:#8d3544!important;border-color:#d593a0!important}
+html[data-seasonal-theme="christmas"] :is(.down-elapsed-panel,.down-elapsed-value,.compact-interval-timer[data-kind="down"]){color:#fff8e9!important}
+html[data-seasonal-theme="christmas"] :is(#downBreakButton,#downDetailsButton){color:#fff8e9!important;background:#315b4b!important;border-color:#96bba7!important}
+html[data-seasonal-theme="christmas"] #downCancelButton{color:#fff8e9!important;background:#8d3544!important;border-color:#e5a49b!important}
+html[data-seasonal-theme="christmas"] .number-pad-dialog{--pad-editor-bg:#14372c;--pad-editor-ink:#fff8e9;--pad-editor-accent:#c0dfcf}
+html[data-seasonal-theme="christmas"] #numberPadContext{padding-top:44px;box-sizing:border-box}
+html[data-seasonal-theme="christmas"] :is(button,input,select):focus-visible{outline-color:#efcf83!important}
+/* Neutral text and stored user colors are not rewritten. These overrides are temporary. */
+html[data-seasonal-theme="christmas"] :is(.app,clock-timer,shared-modal-host){--timer-trip-color:#51a67b;--timer-early-start-color:#f0d48c;--timer-break-color:#d593a0;--timer-lunch-color:#e5bd6d;--timer-break-buffer-color:#9d8b68;--timer-down-color:#96a6af;--timer-tolerance-color:#c5dfd0;--timer-overtime-color:#dc6c73;--timer-latency-color:#bf4b59;--timer-approval-surplus-color:#79b6a1;--timer-approval-deficit-color:#e5a49b}
+html[data-seasonal-theme="christmas"] .christmas-santa{pointer-events:none}
+html[data-seasonal-theme="christmas"] .is-santa :is(.run-arm,.moon-arm,.rig-arm-0,.rig-arm-1){stroke:#bf4d59!important;stroke-width:4.2!important}
+html[data-seasonal-theme="christmas"] .is-santa :is(.run-leg,.moon-leg,.rig-leg-0,.rig-leg-1){stroke:#a93849!important;stroke-width:4.5!important}
+html[data-seasonal-theme="christmas"] .is-santa .rig-chair{stroke:#e5bd6d!important}
+html[data-seasonal-theme="christmas"] .is-santa .bubble path{fill:#153c30!important;stroke:#efcf83!important}

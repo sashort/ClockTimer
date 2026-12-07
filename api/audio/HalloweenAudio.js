@@ -2,35 +2,53 @@
     'use strict';
     const revision=globalThis.document?.currentScript?.src?.match(/[?&]build=([^&#]+)/)?.[1];
     const versioned=url=>url+(revision?'?build='+revision:'');
-    let dataPromise,lastState,generation=0;
+    let lastState,generation=0;const configurations=new Map(),decoded=new WeakMap();
     const states=new WeakMap(),live=new Set();
     const frequency=note=>{const m=/^([A-G])([#b]?)(-?\d+)$/.exec(note);if(!m)throw Error('Invalid seasonal note');return 440*2**(((Number(m[3])+1)*12+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)-69)/12);};
     function isActive(date=new Date()){
         if(globalThis.WMOFSeasonalTheme)return globalThis.WMOFSeasonalTheme.active;
         return new URLSearchParams(globalThis.location?.search||'').get('halloweenPreview')==='1'||date.getMonth()===9&&date.getDate()===31;
     }
-    function data(){return dataPromise||=Promise.all([
-        fetch(versioned('api/audio/themes/halloween/windows.json')).then(r=>{if(!r.ok)throw Error('Theme interactions unavailable');return r.json();}),
-        fetch(versioned('api/audio/instruments/library.json')).then(r=>{if(!r.ok)throw Error('Instrument library unavailable');return r.json();})
-    ]).then(([theme,library])=>({touchtones:theme.windows.numberpad.controls.press,instruments:library.instruments})).catch(e=>{dataPromise=undefined;throw e;});}
+    const currentTheme=()=>globalThis.WMOFSeasonalTheme?.theme || (isActive()?'halloween':'default');
+    function data(){
+        const selected=currentTheme();
+        if(!configurations.has(selected))configurations.set(selected,Promise.all([
+            fetch(versioned('api/audio/themes/'+selected+'/windows.json')).then(r=>{if(!r.ok)throw Error('Theme interactions unavailable');return r.json();}),
+            fetch(versioned('api/audio/instruments/library.json')).then(r=>{if(!r.ok)throw Error('Instrument library unavailable');return r.json();})
+        ]).then(([theme,library])=>({theme:selected,touchtones:theme.windows.numberpad.controls.press,instruments:library.instruments})).catch(error=>{configurations.delete(selected);throw error;}));
+        return configurations.get(selected);
+    }
+    function sampleBuffer(context,url){
+        if(!decoded.has(context))decoded.set(context,new Map());const cache=decoded.get(context);
+        if(!cache.has(url))cache.set(url,fetch(versioned(url)).then(r=>{if(!r.ok)throw Error('Keypad sample unavailable');return r.arrayBuffer();}).then(bytes=>context.decodeAudioData(bytes)).catch(error=>{cache.delete(url);throw error;}));
+        return cache.get(url);
+    }
+    function layerVoice(d,layer,note,row,column){
+        const definition=d.instruments[layer.instrument];let pitch=layer.note||note;
+        if(layer.kind==='pitched'&&layer.octaveRows)pitch=pitch.replace(/-?\d+$/,String(layer.octaveRows[row]));
+        const hz=frequency(pitch),samples=definition.samples||[];
+        const sample=layer.kind==='percussive'?samples[(row*3+column)%samples.length]:[...samples].sort((a,b)=>Math.abs(Math.log2(hz/a.rootFrequency))-Math.abs(Math.log2(hz/b.rootFrequency)))[0];
+        return {layer,definition,hz,sample};
+    }
     async function prepare(context){
-        const d=await data();if(!context)return d;
-        // Key notes use the shared live pulse; complete opening cues are WAV-backed.
-        return d;
+        const d=await data();if(context){const urls=new Set();for(const [row,notes] of d.touchtones.rows.entries())for(const [column,note]of notes.entries())for(const layer of d.touchtones.layers||[])urls.add(layerVoice(d,layer,note,row,column).sample.url);await Promise.all([...urls].map(url=>sampleBuffer(context,url)));}return d;
     }
     function state(context){if(!states.has(context))states.set(context,{context,index:0,active:new Set(),releasedAt:-Infinity});return states.get(context);}
     function resetSequence(){if(lastState){lastState.index=0;lastState.releasedAt=-Infinity;}}
     function cancelPending(all=false){resetSequence();if(all){generation++;for(const voice of [...live])voice.stop();}}
-    globalThis.addEventListener?.('wmof-seasonal-theme-change',event=>{if(!event.detail.active){cancelPending(true);globalThis.WMOFAudio?.stopSeasonalSongs?.();}else void globalThis.WMOFAudio?.unlock?.();});
+    globalThis.addEventListener?.('wmof-seasonal-theme-change',event=>{cancelPending(true);globalThis.WMOFAudio?.stopSeasonalSongs?.();if(event.detail.active)void globalThis.WMOFAudio?.unlock?.();});
     async function touchtones(context,destination,frequencies,volume,entry){
-        const d=await data();if(entry.released)return;
+        const owner=generation,d=await data();if(entry.released||owner!==generation||d.theme!==currentTheme())return;
         const s=state(context),mix={...d.touchtones,releaseSeconds:d.instruments[d.touchtones.instrument].envelope.release};
         if(!s.active.size&&context.currentTime-s.releasedAt>=mix.timeoutSeconds)s.index=0;
         const row=[697,770,852,941].indexOf(frequencies[0]),column=[1209,1336,1477].indexOf(frequencies[1]);
         if(row<0||column<0)throw Error('Unknown keypad position');
-        const note=mix.rows[row][column];lastState=s;s.active.add(entry);
+        const note=mix.rows[row][column];
+        const layers=await Promise.all((mix.layers||[]).map(async layer=>{const voice=layerVoice(d,layer,note,row,column);return {...voice,buffer:await sampleBuffer(context,voice.sample.url)};}));
+        if(entry.released||owner!==generation||d.theme!==currentTheme())return;
+        lastState=s;s.active.add(entry);
         const at=context.currentTime,pulse=d.instruments[mix.instrument],output=context.createGain();entry.seasonalNote=note;
-        output.gain.setValueAtTime(0,at);output.gain.linearRampToValueAtTime(Math.max(0,Math.min(1,volume)),at+mix.attackSeconds);output.connect(destination);entry.nodes.add(output);
+        output.gain.setValueAtTime(0,at);output.gain.linearRampToValueAtTime(Math.max(0,Math.min(1,volume))*(mix.gain??1),at+mix.attackSeconds);output.connect(destination);entry.nodes.add(output);
         const filter=context.createBiquadFilter();filter.type=pulse.filter.type;filter.frequency.setValueAtTime(pulse.filter.frequency+pulse.filter.envelopeAmount,at);filter.frequency.exponentialRampToValueAtTime(pulse.filter.frequency,at+pulse.envelope.attack+pulse.envelope.decay);filter.Q.value=pulse.filter.Q;filter.connect(output);entry.nodes.add(filter);
         for(const partial of pulse.partials){
             const oscillator=context.createOscillator(),gain=context.createGain(),peak=partial.gain*mix.pulseGain;
@@ -38,6 +56,17 @@
             oscillator.detune.setValueAtTime((partial.detune||0)+pulse.pitchEnvelope.amount,at);oscillator.detune.linearRampToValueAtTime(partial.detune||0,at+pulse.pitchEnvelope.decay);
             gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(peak,at+pulse.envelope.attack);gain.gain.exponentialRampToValueAtTime(Math.max(.000001,peak*pulse.envelope.sustain),at+pulse.envelope.attack+pulse.envelope.decay);
             oscillator.connect(gain);gain.connect(filter);oscillator.start(at);entry.nodes.add(oscillator);entry.nodes.add(gain);
+        }
+        for(const {layer,definition,hz,sample,buffer} of layers){
+            const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffer;
+            source.playbackRate.setValueAtTime(hz/sample.rootFrequency,at);
+            const peak=(layer.volume??1)*(sample.gain??1)*.8;
+            gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(peak,at+.002);
+            if(layer.kind==='percussive')gain.gain.setTargetAtTime(0,at+.025,.15);
+            else gain.gain.setTargetAtTime(peak*(definition.envelope?.sustain??.12),at+.02,.16);
+            source.connect(gain);gain.connect(output);source.start(at);
+            source.addEventListener('ended',()=>{source.disconnect();gain.disconnect();entry.nodes.delete(source);entry.nodes.delete(gain);},{once:true});
+            entry.nodes.add(source);entry.nodes.add(gain);
         }
         let released=false;
         const voice={stop(){entry.releaseAudioNodes('canceled');}};live.add(voice);

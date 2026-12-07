@@ -821,23 +821,23 @@
         {
           "offset": "1.04",
           "tone": "D#3",
-          "length": "1/2",
+          "length": "1 1/4",
           "dynamic": "ff",
           "instrument": "easter-egg-hiphop-clap"
         }
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/38c1a87eb345831ea3c64056.wav",
-          "key": "38c1a87eb345831ea3c64056"
+          "url": "api/audio/wav/060f97c0383d4e1ad2f8868a.wav",
+          "key": "060f97c0383d4e1ad2f8868a"
         },
         "0.8": {
-          "url": "api/audio/wav/773e376260ba79a3a1118e96.wav",
-          "key": "773e376260ba79a3a1118e96"
+          "url": "api/audio/wav/df1153fb2a2d305d58a37534.wav",
+          "key": "df1153fb2a2d305d58a37534"
         },
         "1.2": {
-          "url": "api/audio/wav/f02e8f799904754500567f2e.wav",
-          "key": "f02e8f799904754500567f2e"
+          "url": "api/audio/wav/c879641b0ed971302a4acfbb.wav",
+          "key": "c879641b0ed971302a4acfbb"
         }
       },
       "speechStartSeconds": null,
