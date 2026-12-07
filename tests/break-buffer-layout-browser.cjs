@@ -21,11 +21,12 @@ const fixture=require('./order-filler-master-fixture.cjs');
  await p.evaluate(()=>document.querySelector('#percentageDisplayClassic').click());await operation(()=>WMOFLayoutMotion.whenSettled());await p.clock.runFor(1300);await check('#endTripButton',true);await p.screenshot({path:path.join(output,'full-classic-end.png')});
  assert(fullUnbufferedFont>=singleLine.labelFont&&fullUnbufferedFont>=24,'unbuffered full-width button uses its larger available font');
  await p.evaluate(()=>document.querySelector('#actionDisplayCompact').click());await operation(()=>WMOFLayoutMotion.whenSettled());await p.clock.runFor(400);
- await p.evaluate(()=>{window.downEntrances=[];document.querySelector('#breakDownButton').addEventListener('transitionrun',event=>{if(event.propertyName==='opacity'){const e=event.target;downEntrances.push({visible:e.dataset.compactVisible,opacity:Number(getComputedStyle(e).opacity),duration:getComputedStyle(e).transitionDuration});}});});
- await step(15000);await check('.compact-interval-timer',true);assert.equal(await p.locator('.compact-interval-timer .break-buffer-track > i').first().evaluate(e=>e.style.transform),'scaleX(0)','elapsed wings remain empty');assert.equal(await p.locator('#breakDownButton').getAttribute('data-compact-visible'),'true','Down becomes available after end buffer');assert(await p.evaluate(()=>downEntrances.some(e=>e.visible==='true'&&e.duration.includes('0.25s'))),'Down fades in at end-buffer expiry');
+ await step(15000);await p.waitForFunction(()=>document.querySelector('.app').dataset.intervalState==='normal');assert.equal(await p.locator('.break-buffer-side').count(),0,'automatic resume clears elapsed wings at end-buffer expiry');
+
 
  await operation(()=>WMOFActions.startDownTime());await p.clock.runFor(1300);assert.equal(await p.locator('.break-buffer-side').count(),0,'entering Down clears elapsed wings');await operation(()=>WMOFActions.resumeTrip());
- await operation(()=>clockTimer.startInterval('break',1000,{},1000,1000));await step(4000);await check('.compact-interval-timer',true);await operation(()=>clockTimer.endInterval());await p.clock.runFor(1300);assert.equal(await p.locator('.break-buffer-side').count(),0,'ending the break clears elapsed wings');
+ await operation(()=>clockTimer.startInterval('break',1000,{},1000,1000));await step(4000);await p.waitForFunction(()=>document.querySelector('.app').dataset.intervalState==='normal');assert.equal(await p.locator('.break-buffer-side').count(),0,'automatic resume clears completed break wings');
+
 
  // The selector uses the same percent positions and tie ordering as the bar.
  await p.evaluate(()=>{clockTimer.configure({goal_type:'auto',trip_goal:'130%',total_goal:'120%'});document.querySelector('#percentageDisplayClassic').click();});await operation(()=>WMOFLayoutMotion.whenSettled());await p.clock.runFor(1300);await p.locator('#goalPercentValue').click();await p.waitForFunction(()=>document.querySelector('#autoGoalDialog').open);
