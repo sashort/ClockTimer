@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),path=require('node:path'),{execFileSync}=require('node:child_process'),fixture=require('./order-filler-master-fixture.cjs');
 const php=process.env.CLOCKTIMER_TEST_PHP||'php';
-(async()=>{for(const compact of [false,true])for(const phase of ['running','break','down']){
+(async()=>{for(const compact of [false,true])for(const phase of ['running','break','down'].filter(value=>!process.env.LIVE_EDITOR_PHASE||value===process.env.LIVE_EDITOR_PHASE)){
 const f=await fixture({input:'transcript'});try{const p=f.page,op=require('./retained-page-operation.cjs')(p);let state={events:[]},id=1,deleted=false,tripReads=0;
 const calculate=change=>{state=JSON.parse(execFileSync(php,['tests/official-percent-fixture.php'],{cwd:path.resolve(__dirname,'..'),input:JSON.stringify({events:state.events,...(change?{change}:{})}),encoding:'utf8'}));return state;};
 await p.route('**/api/settings/',r=>r.fulfill({json:{userId:2,settings:{version:1}}}));
@@ -17,7 +17,7 @@ let view=await p.evaluate(()=>({standard:clockTimer.standardTimeMilliseconds,pha
 await p.locator('.trip-log-menu > button').click();await p.locator('.trip-log-menu-actions button').first().click();await p.waitForSelector('.trip-log-entry-time');const editCount=await p.locator('.trip-log-entry-time').count();await p.clock.runFor(2200);assert.equal(await p.locator('.trip-log-entry-time').count(),editCount);
 if(phase!=='running'){
  await op(async phase=>{const data=await clockTimer.tripEditorRequest(41),start=data.events.find(e=>e.event==='interval.started'),v=start.value;await clockTimer.tripEditorRequest(41,{operation:'entries',revision:data.revision,changes:[{operation:'entry',entry:{eventId:start.id,intervalKey:v.intervalKey,type:v.type,start:phase==='down'?new Date(Date.parse(start.timestamp)-60000).toISOString():start.timestamp,length:phase==='break'?1000:null}}]});},phase);
- await p.clock.runFor(1200);const revised=await p.evaluate(()=>({phase:clockTimer.getActiveIntervalState(),text:document.querySelector('#renderedTimeValue').textContent,ui:clockTimer.uiState}));assert.equal(revised.phase.intervalType,phase);assert.equal(revised.text,revised.ui.time_component.text);if(phase==='break')assert.equal(revised.phase.phase,'latency','shorter edited break recalculates its current phase');
+ await p.clock.runFor(1200);const revised=await p.evaluate(()=>({phase:clockTimer.getActiveIntervalState(),text:document.querySelector('#renderedTimeValue').textContent,ui:clockTimer.uiState}));if(phase==='break'){assert.equal(revised.phase,undefined,'editing a break past its boundary triggers automatic resume');assert.equal(revised.ui.trip_active,true);}else assert.equal(revised.phase.intervalType,phase);assert.equal(revised.text,revised.ui.time_component.text);
 }
 await p.locator('.dedicated-trip-editor .dialog-close').click();await p.waitForSelector('.dedicated-trip-editor',{state:'detached'});
 if(phase==='down'){

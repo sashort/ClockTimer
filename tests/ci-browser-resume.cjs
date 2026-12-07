@@ -7,4 +7,7 @@ assert.deepEqual(reusable({before,after,changed:['tests/a.cjs']}),['node tests/b
 for(const changed of [['app.js'],['tests/shared-fixture.cjs'],['tests/package-lock.json']])assert.deepEqual(reusable({before,after,changed}),[]);
 assert.deepEqual(reusable({before,after,changed:['tests/a.cjs'],referenced:()=>true}),[]);
 assert.deepEqual(reusable({before,after:after.replace('steps:','runs-on: changed\n    steps:'),changed:[]}),[]);
+const withUnit='  speech-tests:\n    steps:\n      - run: node tests/unit.mjs\n'+before;
+assert.deepEqual(reusable({before:withUnit,after:withUnit,changed:['tests/unit.mjs']}),commands(before),'standalone unit correction retains independent browser results');
+assert.deepEqual(reusable({before:withUnit,after:withUnit,changed:['tests/unit.mjs'],referenced:(file,command)=>command==='node tests/a.cjs'}),['node tests/b.cjs'],'dependent browser command reruns');
 console.log('PASS browser resume preserves unchanged results, reruns changed tests and invalidates shared/application/setup changes');

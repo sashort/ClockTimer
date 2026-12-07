@@ -70,3 +70,7 @@ Voicepad, microphone colors, live layered key release, theme restoration,
 embedded settings and Drop In. Existing Halloween and Default tests remain in
 place. Build/render/verify the WAV library using `scripts/build-wav-catalogs.cjs`,
 `scripts/render-wav-library.cjs`, and `scripts/verify-wav-library.cjs`.
+
+CI resumes unchanged successful browser commands after standalone test fixes.
+It traces test dependencies and reruns affected commands; application, shared
+fixture and setup changes still invalidate reuse.

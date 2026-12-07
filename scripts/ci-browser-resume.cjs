@@ -9,8 +9,10 @@ function reusable({before,after,changed,referenced=()=>false}){
  if(normalizeWorkflow(before)!==normalizeWorkflow(after))return [];
  const list=commands(after),entries=new Set(list.map(c=>c.split(' ')[1]));
  const infrastructure=new Set([workflow,'scripts/ci-browser-resume.cjs','tests/ci-browser-resume.cjs']);
- if(changed.some(f=>!infrastructure.has(f)&&(!entries.has(f)||referenced(f))))return [];
- return list.filter(c=>!changed.includes(c.split(' ')[1]));
+ const entrypoint=file=>entries.has(file)||normalizeWorkflow(after).includes('node '+file);
+ if(changed.some(f=>!infrastructure.has(f)&&!entrypoint(f)))return [];
+ return list.filter(c=>!changed.includes(c.split(' ')[1])&&!changed.some(f=>!infrastructure.has(f)&&referenced(f,c)));
+
 }
 module.exports={normalizeWorkflow,commands,reusable};
 async function plan(){
@@ -28,8 +30,15 @@ async function plan(){
    try{git('merge-base','--is-ancestor',source,'HEAD');}catch{continue;}
    const before=git('show',`${source}:${workflow}`)+'\n';
    const changed=git('diff','--name-only',source,'HEAD').split('\n').filter(Boolean);
-   const testFiles=git('ls-files','tests').split('\n').filter(Boolean);
-   const referenced=file=>testFiles.some(other=>other!==file&&fs.existsSync(other)&&fs.statSync(other).isFile()&&fs.readFileSync(other,'utf8').includes(path.basename(file)));
+   const testFiles=git('ls-files','tests').split('\n').filter(file=>/\.(?:cjs|mjs|js|php|json)$/.test(file)&&fs.existsSync(file));
+   const dependencies=new Map(),contents=new Map();
+   const text=file=>{if(!contents.has(file))contents.set(file,fs.readFileSync(file,'utf8'));return contents.get(file);};
+   const dependenciesOf=file=>{if(!dependencies.has(file))dependencies.set(file,testFiles.filter(other=>other!==file&&text(file).includes(path.basename(other))));return dependencies.get(file);};
+   const referenced=(file,command)=>{
+    const seen=new Set(),queue=[command.split(' ')[1]];
+    while(queue.length){const current=queue.pop();if(current===file)return true;if(seen.has(current))continue;seen.add(current);if(fs.existsSync(current))queue.push(...dependenciesOf(current));}
+    return false;
+   };
    const eligible=new Set(reusable({before,after,changed,referenced}));
    if(!eligible.size)continue;
    const {jobs}=await api(`runs/${run.id}/jobs?per_page=100`);

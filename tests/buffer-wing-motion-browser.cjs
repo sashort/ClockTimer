@@ -11,8 +11,8 @@ const assert=require('node:assert/strict'),fixture=require('./order-filler-maste
  await advance(endStart-1100);assert.equal(await progress(),0,'wings stay recessed during the break body');
  await advance(endStart-500);assert(Math.abs(await progress()-.5)<.08,'end wings expand with the mirrored midpoint');
  await advance(endStart+100);assert.equal(await progress(),1,'wings are fully expanded as the end buffer starts');
- await advance(endStart+4100);assert.equal(await progress(),1,'empty wings stay after the end buffer');
- assert.equal(await p.locator('.compact-interval-timer .break-buffer-countdown').count(),0,'there is only one countdown');
- await op(()=>clockTimer.endInterval());assert.equal(await p.locator('.compact-interval-timer .break-buffer-side').count(),0,'resume removes wings and their motion');
- assert.deepEqual(f.errors,[]);console.log('PASS exact one-second mirrored buffer wing motion, empty-wing retention and resume cleanup');
+ await advance(endStart+4100);assert.equal(await progress(),0,'automatic resume resets wing progress after the end buffer');
+ assert.equal(await p.locator('.compact-interval-timer .break-buffer-side').count(),0,'automatic resume removes completed wings');
+ assert.equal(await p.evaluate(()=>clockTimer.getActiveIntervalState()),undefined,'break closes automatically');
+ assert.deepEqual(f.errors,[]);console.log('PASS exact one-second mirrored buffer wing motion, automatic resume and wing cleanup');
 }finally{await f.close();}})().catch(error=>{console.error(error);process.exit(1);});

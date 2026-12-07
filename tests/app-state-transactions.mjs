@@ -1868,19 +1868,22 @@ if(process.argv.includes('--break-session-controls')) {
    window.__testTime=boundary-1;timer.configure({});await settle();
    assert.equal(timer.getBreakTransitionState().canStartDown,false);
    window.__testTime=boundary+30000;timer.configure({});await new Promise(resolve=>setTimeout(resolve,1200));await settle();
-   assert.equal(timer.getBreakTransitionState().canConvertBreak,true);
-   assert.equal(control('breakEndRow').dataset.downAvailable,'true');
+   assert.equal(timer.getBreakTransitionState().canConvertBreak,false,'automatic resume has already closed the break');
+   assert.equal(control('breakEndRow').dataset.downAvailable,'false');
+   assert.equal(timer.getActiveIntervalState(),undefined);
+   const ended=timer.captureState().events.findLast(event=>event.event==='interval.ended');
+   assert.equal(Date.parse(ended.timestamp),boundary,'automatic resume records the exact end-buffer boundary');
    if(path==='voice')await say('down');
-   else {control('breakDownButton').dispatchEvent(new window.Event('pointerup',{bubbles:true}));await settle();}
+   else {assert.equal(await window.WMOFActions.startDownTime(),true);await settle();}
    const down=timer.getActiveIntervalState();
    assert.equal(down.intervalType,'down');
-   assert.equal(Date.parse(down.startTime),boundary,'down is backdated to end buffer');
-   assert.equal(down.elapsedMilliseconds,30000);
+   assert.equal(Date.parse(down.startTime),window.__testTime,'new Down starts when requested after automatic resume');
+   assert.equal(down.elapsedMilliseconds,0);
    assert.equal(timer.uiState.trip_active,true);
    await timer.endInterval(new window.Date());await timer.stop(new window.Date());await timer.resetCompletedTrip();await settle();
  }
  assert.equal(window.WMOFCoordinator.lockCount,0);assert.deepEqual(consoleErrors,[]);assert.deepEqual(errors,[]);
- console.log('PASS standalone break lifecycle, persisted policy, overdue Down touch/voice and exact buffer timestamps');
+ console.log('PASS standalone break lifecycle, persisted policy, automatic resume and subsequent Down touch/voice timestamps');
  await window.happyDOM.close();process.exit(0);
 }
 if(process.argv.includes('--down-break')) {

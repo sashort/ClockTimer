@@ -54,22 +54,16 @@ const server=http.createServer((req,res)=>{
   await page.clock.fastForward(Date.parse(boundary)+30000-await page.evaluate(()=>Date.now()));
   await page.evaluate(()=>document.querySelector('#clockTimer').configure({}));
   await page.waitForTimeout(600);
-  const end=await page.locator('#endTripButton').boundingBox(),down=await page.locator('#breakDownButton').boundingBox();
-  assert(down && Math.abs(down.y-end.y)<1,'Down shares End Break row');
-  assert(Math.abs(down.width-end.width)<2,'buttons split available width');
-  await page.screenshot({path:path.join(out,'overdue-break-before-containment-check.png')});
-  assert(await page.locator('#endTripButton').evaluate(button=>{
-   const box=button.getBoundingClientRect(),labels=[...button.querySelectorAll(':scope > .break-action-label,:scope > .break-action-clock')];
-   return labels.length===2&&labels.every(label=>{const r=label.getBoundingClientRect();return r.left>=box.left&&r.right<=box.right&&r.top>=box.top&&r.bottom<=box.bottom;});
-  }),'End Break caption and clock fit inside the action button');
-  assert(await page.locator('#endTripButton .timer-attention-frame').evaluate(frame=>frame.getBoundingClientRect().right<=document.querySelector('#breakDownButton').getBoundingClientRect().left),'retained wings do not paint beneath the adjacent Down button');
-  await page.screenshot({path:path.join(out,'overdue-break.png')});
-  await page.locator('#breakEndRow').screenshot({path:path.join(out,'overdue-break-controls.png')});
-  await page.locator('#breakDownButton').tap();
-  await page.waitForTimeout(500);
+  await page.waitForFunction(()=>document.querySelector('#app').dataset.intervalState==='normal');
+  assert.equal(await page.locator('#endTripButton .break-buffer-side,.compact-interval-timer .break-buffer-side').count(),0,'automatic resume clears expired buffer wings');
+  assert.equal(await page.locator('#breakDownButton').isVisible(),false,'expired break controls are removed');
+  await page.screenshot({path:path.join(out,'automatically-resumed.png')});
+  const requested=await page.evaluate(async()=>{const at=Date.now();await WMOFActions.startDownTime();return at;});
   await page.waitForFunction(()=>document.querySelector('#clockTimer').getActiveIntervalState()?.intervalType==='down');
-  assert.equal(await page.evaluate(()=>document.querySelector('#clockTimer').getActiveIntervalState().startTime),boundary);
+  const started=await page.evaluate(()=>Date.parse(document.querySelector('#clockTimer').getActiveIntervalState().startTime));
+  assert(started>=requested&&started<requested+2000,'Down starts at the new request after automatic resume');
+  assert(started>Date.parse(boundary),'new Down is not backdated across resumed work');
   assert.deepEqual(errors,[]);
-  console.log('PASS mobile stacked idle controls, break-only End, animated split row and backdated Down touch transition');
+  console.log('PASS mobile stacked idle controls, break-only End, automatic resume and subsequent Down timing');
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
