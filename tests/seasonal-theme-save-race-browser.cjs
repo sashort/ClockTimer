@@ -6,7 +6,8 @@ await op(async()=>{await clockTimer.connect('test','test');document.querySelecto
 await p.clock.runFor(1800);await p.locator('#menuButton').click();await p.locator('#settingsMenuButton').click();await p.locator('#themesMenuButton').click();await p.clock.runFor(700);
 async function nextRequest(){const deadline=Date.now()+5000;while(!held.length){if(Date.now()>deadline)throw Error('Expected queued settings PATCH');await new Promise(r=>setTimeout(r,20));}return held.shift();}
 for(const theme of ['christmas','halloween','default']){
- await p.waitForFunction(()=>!document.querySelector('#christmasThemeToggle').disabled);await p.evaluate(()=>document.querySelector('#mainMenu').hidePopover());await p.locator('#menuButton').click();await p.locator('#settingsMenuButton').click();await p.locator('#themesMenuButton').click();await p.clock.runFor(700);await p.locator('label.christmas-theme-option').waitFor({state:'visible'});hold=true;
+ // Keep the already-open Themes pane: this case tests queued saves, not menu reentry.
+ await p.waitForFunction(()=>!document.querySelector('#christmasThemeToggle').disabled);await p.clock.runFor(700);await p.locator('label.christmas-theme-option').waitFor({state:'visible'});hold=true;
  await p.evaluate(()=>{globalThis.themeRaceBackground=WMOFAccountSettings.write('orderFiller',{'wmof.clock.themeRaceProbe':'unchanged theme'});});
  const old=await nextRequest();const target=theme==='default'?'halloween':theme;await p.locator('label.'+target+'-theme-option').click();
  assert.equal(await p.evaluate(()=>WMOFSeasonalTheme.theme),theme,'selection applies immediately');
