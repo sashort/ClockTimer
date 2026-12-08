@@ -35,11 +35,11 @@ const out=path.resolve(__dirname,'../../outputs/christmas-implemented');fs.mkdir
  }
  await p.locator('#scopeToggle').click();await p.locator('#scopeToggleDropdown [data-mode=auto]').click();await p.locator('.auto-pane-actions').waitFor();await p.screenshot({path:path.join(out,'auto.png')});await p.locator('.auto-pane-cancel').click();
  await op(()=>WMOFActions.openTripLog('pointer'));await p.waitForTimeout(400);await p.screenshot({path:path.join(out,'trip-log.png')});await p.evaluate(()=>document.querySelector('#tripLogDialog').close());
- // Render real live key voices: pulse + two sampled layers, held and released.
- const audio=await p.evaluate(async()=>{const results=[];for(const [row,column]of [[0,0],[3,2]]){
-  const context=new OfflineAudioContext(1,44100*2,44100),entry={nodes:new Set()};await WMOFHalloweenAudio.prepare(context);await WMOFHalloweenAudio.touchtones(context,context.destination,[[697,770,852,941][row],[1209,1336,1477][column]],.3,entry);
-  const voices=[...entry.nodes].filter(n=>n instanceof AudioBufferSourceNode).length;const paused=context.suspend(.35),render=context.startRendering();await paused;entry.releaseAudioNodes();await context.resume();const buffer=await render,data=buffer.getChannelData(0);let peak=0,tail=0;for(const n of data)peak=Math.max(peak,Math.abs(n));for(let i=44100;i<data.length;i++)tail=Math.max(tail,Math.abs(data[i]));results.push({note:entry.seasonalNote,voices,peak,tail});}return results;});
- for(const key of audio){assert.equal(key.voices,2);assert(key.peak>.001&&key.peak<.98);assert(key.tail<.0001,'released key did not become silent');}
+ // Render the approved first three-note chord and the unchanged Down pad, held and released.
+ const audio=await p.evaluate(async()=>{const results=[];for(const source of ['trip-goal','approved-down-time']){
+  const context=new OfflineAudioContext(1,44100*2,44100),entry={nodes:new Set()};await WMOFHalloweenAudio.prepare(context);await WMOFHalloweenAudio.touchtones(context,context.destination,[697,1209],.3,entry,{source,control:'digit'});
+  const voices=[...entry.nodes].filter(n=>n instanceof AudioBufferSourceNode).length;const paused=context.suspend(.35),render=context.startRendering();await paused;entry.releaseAudioNodes();await context.resume();const buffer=await render,data=buffer.getChannelData(0);let peak=0,tail=0;for(const n of data)peak=Math.max(peak,Math.abs(n));for(let i=44100;i<data.length;i++)tail=Math.max(tail,Math.abs(data[i]));results.push({source,note:entry.seasonalNote,voices,peak,tail});}return results;});
+ for(const key of audio){assert.equal(key.voices,key.source==='approved-down-time'?2:3);assert(key.peak>.001&&key.peak<.98);assert(key.tail<.0001,'released key did not become silent');}
  await op(()=>WMOFSeasonalTheme.setPreference('halloween',{persist:false}));assert.equal(await p.locator('.goal-bar-avatar.is-santa,.goal-bar-avatar.is-grinch,.christmas-grinch').count(),0);assert(await p.locator('.halloween-skull').count());
  await op(()=>WMOFSeasonalTheme.setPreference('default',{persist:false}));assert.equal(await p.locator('.halloween-skull,.christmas-santa').count(),0);assert.equal(await p.evaluate(()=>WMOFSoundCatalog.theme()),'default');
  assert.equal(settings.orderFiller['wmof.clock.graphicalSettings'],saved,'theme changed saved user colors');
