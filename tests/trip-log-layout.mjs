@@ -29,7 +29,7 @@ ${body}
 ${render}
 window.fixture={app,tripLogButton,tripLogBody,dispatchTripListRequest,get view(){return tripLogView;},resetMic(){micTop=566;}};
 `);
-w.WMOFDialogs={confirm:async()=>true};const fixture=w.fixture;fixture.dispatchTripListRequest();
+w.confirm=()=>true;const fixture=w.fixture;fixture.dispatchTripListRequest();
 const bottom=()=>parseFloat(fixture.tripLogBody.style.top)+parseFloat(fixture.tripLogBody.style.height);
 assert.equal(bottom(),566);assert.equal(fixture.tripLogButton.style.top,'0px');
 await fixture.view.deleteTrip(fixture.view.trips[0]);await new Promise(r=>setTimeout(r,10));
