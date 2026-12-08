@@ -123,4 +123,6 @@ natural tails after close. The approved audio hash and sample provenance are in
 
 Standard Time and Scheduled Start numberpads use the approved ensemble, configured by `openingBySource`, including new-trip entry and existing-trip edits. All other Christmas numberpads use the three-shake cue. Window audio retains the editor source during a theme change.
 
-The Christmas press configuration swaps the bottom-left Clear/Reset note with 0 through `positionOverrides`. `preservePositionSources` keeps Down Time approval pads in their original order. All voices remain dynamic and release on pointer-up.
+Christmas numberpads play the approved 20-event Sugar Plum opening sequence from `controls.press.sequence`, including complete celesta chords. Each accepted numeric keypress or AM/PM press advances one event; the sequence loops and restarts when a pad opens. OK and Clear/Reset are silent and leave the sequence position alone. These remain dynamic sampled glockenspiel voices, with chord gain divided by the square root of its note count and no sleigh layer. Down Time approval pads retain the positional glockenspiel/sleigh mapping through `excludedSources`.
+
+`docs/christmas-keypad-score.json` records the engraved/MusicXML/MIDI cross-check, including the corrected F-natural in bar 6. All 20 chord groups and their score onsets agree with the independent MIDI after the celesta octave offset. Keypress timing is controlled by the user; the score beats are reference metadata.

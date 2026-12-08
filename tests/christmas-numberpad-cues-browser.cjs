@@ -5,5 +5,38 @@ await p.evaluate(()=>{window.keyContextTrace=[];WMOFAudio.startFrequencies=async
 if(source==='approved-down-time'){await op(()=>WMOFSeasonalTheme.setPreference('halloween',{persist:false}));await p.clock.runFor(200);await p.evaluate(()=>handoffAudio=[]);await op(()=>WMOFSeasonalTheme.setPreference('christmas',{persist:false}));await p.clock.runFor(300);assert((await p.evaluate(()=>handoffAudio)).includes('chime:keypad-open-down'),'theme reload preserves Down approval context');}
 await op(()=>WMOFActions.cancelNumberPadEdit());await p.clock.runFor(500);}
 await p.evaluate(()=>handoffAudio=[]);await op(()=>WMOFActions.openStandardTimeSettings({tripScope:true}));await p.waitForSelector('#numberPadDialog[open]');await p.clock.runFor(400);assert((await p.evaluate(()=>handoffAudio)).includes('chime:keypad-open'),'Standard Time opens with the ensemble');await op(()=>WMOFActions.cancelNumberPadEdit());
-await p.route('**/api/audio/samples/*.wav*',r=>r.fulfill({body:require('fs').readFileSync(require('path').join(process.cwd(),new URL(r.request().url()).pathname)),contentType:'audio/wav'}));const notes=await p.evaluate(async()=>{const result={};for(const source of ['trip-goal','approved-down-time']){result[source]=[];for(const frequencies of [[941,1209],[941,1336]]){const context=new OfflineAudioContext(1,22050,44100),entry={nodes:new Set()};await WMOFHalloweenAudio.touchtones(context,context.destination,frequencies,1,entry,{source});result[source].push(entry.seasonalNote);}}return result;});assert.deepEqual(notes,{'trip-goal':['F7','D7'],'approved-down-time':['D7','F7']},'Christmas swaps Clear/Reset with 0 except Down approval');
-assert.deepEqual(f.errors,[]);console.log('PASS Christmas Standard/Scheduled ensemble, three-shake other openings, swapped keys and unchanged Down approvals');}finally{await f.close();}})().catch(e=>{console.error(e);process.exitCode=1});
+await p.route('**/api/audio/samples/*.wav*',r=>r.fulfill({body:require('fs').readFileSync(require('path').join(process.cwd(),new URL(r.request().url()).pathname)),contentType:'audio/wav'}));
+const score=require('../docs/christmas-keypad-score.json').events.map(e=>e.notes);
+const result=await p.evaluate(async()=>{
+ const token={},notes=[],peaks=[];
+ for(let i=0;i<22;i++){
+  const c=new OfflineAudioContext(1,22050,44100),entry={nodes:new Set()};
+  await WMOFHalloweenAudio.touchtones(c,c.destination,[[697,770,852,941][i%4],[1209,1336,1477][i%3]],1,entry,{source:'trip-goal',keypadSession:token,control:i%2?'digit':'meridiem'});
+  notes.push(entry.seasonalNotes);if([...entry.nodes].filter(n=>n instanceof AudioBufferSourceNode).length!==entry.seasonalNotes.length)throw Error('extra percussion voice');
+  const buffer=await c.startRendering();let peak=0;for(const sample of buffer.getChannelData(0))peak=Math.max(peak,Math.abs(sample));peaks.push(peak);
+ }
+ const c=new OfflineAudioContext(1,22050,44100),entry=()=>({nodes:new Set()});
+ for(const control of ['confirm','clear','reset']){const e=entry();await WMOFHalloweenAudio.touchtones(c,c.destination,[697,1209],1,e,{source:'trip-goal',keypadSession:token,control});if(e.nodes.size)throw Error('silent control made a sound');}
+ const next=entry();await WMOFHalloweenAudio.touchtones(c,c.destination,[697,1209],1,next,{source:'trip-goal',keypadSession:token,control:'digit'});
+ const reopened=entry();await WMOFHalloweenAudio.touchtones(c,c.destination,[697,1209],1,reopened,{source:'trip-goal',keypadSession:{},control:'digit'});
+ const down=[];for(const frequencies of [[941,1209],[941,1336]]){const e=entry();await WMOFHalloweenAudio.touchtones(c,c.destination,frequencies,1,e,{source:'approved-down-time',keypadSession:token,control:'digit'});down.push(e.seasonalNote);}
+ return {notes,peaks,next:next.seasonalNotes,reopened:reopened.seasonalNotes,down};
+});
+assert.deepEqual(result.notes,Array.from({length:22},(_,i)=>score[i%score.length]),'digits and AM/PM share the complete looping score');assert(result.peaks.every(peak=>peak>.001&&peak<.98),'every chord has headroom');assert.deepEqual(result.next,score[2],'silent controls do not move or reset the cursor');assert.deepEqual(result.reopened,score[0],'new pad starts at the first chord');assert.deepEqual(result.down,['D7','F7'],'Down approval keeps its original positional mapping');
+// Exercise actual app pointer handlers and the real AudioEngine delegation.
+await p.evaluate(()=>{
+ clockTimer.setAttribute('military-time','false');window.sugarAudioTrace=[];
+ WMOFAudio.startFrequencies=Object.getPrototypeOf(WMOFAudio).startFrequencies.bind(WMOFAudio);
+ const original=WMOFHalloweenAudio;
+ globalThis.WMOFHalloweenAudio={...original,async touchtones(...args){await original.touchtones(...args);if(args[4].seasonalNotes)sugarAudioTrace.push({notes:args[4].seasonalNotes,control:args[5]?.control});}};
+});
+const openClock=async()=>{await op(()=>WMOFVoiceEntry.open({mode:'absolute',source:'scheduled-start',title:'Scheduled Start',initialValue:'2026-12-08T12:30:00Z',confirmUnchanged:true,confirmTarget:'none',cancelTarget:'none',onConfirm:()=>true}));await p.waitForSelector('#voiceEntrySurface[open]');await op(()=>WMOFVoiceEntry.switchToTouch());await p.waitForSelector('#numberPadDialog[open]');await p.clock.runFor(450);};
+await openClock();
+const press=async(selector,count)=>{await p.locator(selector).hover();await p.mouse.down();await p.waitForFunction(count=>sugarAudioTrace.length===count,count);await p.mouse.up();};
+await press('#numberPadGrid [data-number="1"]',1);await press('#numberPadAM',2);await press('#numberPadPM',3);
+await p.locator('#numberPadClear').click();assert.equal(await p.evaluate(()=>sugarAudioTrace.length),3,'Clear is silent');
+await press('#numberPadGrid [data-number="2"]',4);await op(()=>WMOFActions.resetNumberPadValue());await press('#numberPadGrid [data-number="3"]',5);
+await p.locator('#numberPadConfirm').dispatchEvent('pointerdown',{pointerId:99});await p.locator('#numberPadConfirm').dispatchEvent('pointercancel',{pointerId:99});assert.equal(await p.evaluate(()=>sugarAudioTrace.length),5,'OK is silent');
+assert.deepEqual(await p.evaluate(()=>sugarAudioTrace.map(e=>e.notes)),score.slice(0,5),'actual number/AM/PM presses share one ordered cursor through Clear/Reset');
+await op(()=>WMOFActions.cancelNumberPadEdit());await p.clock.runFor(600);await openClock();await press('#numberPadGrid [data-number="1"]',6);assert.deepEqual(await p.evaluate(()=>sugarAudioTrace[5].notes),score[0],'reopening restarts the actual UI sequence');await op(()=>WMOFActions.cancelNumberPadEdit());
+assert.deepEqual(f.errors,[]);console.log('PASS Christmas Standard/Scheduled ensemble, three-shake other openings, complete looping Sugar Plum chords, silent controls and unchanged Down approvals');}finally{await f.close();}})().catch(e=>{console.error(e);process.exitCode=1});

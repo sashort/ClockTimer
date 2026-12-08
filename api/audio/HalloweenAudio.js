@@ -3,7 +3,7 @@
     const revision=globalThis.document?.currentScript?.src?.match(/[?&]build=([^&#]+)/)?.[1];
     const versioned=url=>url+(revision?'?build='+revision:'');
     let lastState,generation=0;const configurations=new Map(),decoded=new WeakMap();
-    const states=new WeakMap(),live=new Set();
+    const states=new WeakMap(),sequenceSessions=new WeakMap(),live=new Set();
     const frequency=note=>{const m=/^([A-G])([#b]?)(-?\d+)$/.exec(note);if(!m)throw Error('Invalid seasonal note');return 440*2**(((Number(m[3])+1)*12+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)-69)/12);};
     function isActive(date=new Date()){
         if(globalThis.WMOFSeasonalTheme)return globalThis.WMOFSeasonalTheme.active;
@@ -31,25 +31,44 @@
         return {layer,definition,hz,sample};
     }
     async function prepare(context){
-        const d=await data();if(context){const urls=new Set();for(const [row,notes] of d.touchtones.rows.entries())for(const [column,note]of notes.entries())for(const layer of d.touchtones.layers||[])urls.add(layerVoice(d,layer,note,row,column).sample.url);await Promise.all([...urls].map(url=>sampleBuffer(context,url)));}return d;
+        const d=await data();
+        if(context){
+            const urls=new Set(),mix=d.touchtones;
+            for(const [row,notes] of mix.rows.entries())for(const [column,note]of notes.entries())for(const layer of mix.layers||[])urls.add(layerVoice(d,layer,note,row,column).sample.url);
+            for(const chord of mix.sequence?.events||[])for(const note of chord)for(const layer of mix.sequence.layers||[])urls.add(layerVoice(d,layer,note,0,0).sample.url);
+            await Promise.all([...urls].map(url=>sampleBuffer(context,url)));
+        }
+        return d;
     }
     function state(context){if(!states.has(context))states.set(context,{context,index:0,active:new Set(),releasedAt:-Infinity});return states.get(context);}
     function resetSequence(){if(lastState){lastState.index=0;lastState.releasedAt=-Infinity;}}
     function cancelPending(all=false){resetSequence();if(all){generation++;for(const voice of [...live])voice.stop();}}
     globalThis.addEventListener?.('wmof-seasonal-theme-change',event=>{cancelPending(true);globalThis.WMOFAudio?.stopSeasonalSongs?.();if(event.detail.active)void globalThis.WMOFAudio?.unlock?.();});
-    async function touchtones(context,destination,frequencies,volume,entry,{source}={}){
-        const owner=generation,d=await data();if(entry.released||owner!==generation||d.theme!==currentTheme())return;
+    async function touchtones(context,destination,frequencies,volume,entry,{source,keypadSession,control}={}){
+        const owner=generation,d=await data();if(owner!==generation||d.theme!==currentTheme())return;
         const s=state(context),mix={...d.touchtones,releaseSeconds:d.instruments[d.touchtones.instrument].envelope.release};
-        if(!s.active.size&&context.currentTime-s.releasedAt>=mix.timeoutSeconds)s.index=0;
+        const sequence=mix.sequence&&!mix.sequence.excludedSources?.includes(source)?mix.sequence:null;
+        if(sequence&&control&&!sequence.controls.includes(control))return;
         const row=[697,770,852,941].indexOf(frequencies[0]),column=[1209,1336,1477].indexOf(frequencies[1]);
         if(row<0||column<0)throw Error('Unknown keypad position');
-        const position=!mix.preservePositionSources?.includes(source)&&mix.positionOverrides?.[row+','+column];
-        const [noteRow,noteColumn]=position||[row,column];
-        const note=mix.rows[noteRow][noteColumn];
-        const layers=await Promise.all((mix.layers||[]).map(async layer=>{const voice=layerVoice(d,layer,note,noteRow,noteColumn);return {...voice,buffer:await sampleBuffer(context,voice.sample.url)};}));
+        let notes=[mix.rows[row][column]],definitions=mix.layers||[];
+        if(sequence){
+            let cursor=s;
+            if(keypadSession&&typeof keypadSession==='object'){
+                if(!sequenceSessions.has(keypadSession))sequenceSessions.set(keypadSession,{index:0});
+                cursor=sequenceSessions.get(keypadSession);
+            }
+            notes=sequence.events[cursor.index++%sequence.events.length];
+            definitions=sequence.layers.flatMap(layer=>layer.kind==='pitched'?notes.map(note=>({...layer,note,volume:layer.volume/Math.sqrt(notes.length)})):[layer]);
+        }
+        // Reserve the event before sample decoding, including a quick released
+        // press. A slow decode must never reorder the melody or start late audio.
+        if(entry.released)return;
+        const note=notes[0];
+        const layers=await Promise.all(definitions.map(async layer=>{const voice=layerVoice(d,layer,note,row,column);return {...voice,buffer:await sampleBuffer(context,voice.sample.url)};}));
         if(entry.released||owner!==generation||d.theme!==currentTheme())return;
         lastState=s;s.active.add(entry);
-        const at=context.currentTime,pulse=d.instruments[mix.instrument],output=context.createGain();entry.seasonalNote=note;
+        const at=context.currentTime,pulse=d.instruments[mix.instrument],output=context.createGain();entry.seasonalNote=note;entry.seasonalNotes=[...notes];
         output.gain.setValueAtTime(0,at);output.gain.linearRampToValueAtTime(Math.max(0,Math.min(1,volume))*(mix.gain??1),at+mix.attackSeconds);output.connect(destination);entry.nodes.add(output);
         if(pulse.partials?.length&&mix.pulseGain>0){
         const filter=context.createBiquadFilter();filter.type=pulse.filter.type;filter.frequency.setValueAtTime(pulse.filter.frequency+pulse.filter.envelopeAmount,at);filter.frequency.exponentialRampToValueAtTime(pulse.filter.frequency,at+pulse.envelope.attack+pulse.envelope.decay);filter.Q.value=pulse.filter.Q;filter.connect(output);entry.nodes.add(filter);

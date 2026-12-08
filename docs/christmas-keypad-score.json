@@ -1,0 +1,326 @@
+{
+  "source": "https://scorebase.org/scores/1441",
+  "part": "Complete Celesta, both staves",
+  "bars": "5-8",
+  "events": [
+    {
+      "beat": 0.5,
+      "notes": [
+        "E5",
+        "B5",
+        "G6"
+      ],
+      "midi": [
+        76,
+        83,
+        91
+      ],
+      "bar": 5
+    },
+    {
+      "beat": 0.75,
+      "notes": [
+        "B4",
+        "G5",
+        "E6"
+      ],
+      "midi": [
+        71,
+        79,
+        88
+      ],
+      "bar": 5
+    },
+    {
+      "beat": 1.0,
+      "notes": [
+        "E5",
+        "B5",
+        "G6"
+      ],
+      "midi": [
+        76,
+        83,
+        91
+      ],
+      "bar": 5
+    },
+    {
+      "beat": 1.5,
+      "notes": [
+        "C5",
+        "E5",
+        "A5",
+        "F#6"
+      ],
+      "midi": [
+        72,
+        76,
+        81,
+        90
+      ],
+      "bar": 5
+    },
+    {
+      "beat": 2.0,
+      "notes": [
+        "A4",
+        "C5",
+        "F#5",
+        "D#6"
+      ],
+      "midi": [
+        69,
+        72,
+        78,
+        87
+      ],
+      "bar": 6
+    },
+    {
+      "beat": 2.5,
+      "notes": [
+        "A#4",
+        "C#5",
+        "G5",
+        "E6"
+      ],
+      "midi": [
+        70,
+        73,
+        79,
+        88
+      ],
+      "bar": 6
+    },
+    {
+      "beat": 3.0,
+      "notes": [
+        "B4",
+        "F5",
+        "G#5",
+        "D6"
+      ],
+      "midi": [
+        71,
+        77,
+        80,
+        86
+      ],
+      "bar": 6
+    },
+    {
+      "beat": 3.25,
+      "notes": [
+        "B4",
+        "F5",
+        "G#5",
+        "D6"
+      ],
+      "midi": [
+        71,
+        77,
+        80,
+        86
+      ],
+      "bar": 6
+    },
+    {
+      "beat": 3.5,
+      "notes": [
+        "B4",
+        "F5",
+        "G#5",
+        "D6"
+      ],
+      "midi": [
+        71,
+        77,
+        80,
+        86
+      ],
+      "bar": 6
+    },
+    {
+      "beat": 4.0,
+      "notes": [
+        "A#4",
+        "E5",
+        "G5",
+        "C#6"
+      ],
+      "midi": [
+        70,
+        76,
+        79,
+        85
+      ],
+      "bar": 7
+    },
+    {
+      "beat": 4.25,
+      "notes": [
+        "A#4",
+        "E5",
+        "G5",
+        "C#6"
+      ],
+      "midi": [
+        70,
+        76,
+        79,
+        85
+      ],
+      "bar": 7
+    },
+    {
+      "beat": 4.5,
+      "notes": [
+        "A#4",
+        "E5",
+        "G5",
+        "C#6"
+      ],
+      "midi": [
+        70,
+        76,
+        79,
+        85
+      ],
+      "bar": 7
+    },
+    {
+      "beat": 5.0,
+      "notes": [
+        "A4",
+        "D#5",
+        "F#5",
+        "C6"
+      ],
+      "midi": [
+        69,
+        75,
+        78,
+        84
+      ],
+      "bar": 7
+    },
+    {
+      "beat": 5.25,
+      "notes": [
+        "A4",
+        "D#5",
+        "F#5",
+        "C6"
+      ],
+      "midi": [
+        69,
+        75,
+        78,
+        84
+      ],
+      "bar": 7
+    },
+    {
+      "beat": 5.5,
+      "notes": [
+        "A4",
+        "D#5",
+        "F#5",
+        "C6"
+      ],
+      "midi": [
+        69,
+        75,
+        78,
+        84
+      ],
+      "bar": 7
+    },
+    {
+      "beat": 6.0,
+      "notes": [
+        "G4",
+        "E5",
+        "B5"
+      ],
+      "midi": [
+        67,
+        76,
+        83
+      ],
+      "bar": 8
+    },
+    {
+      "beat": 6.25,
+      "notes": [
+        "B4",
+        "G5",
+        "E6"
+      ],
+      "midi": [
+        71,
+        79,
+        88
+      ],
+      "bar": 8
+    },
+    {
+      "beat": 6.5,
+      "notes": [
+        "A4",
+        "E5",
+        "C6"
+      ],
+      "midi": [
+        69,
+        76,
+        84
+      ],
+      "bar": 8
+    },
+    {
+      "beat": 6.75,
+      "notes": [
+        "C5",
+        "F#5",
+        "E6"
+      ],
+      "midi": [
+        72,
+        78,
+        88
+      ],
+      "bar": 8
+    },
+    {
+      "beat": 7.0,
+      "notes": [
+        "G4",
+        "E5",
+        "B5"
+      ],
+      "midi": [
+        67,
+        76,
+        83
+      ],
+      "bar": 8
+    }
+  ],
+  "engravingCorrections": [
+    {
+      "bar": 6,
+      "staff": 2,
+      "beats": [
+        3,
+        3.25,
+        3.5
+      ],
+      "pitch": "F5 natural",
+      "reason": "Explicit natural in engraved celesta part; independent MIDI agrees. XML encodes an incorrect sharp."
+    }
+  ],
+  "engravedSource": "https://static1.squarespace.com/static/60b2f519aa5e4d17e5c6941a/t/68af8bccf4ce6764a5df7a4c/1756335052287/Audition%2B-%2BKeyboard.pdf#page=3",
+  "independentMidiSource": "https://github.com/gmlewis/dance-of-the-sugar-plum-fairy/blob/master/DanceOfTheSugarPlumFairy-Celesta.json"
+}

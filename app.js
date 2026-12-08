@@ -14799,6 +14799,7 @@
     const activeNumberPadTouchTones = new Map();
 
     function startNumberPadAmbientTone() {
+        if(numberPadState)numberPadState.audioSequenceSession={};
         void globalThis.WMOFWindowAudio?.open('numberpad',{source:numberPadState?.source});
     }
 
@@ -18885,7 +18886,7 @@
 
         numberPadDialog
             .querySelectorAll(
-                "[data-touch-tone], [data-halloween-touch-tone]"
+                "[data-touch-tone], [data-halloween-touch-tone], #numberPadAM, #numberPadPM"
             )
             .forEach(
                 button => {
@@ -18904,6 +18905,11 @@
                             ) {
                                 return;
                             }
+
+                            const meridiemKey=button===numberPadAM||button===numberPadPM;
+                            const sugarPlum=globalThis.WMOFSeasonalTheme?.theme==='christmas'&&numberPadState?.source!=='approved-down-time';
+                            if(meridiemKey&&!sugarPlum)return;
+                            if(sugarPlum&&button.dataset.number===undefined&&!meridiemKey)return;
 
                             // Starting a trip owns its own cue; OK must not add a keypad note.
                             if (button === numberPadConfirm && numberPadState?.startsTripOnConfirm) return;
@@ -18944,7 +18950,7 @@
                                 String(
                                     button.dataset
                                         .touchTone || button.dataset.halloweenTouchTone ||
-                                    ""
+                                    (meridiemKey ? "697,1209" : "")
                                 )
                                     .split(",")
                                     .map(Number);
@@ -18961,6 +18967,8 @@
                                             "number-pad",
                                         signal: state.controller.signal,
                                         source: numberPadState?.source,
+                                        keypadSession: numberPadState?.audioSequenceSession,
+                                        control: meridiemKey ? 'meridiem' : button.dataset.number!==undefined ? 'digit' : 'other',
                                     }
                                 )
                                 .then(

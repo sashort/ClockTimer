@@ -4244,7 +4244,9 @@
                 volume = 1,
                 reason = "direct-tone",
                 signal,
-                source
+                source,
+                keypadSession,
+                control
             } = {}
         ) {
             const values =
@@ -4299,7 +4301,7 @@
                 if (reason === "number-pad" && halloween?.isActive()) {
                     try {
                         await halloween.touchtones(context, this.#programOutputNode(context), values,
-                            (Number(volume) || 0) * this.#outputSettings.toneVolume, entry, {source});
+                            (Number(volume) || 0) * this.#outputSettings.toneVolume, entry, {source,keypadSession,control});
                         return Object.freeze({id: entry.id, stop: () => this.#release(entry, "key-released")});
                     } catch (error) {
                         for (const node of entry.nodes) {
