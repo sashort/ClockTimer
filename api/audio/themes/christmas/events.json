@@ -116,7 +116,7 @@
       },
       "speechStart": {
         "anchor": "end",
-        "paddingMs": 100
+        "paddingMs": -400
       }
     },
     "goal-failed": {

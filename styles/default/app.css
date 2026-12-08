@@ -8829,5 +8829,7 @@ html[data-seasonal-theme=halloween] .trip-log-down-filter [aria-pressed=true]{ba
 @media(prefers-reduced-motion:reduce){.trip-log-down-filter-controls>*{transition:none}.trip-log-down-filter.is-shortcut-updated{animation:none;outline:2px solid currentColor}}
 
 /* One translucent scrim keeps the live app visible outside Trip Summary. */
-html body shared-modal-host:has(>#tripTransitionOverlay[open]){background:rgb(0 0 0 / 35%)!important;}
+/* The summary scrim follows the same measured bounds as the app. Android's
+   dvh can retain the keyboard height after fullscreen/login settles. */
+html body shared-modal-host:has(>#tripTransitionOverlay[open]){width:var(--app-viewport-width,100vw);height:var(--app-viewport-height,100dvh);background:rgb(0 0 0 / 35%)!important;}
 html body #tripTransitionOverlay{background:transparent!important;}

@@ -37,14 +37,16 @@
     function resetSequence(){if(lastState){lastState.index=0;lastState.releasedAt=-Infinity;}}
     function cancelPending(all=false){resetSequence();if(all){generation++;for(const voice of [...live])voice.stop();}}
     globalThis.addEventListener?.('wmof-seasonal-theme-change',event=>{cancelPending(true);globalThis.WMOFAudio?.stopSeasonalSongs?.();if(event.detail.active)void globalThis.WMOFAudio?.unlock?.();});
-    async function touchtones(context,destination,frequencies,volume,entry){
+    async function touchtones(context,destination,frequencies,volume,entry,{source}={}){
         const owner=generation,d=await data();if(entry.released||owner!==generation||d.theme!==currentTheme())return;
         const s=state(context),mix={...d.touchtones,releaseSeconds:d.instruments[d.touchtones.instrument].envelope.release};
         if(!s.active.size&&context.currentTime-s.releasedAt>=mix.timeoutSeconds)s.index=0;
         const row=[697,770,852,941].indexOf(frequencies[0]),column=[1209,1336,1477].indexOf(frequencies[1]);
         if(row<0||column<0)throw Error('Unknown keypad position');
-        const note=mix.rows[row][column];
-        const layers=await Promise.all((mix.layers||[]).map(async layer=>{const voice=layerVoice(d,layer,note,row,column);return {...voice,buffer:await sampleBuffer(context,voice.sample.url)};}));
+        const position=!mix.preservePositionSources?.includes(source)&&mix.positionOverrides?.[row+','+column];
+        const [noteRow,noteColumn]=position||[row,column];
+        const note=mix.rows[noteRow][noteColumn];
+        const layers=await Promise.all((mix.layers||[]).map(async layer=>{const voice=layerVoice(d,layer,note,noteRow,noteColumn);return {...voice,buffer:await sampleBuffer(context,voice.sample.url)};}));
         if(entry.released||owner!==generation||d.theme!==currentTheme())return;
         lastState=s;s.active.add(entry);
         const at=context.currentTime,pulse=d.instruments[mix.instrument],output=context.createGain();entry.seasonalNote=note;

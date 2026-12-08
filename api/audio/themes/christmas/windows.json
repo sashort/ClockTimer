@@ -3,7 +3,7 @@
   "windows": {
     "numberpad": {
       "opening": {
-        "cue": "keypad-open",
+        "cue": "keypad-open-down",
         "finishOnClose": true
       },
       "controls": {
@@ -47,12 +47,41 @@
               "note": "C5"
             }
           ],
-          "gain": 0.85
+          "gain": 0.85,
+          "positionOverrides": {
+            "3,0": [
+              3,
+              1
+            ],
+            "3,1": [
+              3,
+              0
+            ]
+          },
+          "preservePositionSources": [
+            "approved-down-time"
+          ]
         }
       },
       "openingBySource": {
-        "approved-down-time": {
-          "cue": "keypad-open-down",
+        "new-trip": {
+          "cue": "keypad-open",
+          "finishOnClose": true
+        },
+        "standard-time": {
+          "cue": "keypad-open",
+          "finishOnClose": true
+        },
+        "scheduled-start": {
+          "cue": "keypad-open",
+          "finishOnClose": true
+        },
+        "Standard Time": {
+          "cue": "keypad-open",
+          "finishOnClose": true
+        },
+        "Scheduled start": {
+          "cue": "keypad-open",
           "finishOnClose": true
         }
       }
