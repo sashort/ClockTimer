@@ -30,7 +30,7 @@
             dialog.addEventListener('cancel',event=>{event.preventDefault();this.close();});dialog.addEventListener('close',()=>{clearTimeout(this.previewTimer);this.generation++;dialog.remove();this.options.onEditorClosed?.();},{once:true});
             document.body.append(dialog);document.querySelector('shared-modal-host')?.register(dialog);dialog.showModal();this.render();this.preview();
         }
-        close(){if(this.saving)return;if(this.dirty&&!confirm('Discard changes to this trip?'))return;this.dialog.close();}
+        async close(){if(this.saving)return;if(this.dirty&&!await WMOFDialogs.confirm('Discard changes to this trip?',{title:'Discard Changes',confirmText:'Discard',danger:true}))return;this.dialog.close();}
         error(error){this.alert.textContent=error.message||String(error);}
         format(value){if(!Number.isFinite(time(value)))return 'Set time';return new Intl.DateTimeFormat(undefined,{timeZone:this.calendar.timezone,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(time(value)))+'.'+String(new Date(time(value)).getUTCMilliseconds()).padStart(3,'0');}
         async pad(options){return this.options.numberPad({cancelTarget:'none',confirmTarget:'none',...options,presentation:'trip-editor'});}
@@ -132,7 +132,7 @@
         }
         drawActions(){
             if(this.previewTrip.officialCorrection)this.body.append(el('p','The official percentage is preserved when trip details change. Select the percentage above to change or clear it.','trip-editor-note'));
-            this.body.append(this.button('Delete trip',async()=>{if(!confirm('Delete this trip and all its entries?'))return;await this.options.request(this.trip.id,{operation:'delete-trip',revision:this.revision});this.dirty=false;this.dialog.close();await this.options.refresh();},'danger'));
+            this.body.append(this.button('Delete trip',async()=>{if(!await WMOFDialogs.confirm('Delete this trip and all its entries?',{title:'Delete Trip',confirmText:'Delete',danger:true}))return;await this.options.request(this.trip.id,{operation:'delete-trip',revision:this.revision});this.dirty=false;this.dialog.close();await this.options.refresh();},'danger'));
         }
         add(){const key='editor-'+crypto.randomUUID();this.events.push({id:key+'-start',event:'interval.started',timestamp:'',_draft:true,value:{intervalKey:key,type:this.settings.breakOnly?'break':'down',approvalState:'pending',approvedTime:null,attributes:{}}},{id:key+'-end',event:'interval.ended',timestamp:'',_draft:true,value:{intervalKey:key}});this.changed();this.body.querySelector('.is-new-entry')?.scrollIntoView({block:'nearest'});}
         async choice(title,choices){

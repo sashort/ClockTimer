@@ -261,6 +261,7 @@ jobs:
       - run: node scripts/ci-browser-resume.cjs node tests/menu-spark-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/christmas-embedded-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/christmas-keypad-levels.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/christmas-numberpad-cues-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/halloween-keypad-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/halloween-keypad-levels.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/halloween-trip-playback-browser.cjs
@@ -329,6 +330,7 @@ jobs:
       - run: node scripts/ci-browser-resume.cjs node tests/human-speech-audio-test.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/speech-recordings-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/speech-continuation-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/ui-confirmation-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/shared-modal-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/hamburger-menu-coverage-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/mic-modal-browser.cjs

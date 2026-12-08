@@ -7397,18 +7397,6 @@
             : undefined;
     }
 
-    function syncGoalMatches(
-        left,
-        right
-    ) {
-        return (
-            Number.isFinite(left) &&
-            Number.isFinite(right) &&
-            Math.abs(left - right) <
-                1e-9
-        );
-    }
-
     function setSyncAnnouncementBaseline(
         state =
             getSyncRuntimeState()
@@ -7424,10 +7412,9 @@
         return state;
     }
 
-    function syncAnnouncement(text) {
-        return clockTimer.syncBelowFloor ? text + ". " + announcementText("announcements.syncTry.override",
-            {state:clockTimer.goalBounding ? "on" : "off"}) : text;
-    }
+    // Status and Bounding speech belongs to explicit user actions only.
+    // Being below the floor is a visual condition, not a setting change.
+    function syncAnnouncement(text) {return text;}
 
     function setGoalBounding(enabled) {
         const previous=clockTimer.goalBounding;
@@ -7440,152 +7427,6 @@
         const after=selected();if(Number.isFinite(after)&&Number.isFinite(before)&&Math.abs(after-before)>1e-7)
             message+=" "+announcementText("announcements.syncTry.newTripGoal",{percent:formatSummaryPercent(after/100).replace(/%$/,'')});
         return confirmSettingChange(message,{previous,next:enabled});
-    }
-
-    function announceCalculatedSyncGoal(
-        {
-            force = false
-        } = {}
-    ) {
-        if (goalChangeFeedbackDepth || clockTimer.breakOnly) {setSyncAnnouncementBaseline(); return false;}
-        const goal =
-            currentCalculatedSyncGoal();
-
-        if (
-            !Number.isFinite(goal) ||
-            goal <= 0
-        ) {
-            return false;
-        }
-
-        if (
-            !force &&
-            syncGoalMatches(
-                syncAnnouncementGoal,
-                goal
-            )
-        ) {
-            return false;
-        }
-
-        syncAnnouncementGoal =
-            goal;
-
-        return confirmInformationalChange(
-            "sync-goal",
-            syncAnnouncement(announcementText("announcements.syncTry.goal", { percent: formatSummaryPercent(goal) })),
-            { eventName: "syncTry" }
-        );
-    }
-
-    function announceSyncRuntimeState(
-        {
-            force = false,
-            preferCalculatedGoal =
-                false,
-            forceCalculatedGoal =
-                false
-        } = {}
-    ) {
-        if (goalChangeFeedbackDepth || clockTimer.breakOnly) {setSyncAnnouncementBaseline(); return false;}
-        const state =
-            getSyncRuntimeState();
-
-        const previous =
-            syncAnnouncementState;
-
-        const changed =
-            previous !== state;
-
-        syncAnnouncementState =
-            state;
-
-        if (state !== "active") {
-            syncAnnouncementGoal =
-                undefined;
-        }
-
-        if (
-            !force &&
-            !changed &&
-            !(
-                state === "active" &&
-                preferCalculatedGoal
-            )
-        ) {
-            return false;
-        }
-
-        if (state === "offline") {
-            if (!getSyncGoalsState()) {
-                return false;
-            }
-
-            return confirmInformationalChange(
-                "sync-state",
-                syncAnnouncement(announcementText("announcements.syncTry.offline")),
-                { eventName: "syncTry" }
-            );
-        }
-
-        if (state === "off") {
-            return confirmInformationalChange(
-                "sync-state",
-                syncAnnouncement(announcementText("announcements.syncTry.off")),
-                { eventName: "syncTry" }
-            );
-        }
-
-        if (state === "data-unavailable") {
-            return confirmInformationalChange("sync-state",
-                syncAnnouncement(announcementText("announcements.syncTry.dataUnavailable")), {eventName:"syncTry"});
-        }
-
-        if (
-            state ===
-                "time-blocked"
-        ) {
-            return confirmInformationalChange(
-                "sync-state",
-                syncAnnouncement(announcementText("announcements.syncTry.blocked")),
-                { eventName: "syncTry" }
-            );
-        }
-
-        if (state === "active") {
-            if (
-                preferCalculatedGoal ||
-                ["time-blocked", "data-unavailable"].includes(previous)
-            ) {
-                return announceCalculatedSyncGoal({
-                    force:
-                        forceCalculatedGoal
-                });
-            }
-
-            if (force || changed) {
-                return confirmInformationalChange(
-                    "sync-state",
-                    syncAnnouncement(announcementText("announcements.syncTry.on")),
-                    { eventName: "syncTry" }
-                );
-            }
-
-            return false;
-        }
-
-        if (
-            state === "ready" &&
-            (force || changed)
-        ) {
-            return confirmInformationalChange(
-                "sync-state",
-                syncAnnouncement(announcementText("announcements.syncTry.on")),
-                { eventName: "syncTry" }
-            );
-        }
-
-        return false;
     }
 
     function renderSyncGoalsState(
@@ -8870,7 +8711,7 @@
             `${transitionDuration}ms`
         );
         dialog.showModal();
-        void globalThis.WMOFWindowAudio?.open(dialog.dataset.audioWindow || dialog.id);
+        void globalThis.WMOFWindowAudio?.open(dialog.dataset.audioWindow || dialog.id,{source:dialog===numberPadDialog?numberPadState?.source:undefined});
         // The microphone bar is a separate top-layer popover. Never raise it
         // over a modal when speech recognition is disabled.
         speechMicBar
@@ -9703,7 +9544,7 @@
         };
         if(data.hasImage){image.src=data.imageUrl;photo.append(image);}else if(capture&&data.active){const camera=document.createElement('button');camera.type='button';camera.className='down-details-camera';camera.innerHTML='<svg viewBox="0 0 64 52" aria-hidden="true"><path d="M6 14h13l5-8h16l5 8h13v32H6z"/><circle cx="32" cy="30" r="12"/><circle cx="51" cy="20" r="2"/></svg><strong>Take Photo</strong>';camera.addEventListener('click',()=>void openCamera());photo.append(camera);}else {const empty=document.createElement('p');empty.textContent=globalThis.WMOFLanguagePack.text("cb777147-2870-5dfd-a8a0-cd699a8f28a5");photo.append(empty);}body.append(photo);
         const label=document.createElement('label');label.textContent=globalThis.WMOFLanguagePack.text("87d1de8f-c85e-56cd-8763-5d8913efb4d0");const notes=document.createElement('textarea');notes.maxLength=10000;notes.placeholder=globalThis.WMOFLanguagePack.text("761798b7-b8cb-57fd-b958-ad5f64bc9dcf");notes.value=data.notes||'';notes.readOnly=!editing&&!capture;label.append(notes);body.append(label);
-        let deleteImage=false;if((editing||capture)&&data.hasImage){const remove=document.createElement('button');remove.type='button';remove.className='down-details-delete';remove.textContent=globalThis.WMOFLanguagePack.text("2ad79000-8a3e-5135-b009-039d68cf0df3");remove.addEventListener('click',()=>{if(confirm('Delete this Down photo?')){deleteImage=true;photo.replaceChildren(Object.assign(document.createElement('p'),{textContent:'Photo will be deleted when saved.'}));remove.hidden=true;}});body.append(remove);}const helper=document.createElement('p');helper.className='down-details-helper';helper.textContent=globalThis.WMOFLanguagePack.text("986b7ca4-f766-5e90-a489-36334edb9360");body.append(helper);form.append(body);
+        let deleteImage=false;if((editing||capture)&&data.hasImage){const remove=document.createElement('button');remove.type='button';remove.className='down-details-delete';remove.textContent=globalThis.WMOFLanguagePack.text("2ad79000-8a3e-5135-b009-039d68cf0df3");remove.addEventListener('click',async()=>{if(await WMOFDialogs.confirm('Delete this Down photo?',{title:'Delete Photo',confirmText:'Delete',danger:true})){deleteImage=true;photo.replaceChildren(Object.assign(document.createElement('p'),{textContent:'Photo will be deleted when saved.'}));remove.hidden=true;}});body.append(remove);}const helper=document.createElement('p');helper.className='down-details-helper';helper.textContent=globalThis.WMOFLanguagePack.text("986b7ca4-f766-5e90-a489-36334edb9360");body.append(helper);form.append(body);
         const actions=document.createElement('div');actions.className='dialog-actions two-actions';const cancel=document.createElement('button');cancel.type='button';cancel.textContent=(editing||capture)?globalThis.WMOFLanguagePack.text("5820c773-798f-57b6-b473-b4560cf0bd1f"):globalThis.WMOFLanguagePack.text("5f58f996-50d9-5913-8b67-376c08ccf04b");cancel.addEventListener('click',()=>dialog.close());actions.append(cancel);if(editing||capture){const save=document.createElement('button');save.type='submit';save.className='primary-action';save.textContent=globalThis.WMOFLanguagePack.text("8436522d-1407-51dc-b771-572b9c165e7b");actions.append(save);form.addEventListener('submit',async event=>{event.preventDefault();save.disabled=true;try{await globalThis.WMOFActions.saveDownDetails(tripId,intervalKey,{notes:notes.value,image:selectedImage,deleteImage});dialog.close();}catch(error){let alert=form.querySelector('[role=alert]');if(!alert){alert=document.createElement('p');alert.className='trip-log-error';alert.setAttribute('role','alert');body.append(alert);}alert.textContent=error.message;}finally{save.disabled=false;}});}form.append(actions);dialog.append(form);document.body.append(dialog);dialog.addEventListener('close',()=>{stopCamera();if(selectedImageUrl)URL.revokeObjectURL(selectedImageUrl);dialog.remove();},{once:true});dialog.showModal();
     }
 
@@ -14958,7 +14799,7 @@
     const activeNumberPadTouchTones = new Map();
 
     function startNumberPadAmbientTone() {
-        void globalThis.WMOFWindowAudio?.open('numberpad');
+        void globalThis.WMOFWindowAudio?.open('numberpad',{source:numberPadState?.source});
     }
 
     function stopNumberPadAmbientTone() {
@@ -19064,6 +18905,9 @@
                                 return;
                             }
 
+                            // Starting a trip owns its own cue; OK must not add a keypad note.
+                            if (button === numberPadConfirm && numberPadState?.startsTripOnConfirm) return;
+
                             if (button.dataset.halloweenTouchTone && !globalThis.WMOFHalloweenAudio?.isActive()) return;
 
                             // Commit numeric input at the same point as the
@@ -20406,7 +20250,7 @@
             event.detail?.now
         );
 
-        void announceSyncRuntimeState();
+        setSyncAnnouncementBaseline();
 
         refreshTripLogLiveProjection(
             event.detail?.summary
@@ -20421,9 +20265,7 @@
         setTripControlState(true);
         renderSyncGoalsState();
 
-        void announceSyncRuntimeState({
-            force: true
-        });
+        setSyncAnnouncementBaseline();
     });
 
     clockTimer.addEventListener(
@@ -20442,43 +20284,14 @@
         () => {
             renderSyncGoalsState();
 
-            void announceSyncRuntimeState({
-                preferCalculatedGoal:
-                    true
-            });
+            setSyncAnnouncementBaseline();
         }
     );
 
-    clockTimer.addEventListener(
-        "syncTry",
-        event => {
-            renderSyncGoalsState();
-
-            if (
-                event.detail?.source ===
-                    "start" ||
-                syncPreferenceChangeInProgress ||
-                normalizedConnectionStatus() ===
-                    "offline"
-            ) {
-                setSyncAnnouncementBaseline();
-                return;
-            }
-
-            const syncOperation =
-                event.detail?.operation ===
-                    "sync";
-
-            void announceSyncRuntimeState({
-                force:
-                    syncOperation,
-                preferCalculatedGoal:
-                    true,
-                forceCalculatedGoal:
-                    syncOperation
-            });
-        }
-    );
+    clockTimer.addEventListener("syncTry", () => {
+        renderSyncGoalsState();
+        setSyncAnnouncementBaseline();
+    });
 
 
     function animateDownTimeClockTransition() {
@@ -20512,10 +20325,7 @@
 
         renderTripActionState();
 
-        void announceSyncRuntimeState({
-            preferCalculatedGoal:
-                true
-        });
+        setSyncAnnouncementBaseline();
     });
 
     clockTimer.addEventListener("intervalEnded", () => {
@@ -20525,10 +20335,7 @@
 
         renderTripActionState();
 
-        void announceSyncRuntimeState({
-            preferCalculatedGoal:
-                true
-        });
+        setSyncAnnouncementBaseline();
     });
 
     const summaryRefreshEvents = [
@@ -20633,7 +20440,7 @@
     clockTimer.addEventListener("networkStatusChanged", () => {
         renderSyncGoalsState();
 
-        void announceSyncRuntimeState();
+        setSyncAnnouncementBaseline();
 
         const connectionState =
             numberPadState ??

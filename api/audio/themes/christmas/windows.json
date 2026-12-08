@@ -38,7 +38,7 @@
             {
               "instrument": "christmas-keypad-glock",
               "kind": "pitched",
-              "volume": 1.0
+              "volume": 2.5
             },
             {
               "instrument": "christmas-keypad-sleigh",
@@ -48,6 +48,12 @@
             }
           ],
           "gain": 0.85
+        }
+      },
+      "openingBySource": {
+        "approved-down-time": {
+          "cue": "keypad-open-down",
+          "finishOnClose": true
         }
       }
     }

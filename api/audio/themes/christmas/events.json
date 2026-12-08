@@ -115,8 +115,8 @@
         "newTripPrompt": "announcements.trip-ended.newTripPrompt"
       },
       "speechStart": {
-        "anchor": "audible-end",
-        "paddingMs": 0
+        "anchor": "end",
+        "paddingMs": 100
       }
     },
     "goal-failed": {

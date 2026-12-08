@@ -37,17 +37,17 @@
             if(result?.reason==='stopped'||result?.reason==='error')stop(session);
         }
     }
-    async function open(id) {
+    async function open(id, context = {}) {
         if (!id || sessions.get(id)?.open) return;
         revisions.set(id,(revisions.get(id)||0)+1);
         const previous = sessions.get(id);if(previous)stop(previous);
-        const session = {open:true,controller:new AbortController(),handles:new Set()};
+        const session = {open:true,context:{source:context.source},controller:new AbortController(),handles:new Set()};
         sessions.set(id,session);
         try {
             const config = await WMOFSoundCatalog.json('api/audio/themes/'+WMOFSoundCatalog.theme()+'/windows.json');
             if(session.controller.signal.aborted)return;
             session.definition=config.windows?.[id];
-            const definition=session.definition?.opening;
+            const definition=session.definition?.openingBySource?.[session.context.source] || session.definition?.opening;
             if(definition?.cue && definition.finishOnClose===true){
                 const opening={controller:new AbortController(),handles:new Set()};
                 session.opening=opening;
@@ -103,8 +103,8 @@
     },true);
     document.addEventListener('click',event=>{void control(event,'click').catch(report);},true);
     globalThis.addEventListener?.('wmof-seasonal-theme-change',()=>{
-        const visible=[...sessions].filter(([,s])=>s.open).map(([id])=>id);
-        cancelAll();for(const id of visible)void open(id);
+        const visible=[...sessions].filter(([,s])=>s.open).map(([id,s])=>[id,s.context]);
+        cancelAll();for(const [id,context] of visible)void open(id,context);
     });
     globalThis.addEventListener?.('pagehide',cancelAll);
     globalThis.WMOFWindowAudio=Object.freeze({open,close,cancelAll});

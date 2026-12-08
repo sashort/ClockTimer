@@ -1,0 +1,63 @@
+{
+  "description": "User-approved warmer ensemble mix with medium ending and light room ambience",
+  "file": "api/audio/samples/christmas-keypad-ensemble-approved.wav",
+  "sha256": "554de89ab0597b95ad206ccefc1eb91e6db5da256b8b57049b8076d20c2ec7a4",
+  "durationSeconds": 4.949954648526077,
+  "sampleSources": [
+    "api/audio/instruments/library.json: christmas-down-flute, christmas-down-oboe-short, christmas-down-clarinet-short, halloween-score-finale-spiccato, halloween-score-finale-cellos, halloween-score-finale-last-trumpets, christmas-down-recorded-low-bass, christmas-real-sleigh, easter-egg-lead-flute, easter-egg-lead-oboe, christmas-down-clarinet-held, halloween-score-finale-violins, halloween-score-finale-last-cellos"
+  ],
+  "woodblockSources": {
+    "repository": "https://github.com/sgossner/VCSL",
+    "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+    "samples": [
+      {
+        "file": "wood_click_f_rr1.wav",
+        "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Woodblock/wood_click_f_rr1.wav",
+        "sha256": "86b690a393ad62d65dc6832948adb0cc164fe22f544a8065809f000c65d615fc"
+      },
+      {
+        "file": "wood_click_f_rr2.wav",
+        "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Woodblock/wood_click_f_rr2.wav",
+        "sha256": "661e25cc1233a9d3d85bde188762d23fbbd69ac6af68af5c8db8fdd36fe25608"
+      },
+      {
+        "file": "wood_click2_mp.wav",
+        "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Woodblock/wood_click2_mp.wav",
+        "sha256": "cfb04b07ceb70b6056ab1849cbbba53f658b4453982a6f44b4a05e19676361dd"
+      },
+      {
+        "file": "wood_click3_vl2.wav",
+        "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Woodblock/wood_click3_vl2.wav",
+        "sha256": "eb93ee3fa02d66588a48b34d8b686638dd4e90433c8c75f2397a3dbc35c61d10"
+      }
+    ]
+  },
+  "musicalReference": {
+    "score": "https://www.stantons.com/media/24851/sleigh-ride.pdf#page=7",
+    "passage": "Temple-block figure and accompanying ensemble excerpt; preview approximation"
+  },
+  "processing": {
+    "mix": "Muted trumpet and woodblocks prominent; upper woodwinds and sleigh reduced; bass and cello reinforced",
+    "ending": "Approved medium hold, 2.8 quarter notes",
+    "highShelf": {
+      "hz": 2400,
+      "dB": -3.5
+    },
+    "lowShelf": {
+      "hz": 260,
+      "dB": 1.5
+    },
+    "room": {
+      "dry": 0.94,
+      "wet": 0.12,
+      "earlyReflectionSeconds": [
+        0.019,
+        0.033,
+        0.051,
+        0.074,
+        0.103
+      ],
+      "tailSeconds": 0.85
+    }
+  }
+}

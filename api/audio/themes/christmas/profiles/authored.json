@@ -7256,6 +7256,33 @@
       "loop": false
     },
     "keypad-open": {
+      "bpm": 60,
+      "events": [
+        {
+          "offset": "0",
+          "tone": "C4",
+          "length": "4.949954648526077",
+          "instrument": "christmas-keypad-ensemble"
+        }
+      ],
+      "rates": {
+        "1": {
+          "url": "api/audio/samples/christmas-keypad-ensemble-approved.wav",
+          "existing": true
+        },
+        "0.8": {
+          "url": "api/audio/samples/christmas-keypad-ensemble-approved.wav",
+          "existing": true
+        },
+        "1.2": {
+          "url": "api/audio/samples/christmas-keypad-ensemble-approved.wav",
+          "existing": true
+        }
+      },
+      "speechStartSeconds": null,
+      "loop": false
+    },
+    "keypad-open-down": {
       "bpm": 120,
       "events": [
         {

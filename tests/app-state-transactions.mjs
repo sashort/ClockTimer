@@ -505,7 +505,7 @@ if(process.argv.includes('--sync-availability')) {
  assert.equal(override.disabled,false,'override remains enabled across Sync runtime states');
  assert.equal(menu.title,'Cannot sync: trip totals are unavailable');
  assert.equal(menu.getAttribute('aria-label'),menu.title);
- assert(spoken.includes('Cannot sync: trip totals are unavailable'));
+ assert.deepEqual(spoken,[],'automatic unavailable-state changes stay silent');
  assert(!spoken.includes('Not enough time to sync'));
  delete timer.hasAggregateData;spoken.length=0;await reportSync();
  assert.equal(menu.querySelector('.sync-goals-menu-icon').dataset.syncRuntimeState,'active','recovery clears the missing-data state');
@@ -514,7 +514,7 @@ if(process.argv.includes('--sync-availability')) {
  assert.equal(menu.querySelector('.sync-goals-menu-icon').dataset.syncRuntimeState,'time-blocked');
  assert.equal(override.disabled,false,'override remains enabled across Sync runtime states');
  assert.equal(menu.title,'Not enough time to sync');
- assert(spoken.includes('Not enough time to sync'));delete timer.calculateTotalGoalRequirements;
+ assert.deepEqual(spoken,[],'automatic time-blocked changes stay silent');delete timer.calculateTotalGoalRequirements;
  Object.defineProperty(timer,'networkStatus',{configurable:true,get:()=> 'offline'});
  timer.dispatchEvent(new window.CustomEvent('networkStatusChanged'));await settle();
  assert.equal(menu.querySelector('.sync-goals-menu-icon').dataset.syncRuntimeState,'offline','offline retains its distinct cloud state');

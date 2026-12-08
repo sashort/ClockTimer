@@ -120,6 +120,7 @@ header('Referrer-Policy: no-referrer');
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>WMOF Speech Command Editor</title>
+    <link rel="stylesheet" href="../../../ConfirmationDialog.css?v=<?=htmlspecialchars((string) @filemtime(__DIR__ . '/../../../ConfirmationDialog.css'), ENT_QUOTES)?>">
     <link rel="stylesheet" href="editor.css?v=<?=htmlspecialchars((string) @filemtime(__DIR__ . '/editor.css'), ENT_QUOTES)?>">
 </head>
 <body data-csrf="<?=htmlspecialchars(csrf_token(), ENT_QUOTES)?>" data-can-write="<?=$canWrite ? 'true' : 'false'?>" data-can-preview="<?=$canPreview ? 'true' : 'false'?>" data-can-train="<?=$canTrain ? 'true' : 'false'?>" data-speech-language="<?=htmlspecialchars($speechLanguage, ENT_QUOTES)?>" data-training-requested="<?=$trainingRequested ? 'true' : 'false'?>" data-training-only="<?=$trainingOnly ? 'true' : 'false'?>" data-access-mode="<?=htmlspecialchars($accessMode, ENT_QUOTES)?>">
@@ -565,6 +566,7 @@ header('Referrer-Policy: no-referrer');
         </form>
     </dialog>
 
+    <script src="../../../UiDialogs.js?v=<?=htmlspecialchars((string) @filemtime(__DIR__ . '/../../../UiDialogs.js'), ENT_QUOTES)?>"></script>
     <script src="../../../AsyncPersistence.js?v=<?=htmlspecialchars((string) @filemtime(__DIR__ . '/../../../AsyncPersistence.js'), ENT_QUOTES)?>"></script>
     <script src="EditorActionFunctions.js?v=<?=htmlspecialchars((string) @filemtime(__DIR__ . '/EditorActionFunctions.js'), ENT_QUOTES)?>"></script>
     <script src="RegexBuilder.js?v=<?=htmlspecialchars((string) @filemtime(__DIR__ . '/RegexBuilder.js'), ENT_QUOTES)?>"></script>

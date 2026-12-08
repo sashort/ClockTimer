@@ -98,3 +98,22 @@ place. Build/render/verify the WAV library using `scripts/build-wav-catalogs.cjs
 CI resumes unchanged successful browser commands after standalone test fixes.
 It traces test dependencies and reruns affected commands; application, shared
 fixture and setup changes still invalidate reuse.
+
+Trip-end speech begins 100 ms after the musical end, plus the ordinary speech
+padding. It overlaps the quiet release rather than waiting for the WAV to reach
+silence (the authored 110 BPM recording is about 31 dB below peak at five seconds).
+Christmas keypad glockenspiel is boosted by about 8 dB with the sleigh layer
+unchanged. The Start Trip numberpad's OK key has no key tone in any theme.
+The active sleigh team drifts gently sideways and vertically; staggered reindeer
+bounds and a slower sleigh float preserve independent entry/exit transitions.
+Reduced motion suppresses flight and limb animation.
+
+The approved warm ensemble recording opens the Christmas numberpad. It preserves
+its medium held ending, prominent muted brass and woodblock triplets, reduced
+upper woodwinds, stronger lower strings/bass, and light room ambience. It is a
+fixed authored WAV; key presses remain dynamic sampled glockenspiel. Down Time
+approval pads use the original three sleigh-bell shakes via
+`windows.numberpad.openingBySource.approved-down-time`. Window audio receives the
+editor source and retains it across theme changes. Both openings finish their
+natural tails after close. The approved audio hash and sample provenance are in
+`api/audio/samples/christmas-keypad-ensemble-sources.json`.

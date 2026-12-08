@@ -57,15 +57,10 @@ const syncScope=vm.createContext({clockTimer:{breakOnly:false,syncBelowFloor:tru
  announcementText:language.text,formatSummaryPercent:goal=>(goal*100)+'%',
  confirmInformationalChange:(name,text)=>{automatic.push({name,text});return true;}});
 vm.runInContext(app.slice(app.indexOf('    function setSyncAnnouncementBaseline('),app.indexOf('    function renderSyncGoalsState(')),syncScope);
-for(const runtime of ['active','time-blocked','ready']){
- syncScope.clockTimer.breakOnly=true;syncScope.runtime=runtime;
- syncScope.announceSyncRuntimeState({force:true,preferCalculatedGoal:true,forceCalculatedGoal:true});
- syncScope.announceCalculatedSyncGoal({force:true});
- assert.equal(automatic.length,0,'standalone break transitions suppress Sync and appended Bounding feedback');
+for(const runtime of ['off','offline','data-unavailable','active','time-blocked','ready']){
+ syncScope.runtime=runtime;syncScope.setSyncAnnouncementBaseline();
+ assert.equal(automatic.length,0,'runtime state changes never enqueue setting speech');
  assert.equal(syncScope.syncAnnouncementState,runtime,'silent transitions still update the baseline');
 }
-syncScope.clockTimer.breakOnly=false;syncScope.announceSyncRuntimeState();
-assert.equal(automatic.length,0,'ending the standalone break does not replay its silent state changes');
-syncScope.runtime='active';syncScope.announceSyncRuntimeState({force:true,preferCalculatedGoal:true,forceCalculatedGoal:true});
-assert.equal(automatic.length,1,'real-trip Sync feedback remains enabled');assert.match(automatic[0].text,/goal bounding on/i);
-console.log('PASS standalone-break Sync/Bounding suppression, baseline advancement and unchanged active-trip feedback');
+for(const below of [true,false]){syncScope.clockTimer.syncBelowFloor=below;assert.equal(syncScope.syncAnnouncement('Sync goals on.'),'Sync goals on.','Sync status never appends an unrelated Bounding state');}
+console.log('PASS silent runtime baseline changes and no implicit Bounding suffix');

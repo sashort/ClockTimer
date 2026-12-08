@@ -994,6 +994,27 @@
           "measuredRootFrequency": 4244.1
         }
       ]
+    },
+    "christmas-keypad-ensemble": {
+      "class": "expressive",
+      "type": "oscillator",
+      "displayName": "Approved Christmas Sleigh Ensemble",
+      "selectable": false,
+      "volume": 1,
+      "envelope": {
+        "attack": 0,
+        "decay": 0,
+        "sustain": 1,
+        "release": 0
+      },
+      "samples": [
+        {
+          "url": "api/audio/samples/christmas-keypad-ensemble-approved.wav",
+          "rootFrequency": 261.6255653005986,
+          "naturalDecay": true,
+          "gain": 1
+        }
+      ]
     }
   },
   "songs": {
@@ -2189,29 +2210,14 @@
       ]
     },
     "keypad-open": {
-      "bpm": 120,
-      "instrument": "christmas-real-sleigh",
+      "bpm": 60,
+      "instrument": "christmas-keypad-ensemble",
       "events": [
         {
           "offset": "0",
-          "tone": "C5",
-          "length": ".2",
-          "instrument": "christmas-real-sleigh",
-          "dynamic": "f"
-        },
-        {
-          "offset": "0.55",
-          "tone": "C5",
-          "length": ".2",
-          "instrument": "christmas-real-sleigh",
-          "dynamic": "f"
-        },
-        {
-          "offset": "1.1",
-          "tone": "C5",
-          "length": ".2",
-          "instrument": "christmas-real-sleigh",
-          "dynamic": "f"
+          "tone": "C4",
+          "length": "4.949954648526077",
+          "instrument": "christmas-keypad-ensemble"
         }
       ]
     },
@@ -2266,6 +2272,33 @@
           "length": ".2",
           "instrument": "christmas-real-sleigh",
           "dynamic": "mp"
+        }
+      ]
+    },
+    "keypad-open-down": {
+      "bpm": 120,
+      "instrument": "christmas-real-sleigh",
+      "events": [
+        {
+          "offset": "0",
+          "tone": "C5",
+          "length": ".2",
+          "instrument": "christmas-real-sleigh",
+          "dynamic": "f"
+        },
+        {
+          "offset": "0.55",
+          "tone": "C5",
+          "length": ".2",
+          "instrument": "christmas-real-sleigh",
+          "dynamic": "f"
+        },
+        {
+          "offset": "1.1",
+          "tone": "C5",
+          "length": ".2",
+          "instrument": "christmas-real-sleigh",
+          "dynamic": "f"
         }
       ]
     }

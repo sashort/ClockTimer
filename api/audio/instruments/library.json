@@ -4895,6 +4895,27 @@
           "measuredRootFrequency": 4244.1
         }
       ]
+    },
+    "christmas-keypad-ensemble": {
+      "class": "expressive",
+      "type": "oscillator",
+      "displayName": "Approved Christmas Sleigh Ensemble",
+      "selectable": false,
+      "volume": 1,
+      "envelope": {
+        "attack": 0,
+        "decay": 0,
+        "sustain": 1,
+        "release": 0
+      },
+      "samples": [
+        {
+          "url": "api/audio/samples/christmas-keypad-ensemble-approved.wav",
+          "rootFrequency": 261.6255653005986,
+          "naturalDecay": true,
+          "gain": 1
+        }
+      ]
     }
   }
 }

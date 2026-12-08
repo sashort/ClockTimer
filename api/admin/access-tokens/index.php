@@ -506,6 +506,7 @@ button:disabled{opacity:.5;cursor:default}
 .empty{padding:22px;text-align:center;color:#9fc9e8;border:1px dashed #587fa2;border-radius:8px}
 @media(max-width:850px){.grid,.token-card .grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){main{padding:14px}.grid,.token-card .grid{grid-template-columns:1fr}.permission-list{grid-template-columns:1fr}}
+<?php readfile(__DIR__ . '/../../../ConfirmationDialog.css'); ?>
 </style>
 </head>
 <body>
@@ -546,6 +547,7 @@ button:disabled{opacity:.5;cursor:default}
 <div id="tokens" class="tokens"></div>
 </section>
 </main>
+<script nonce="<?=htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8')?>" src="../../../UiDialogs.js?v=<?=htmlspecialchars((string) @filemtime(__DIR__ . '/../../../UiDialogs.js'), ENT_QUOTES)?>"></script>
 <script nonce="<?=htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8')?>">
 'use strict';
 let csrfToken=<?=$csrfJson?>;
@@ -743,7 +745,7 @@ $('tokens').addEventListener('click',async event=>{
     const id=Number(cardElement.dataset.id);
 
     if(event.target.classList.contains('delete')){
-        if(!confirm('Delete this access token?'))return;
+        if(!await WMOFDialogs.confirm('Delete this access token?',{title:'Delete Access Token',confirmText:'Delete',danger:true}))return;
         try{
             await api('DELETE',{id});
             message('Token deleted.');

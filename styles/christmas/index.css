@@ -75,3 +75,14 @@ html[data-seasonal-theme="christmas"] :is(dialog,.hamburger-menu-popover,.mode-d
 html[data-seasonal-theme=christmas] body .trip-log-down-filter{background:#153c30!important;border-color:#688c79!important;color:#fff8e9!important}
 html[data-seasonal-theme=christmas] body .trip-log-down-filter button{background:#153c30!important;color:#c0dfcf!important;border-color:#688c79!important}
 html[data-seasonal-theme=christmas] body .trip-log-down-filter [aria-pressed=true]{background:#8d3544!important;color:#fff8e9!important;border-color:#efcf83!important}
+
+/* Flight motion sits inside transition motion so departures remain independent. */
+.christmas-team-drift{animation:christmas-team-drift 4.8s ease-in-out infinite;}
+.christmas-reindeer .reindeer-body{transform-origin:0 0;animation:christmas-reindeer-bound .72s ease-in-out var(--deer-phase,0s) infinite;}
+.christmas-sleigh .santa-sleigh-body{transform-origin:-18px 0;animation:christmas-sleigh-float 1.8s ease-in-out infinite;}
+.christmas-sleigh .reindeer-leg{animation-duration:.36s;}
+@keyframes christmas-team-drift{0%,100%{transform:translate(-1.8px,0)}35%{transform:translate(1.8px,-1.2px)}65%{transform:translate(.8px,.6px)}}
+@keyframes christmas-reindeer-bound{0%,100%{transform:translateY(1px) rotate(1deg)}45%{transform:translateY(-2.2px) rotate(-2deg)}}
+@keyframes christmas-sleigh-float{0%,100%{transform:translateY(.6px) rotate(.5deg)}50%{transform:translateY(-1.2px) rotate(-.6deg)}}
+.christmas-sleigh.is-zooming-off .reindeer-body{animation-duration:.34s;}
+@media(prefers-reduced-motion:reduce){.christmas-team-drift,.christmas-reindeer .reindeer-body,.christmas-sleigh .santa-sleigh-body{animation:none!important;}}

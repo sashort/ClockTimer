@@ -7732,8 +7732,6 @@ shared-modal-host > .number-pad-dialog {height:var(--shared-modal-safe-height, 1
 .trip-log-down-grid strong {font-size:clamp(17px,4.5vw,25px);font-variant-numeric:tabular-nums;white-space:nowrap;}
 .trip-log-down-pending {color:#ffdc83;}.trip-log-down-approved {color:#b5e4d3;}.trip-log-down-unapproved {color:#e9b5bb;}
 .trip-log-down-logged {display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-top:1px solid #718392;font-size:12px;color:#d0d9e1;}
-.trip-log-down-filter {display:flex;align-items:center;gap:9px;border-top:1px solid #718392;padding:11px 12px;font-size:13px;cursor:pointer;}
-.trip-log-down-filter input {margin:0;width:20px;height:20px;accent-color:var(--wm-blue);}
 .trip-log-trip>summary>.trip-log-downtime {padding:6px 9px;}
 /* One guide per group, aligned with its disclosure arrow. Ancestors stay visible. */
 .trip-log-group {border-top:0;}
@@ -8807,7 +8805,7 @@ html[data-seasonal-theme="halloween"] #syncCustomDates input {background:#382717
 .down-break-buffer-dialog > .dialog-actions {margin:0 20px 20px;}
 
 /* Down filters share one accounting preference; visibility never trims totals. */
-.trip-log-down-filter{border:1px solid #8496a4;border-radius:10px;margin:0 0 16px;overflow:hidden;background:#303e49;color:#fff}
+.trip-log-down-filter{display:block;min-width:0;padding:0;border:1px solid #8496a4;border-radius:10px;margin:0 0 16px;overflow:hidden;background:#303e49;color:#fff}
 .trip-log-down-filter>header{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;gap:6px;padding:8px 10px;background:var(--ui-gray-gradient,#46535d);text-align:center;font-size:16px}
 .trip-log-down-filter button{font:700 14px Arial,sans-serif;color:inherit;cursor:pointer}
 .trip-log-down-filter .trip-log-down-only{width:40px;height:40px;padding:8px;border:1px solid #91a4b3;border-radius:7px;background:#26343f;color:#ccd6dd}
@@ -8829,3 +8827,7 @@ html[data-seasonal-theme=halloween] .trip-log-down-filter{background:#2a211a;bor
 html[data-seasonal-theme=halloween] .trip-log-down-filter button{background:#2a211a;color:#e9c883;border-color:#a78b65}
 html[data-seasonal-theme=halloween] .trip-log-down-filter [aria-pressed=true]{background:#806094;color:#fff5e2;border-color:#ffd04f}
 @media(prefers-reduced-motion:reduce){.trip-log-down-filter-controls>*{transition:none}.trip-log-down-filter.is-shortcut-updated{animation:none;outline:2px solid currentColor}}
+
+/* One translucent scrim keeps the live app visible outside Trip Summary. */
+html body shared-modal-host:has(>#tripTransitionOverlay[open]){background:rgb(0 0 0 / 35%)!important;}
+html body #tripTransitionOverlay{background:transparent!important;}

@@ -1190,7 +1190,7 @@
                         async () => {
                             if (
                                 !trainingCurrent ||
-                                !confirm(
+                                !await WMOFDialogs.confirm(
                                     "Remove all active training contributions for “" +
                                     variant.observed +
                                     "” from this phrase and recalculate the dictionary?"
@@ -1277,7 +1277,7 @@
                     : "the entire language model";
 
             if (
-                !confirm(
+                !await WMOFDialogs.confirm(
                     "Remove " +
                     contributorName(
                         contributor
@@ -7673,7 +7673,7 @@
     $("speechMenuToggle")
         .addEventListener(
             "change",
-            event => {
+            async event => {
                 const host =
                     selectedElement;
 
@@ -7736,7 +7736,7 @@
 
                 if (
                     childCount &&
-                    !confirm(
+                    !await WMOFDialogs.confirm(
                         "This Speech Menu contains " +
                         childCount +
                         " speech command" +
@@ -7804,7 +7804,7 @@
     $("removeButton")
         .addEventListener(
             "click",
-            () => {
+            async () => {
                 const edit =
                     candidateEditElement();
 
@@ -7834,7 +7834,7 @@
 
                     if (
                         childCount &&
-                        !confirm(
+                        !await WMOFDialogs.confirm(
                             "Removing this Speech Menu will also remove " +
                             childCount +
                             " child speech command" +
@@ -13913,7 +13913,7 @@
             async () => {
                 if (
                     !trainingCanWriteCorrections ||
-                    !confirm(
+                    !await WMOFDialogs.confirm(
                         "Reset all active training data for the en-US speech model? The separate training audit will be retained."
                     )
                 ) {
