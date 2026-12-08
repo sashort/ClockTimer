@@ -6,7 +6,7 @@
  globalThis.WMOFAutoGoalMenu={attach({menu,button,position,getState,getRows,commit,edit,customRange,close}){
   let pending=null,revision=0,suspended=false,rootChildren=[];
   const discard=()=>{pending=null;revision++;menu.classList.remove('is-auto-goals');if(rootChildren.length)menu.replaceChildren(...rootChildren);};
-  const restore=()=>{suspended=false;if(!pending)return;menu.hidden=false;menu.showPopover?.({source:button});position();void render();};
+  const restore=()=>{suspended=false;if(!pending)return;menu.hidden=false;menu.showPopover?.({source:button});position();void render().then(()=>{if(pending&&!suspended&&menu.matches(':popover-open'))menu.querySelector('.auto-aggregate-select')?.focus({preventScroll:true});});};
   const hide=()=>{suspended=true;try{menu.hidePopover?.();}catch{}};
   function pickCustom(){if(!customRange)return;hide();customRange(pending.customDates,dates=>{if(!pending)return;if(dates)pending.customDates=dates;restore();});}
   async function confirm(){const state=pending;if(!state||state.committing)return;state.committing=true;try{await commit(state);pending=null;close();discard();}catch(error){state.committing=false;const message=node('p','auto-goal-error',error.message);message.setAttribute('role','alert');menu.append(message);}}
