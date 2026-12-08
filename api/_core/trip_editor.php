@@ -232,6 +232,10 @@ function trip_edit_apply(array $events, array $input, bool $validate=true): arra
                         $approvedTime=$entry['approvedTime']??null;
                         if($approvedTime!==null && $approvedTime!=='') trip_edit_duration_milliseconds($approvedTime, true);
                         $e['value']['approvedTime']=$approvedTime;
+                        if(array_key_exists('retainedApprovedTime',$entry)) {
+                            if($entry['retainedApprovedTime']!==null) trip_edit_duration_milliseconds($entry['retainedApprovedTime'], true);
+                            $e['value']['retainedApprovedTime']=$entry['retainedApprovedTime'];
+                        }
                         if(array_key_exists('approvalState',$entry)) {if(!in_array($entry['approvalState'],['approved','pending','unapproved'],true))throw new InvalidArgumentException('Unknown Down approval state.');$e['value']['approvalState']=$entry['approvalState'];}
                     } else unset($e['value']['approvedTime']);
                 } elseif ($e['event']==='interval.ended' && isset($entry['end'])) {

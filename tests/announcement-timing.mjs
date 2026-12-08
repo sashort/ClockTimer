@@ -57,6 +57,9 @@ const audio={startSong:async()=>({hasChime:true,chimeEndsInMs:2282,audibleChimeE
 await ctx.enqueue('normal',ctx.components(audio,'song',true,'Normal',{speechDelayMs:150,speechStart:{anchor:'end',paddingMs:20}}));
 assert.deepEqual(log,[['wait',2302],['wait',150],['speech','Normal']],'Natural ringing must not postpone speech beyond its musical end and padding');
 log.length=0;now+=1000;
+await ctx.enqueue('full-ending',ctx.components(audio,'song',true,'After final decay',{speechDelayMs:150,speechStart:{anchor:'audible-end'}}));
+assert.deepEqual(log,[['wait',9999],['wait',150],['speech','After final decay']],'Explicit full-ending speech waits for the recording including final note decay');
+log.length=0;now+=1000;
 await ctx.enqueue('error',ctx.components(audio,'song',true,['Failure','Details'],{speechDelayMs:150,speechStart:{anchor:'sustain'}}));
 assert.deepEqual(log,[['wait',1082],['speech','Failure'],['wait',150],['speech','Details']],'Speech starts at sustain; ordinary padding still separates spoken parts');
 log.length=0;now+=1000;

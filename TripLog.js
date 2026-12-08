@@ -84,7 +84,7 @@
             }
 
         }
-        constructor(root,options) {TripLog.watchVisuals();this.root=root;this.options=options;this.trips=[];this.expanded=new Map();this.editor=null;this.settingsVisible=false;this.downTimeExpanded=true;this.downTimeOnly=false;this.adjustedOnly=false;this.showPending=true;for(const key of ['downTimeExpanded','downTimeOnly','adjustedOnly','showPending'])if(typeof options.viewSettings?.()?.[key]==='boolean')this[key]=options.viewSettings()[key];}
+        constructor(root,options) {TripLog.watchVisuals();this.root=root;this.options=options;this.trips=[];this.expanded=new Map();this.editor=null;this.settingsVisible=false;this.downTimeExpanded=true;this.downTimeOnly=false;this.adjustedOnly=false;this.showPending=true;for(const key of ['downTimeExpanded','downTimeOnly','adjustedOnly','showPending'])if(typeof options.viewSettings?.()?.[key]==='boolean')this[key]=options.viewSettings()[key];this.finalizedVisible=options.viewSettings?.()?.finalizedVisible??(this.pendingMode!=='pending-only');}
         downtimeSummary(summary, overview=false) {
             if(!summary?.hasDowntime)return undefined;
             const box=node('div',undefined,'trip-log-downtime'+(overview?' trip-log-downtime-overview':''));
@@ -108,10 +108,10 @@
         get showPendingEffective() {return this.showPendingPreference;}
         syncPendingControl(input) {input.checked=this.pendingMode==='pending-only';input.indeterminate=this.pendingMode==='all';input.setAttribute('aria-checked',input.indeterminate?'mixed':String(input.checked));input.disabled=false;const label=input.closest('label');label?.classList.remove('is-unavailable','is-overridden');if(label)label.querySelector('span').textContent=TripLog.pendingModeLabel(this.pendingMode);}
         async setPendingMode(mode) {this.localPendingMode=TripLog.normalizePendingMode(mode);if(this.options.onPendingDownTimeMode)await this.options.onPendingDownTimeMode(this.localPendingMode);else await this.options.onShowPendingDownTime?.(this.showPendingEffective);this.rerender();}
-        pendingPresentationIncludes(trip,mode=this.pendingMode) {const down=TripDowntimeSummary.breakdown([trip],{now:this.downtimeNow});return mode!=='pending-only'||!down.hasDowntime||down.pendingMilliseconds>0;}
+        pendingPresentationIncludes(trip,mode=this.pendingMode,only=this.downTimeOnly) {const down=TripDowntimeSummary.breakdown([trip],{now:this.downtimeNow});return !only||!down.hasDowntime||(mode==='pending-only'?down.pendingMilliseconds>0:mode==='ignore-pending'?down.approvedMilliseconds+down.unapprovedMilliseconds>0:true);}
         tripPresentationIncludes(trip) {return (!this.downTimeOnlyEnabled||TripDowntimeSummary.breakdown([trip],{now:this.downtimeNow}).hasDowntime)&&this.pendingPresentationIncludes(trip);}
         get downTimeOnlyEnabled() {return Boolean(this.hasVisibleDownTime&&this.downTimeOnly);}
-        saveViewSettings() {this.options.onViewSettings?.({downTimeExpanded:this.downTimeExpanded,downTimeOnly:this.downTimeOnly,adjustedOnly:this.adjustedOnly});}
+        saveViewSettings() {this.options.onViewSettings?.({downTimeExpanded:this.downTimeExpanded,downTimeOnly:this.downTimeOnly,adjustedOnly:this.adjustedOnly,finalizedVisible:this.finalizedVisible});}
         hasOfficialPercent(trip) {
             const record=trip.events?.findLast(event=>['trip.official-percent-set','trip.official-percent-cleared'].includes(event.event));
             return record?record.event==='trip.official-percent-set':Boolean(trip.officialCorrection);
@@ -134,10 +134,10 @@
             const current={includeCurrent:Boolean(this.options.includeCurrent?.()),pendingMode:this.pendingMode,downTimeOnly:this.downTimeOnly,adjustedOnly:this.adjustedOnly};let best=null;
             const less=(a,b)=>{for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]<b[i];return false;};
             for(const pendingMode of ['pending-only','all','ignore-pending'])for(let mask=0;mask<8;mask++){
-                const candidate={includeCurrent:Boolean(mask&1),pendingMode,downTimeOnly:Boolean(mask&2),adjustedOnly:Boolean(mask&4)};
+                const candidate={includeCurrent:Boolean(mask&1),pendingMode,downTimeOnly:Boolean(mask&2),adjustedOnly:Boolean(mask&4)};if(pendingMode==='pending-only'&&!candidate.downTimeOnly)continue;
                 const matching=rows.filter(row=>!candidate.adjustedOnly||row.adjusted),hasDown=matching.some(row=>row.down.hasDowntime),effectivePending=candidate.pendingMode!=='ignore-pending';
                 if(needsPending&&!effectivePending||needsActive&&!candidate.includeCurrent||['approved','unapproved','logged','applied'].includes(category)&&candidate.pendingMode==='pending-only'&&contributing.some(row=>row.down.approvedMilliseconds+row.down.unapprovedMilliseconds>0))continue;
-                const visible=matching.filter(row=>(candidate.includeCurrent||!row.trip.running)&&(!candidate.downTimeOnly||!hasDown||row.down.hasDowntime)&&this.pendingPresentationIncludes(row.trip,candidate.pendingMode));if(!contributing.every(row=>visible.includes(row)))continue;
+                const visible=matching.filter(row=>(candidate.includeCurrent||!row.trip.running)&&(!candidate.downTimeOnly||!hasDown||row.down.hasDowntime)&&this.pendingPresentationIncludes(row.trip,candidate.pendingMode,candidate.downTimeOnly));if(!contributing.every(row=>visible.includes(row)))continue;
                 const changed=Object.keys(current).filter(key=>current[key]!==candidate[key]);
                 const extra=visible.filter(row=>!required.has(row.trip)).length,extraActive=candidate.includeCurrent?visible.filter(row=>row.trip.running&&!required.has(row.trip)).length:0,extraPending=effectivePending&&!needsPending?visible.filter(row=>row.down.pendingMilliseconds>0).length:0,score=[extra,extraActive+extraPending,changed.length];
                 if(!best||less(score,best.score))best={...candidate,changed,score,contributors:contributing.map(row=>row.trip.id)};
@@ -151,16 +151,16 @@
             this.downShortcutBusy=true;
             try{
                 const changed=new Set(next.changed);
-                this.downTimeOnly=next.downTimeOnly;this.adjustedOnly=next.adjustedOnly;this.localPendingMode=next.pendingMode;this.saveViewSettings();
+                this.downTimeOnly=next.downTimeOnly;this.finalizedVisible=next.pendingMode!=='pending-only';this.adjustedOnly=next.adjustedOnly;this.localPendingMode=next.pendingMode;this.saveViewSettings();
                 if(changed.has('includeCurrent'))await this.options.onIncludeCurrent?.(next.includeCurrent);
                 if(changed.has('pendingMode'))await this.setPendingMode(next.pendingMode);
                 this.rerender();
                 this.setSettingsVisible(true);
                 const selectors={includeCurrent:'[data-include-current]',pendingMode:'[data-show-pending]',downTimeOnly:'[data-down-time-filter-fallback]',adjustedOnly:'[data-adjusted-only]'};
-                for(const key of changed)this.settings.querySelector(selectors[key])?.closest('label').classList.add('is-shortcut-updated');
+                for(const key of changed)this.settings.querySelector(selectors[key])?.closest('label').classList.add('is-shortcut-updated');if(changed.has('pendingMode')||changed.has('downTimeOnly')){const preview=this.downFilterControl();preview.dataset.shortcutPreview='true';preview.classList.add('is-shortcut-updated');this.settings.append(preview);}
                 const notice=node('span',globalThis.WMOFLanguagePack.text('d7400001-0000-4000-8000-000000000025'),'trip-log-shortcut-status');notice.setAttribute('role','status');this.settingsDialog.append(notice);
                 await new Promise(resolve=>setTimeout(resolve,1600));
-                this.settings.querySelectorAll('.is-shortcut-updated').forEach(label=>label.classList.remove('is-shortcut-updated'));notice.remove();this.setSettingsVisible(false);return true;
+                this.settings.querySelectorAll('.is-shortcut-updated').forEach(label=>label.classList.remove('is-shortcut-updated'));notice.remove();this.settings.querySelector('[data-shortcut-preview]')?.remove();this.setSettingsVisible(false);return true;
             }finally{this.downShortcutBusy=false;}
         }
         downTimeSection(trips) {
@@ -182,16 +182,41 @@
             content.append(grid,logged);details.append(summary,content);
             section.append(details);return section;
         }
+        filterText(key){return globalThis.WMOFLanguagePack.text({'title':'d9700001-0000-4000-8000-000000000001','only':'d9700001-0000-4000-8000-000000000002','pending':'d7300001-7888-4711-9000-000000000002','finalized':'d9700001-0000-4000-8000-000000000003','deduct':'d9700001-0000-4000-8000-000000000004'}[key]);}
+        downFilterControl(){
+            const panel=node('section',undefined,'trip-log-down-filter');panel.dataset.downFilterPanel='true';
+            const head=node('header'),title=node('strong',this.filterText('title')),only=node('button',undefined,'trip-log-down-only');only.type='button';only.dataset.downFilter='only';only.setAttribute('aria-label',this.filterText('only'));only.title=this.filterText('only');
+            only.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8v7l-4 2v-9Z"/></svg>';head.append(node('span'),title,only);panel.append(head);
+            const content=node('div',undefined,'trip-log-down-filter-controls'),halves=node('div',undefined,'trip-log-down-filter-halves');halves.setAttribute('role','group');halves.setAttribute('aria-label',this.filterText('title'));
+            for(const key of ['pending','finalized','deduct']){const button=node('button');button.type='button';button.dataset.downFilter=key;button.setAttribute('aria-label',this.filterText(key));const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');icon.innerHTML='<path class="eye-outline" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle class="eye-outline" cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18"/>';const label=node('span',this.filterText(key));if(key!=='finalized')button.append(node('span','✓','down-filter-check'));if(key!=='deduct')button.append(icon);button.append(label);(key==='deduct'?content:halves).append(button);}
+            content.prepend(halves);panel.append(content);panel.addEventListener('click',event=>{const button=event.target.closest('[data-down-filter]');if(button)void this.changeDownFilter(button.dataset.downFilter).catch(error=>this.error(error));});this.syncDownFilter(panel);return panel;
+        }
+        syncDownFilter(panel){
+            const only=this.downTimeOnly,pending=this.showPendingEffective,finalized=this.finalizedVisible;
+            panel.dataset.only=String(only);for(const button of panel.querySelectorAll('[data-down-filter]')){const kind=button.dataset.downFilter,on=kind==='only'?only:kind==='finalized'?finalized:pending;button.setAttribute('aria-pressed',String(on));button.title=this.filterText(kind);}
+            panel.querySelector('.trip-log-down-filter-halves').inert=!only;panel.querySelector('[data-down-filter=deduct]').inert=only;
+        }
+        async changeDownFilter(kind){
+            let pending=this.showPendingEffective,finalized=this.finalizedVisible,only=this.downTimeOnly;
+            if(kind==='only'){only=!only;if(only&&!pending&&!finalized)finalized=true;}
+            else if(kind==='pending'||kind==='deduct')pending=!pending;else if(kind==='finalized')finalized=!finalized;
+            if(only&&!pending&&!finalized)only=false;
+            this.downTimeOnly=only;this.finalizedVisible=finalized;this.saveViewSettings();
+            const mode=pending?(only&&!finalized?'pending-only':'all'):'ignore-pending';
+            this.downDialog?.querySelectorAll('[data-down-filter-panel]').forEach(panel=>this.syncDownFilter(panel));
+            if(mode!==this.pendingMode)await this.setPendingMode(mode);else this.rerender();
+        }
         numberPad(options={}) {return this.options.numberPad({cancelTarget:'none',confirmTarget:'none',...options});}
         overlay(kind,title) {
             const key=kind+'Dialog';if(this[key])return this[key];
             const dialog=node('dialog',undefined,'app-dialog trip-log-'+kind+'-dialog'),head=node('header',undefined,'dialog-header'),heading=node('h2',title),close=node('button','×');if(kind==='down'){const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('class','trip-log-downtime-icon');icon.setAttribute('aria-hidden','true');icon.innerHTML='<path d="M9 2h6M12 2v3M18 6l2-2"/><circle cx="12" cy="14" r="8"/><path d="M12 9v5l3 2"/>';heading.prepend(icon);}close.type='button';close.setAttribute('aria-label',globalThis.WMOFLanguagePack.text('2db71c87-d3a0-5fa0-9144-6c0d21ad47c0'));close.addEventListener('click',()=>dialog.close());head.append(heading,close);dialog.append(head,node('div',undefined,'trip-log-overlay-content'));document.body.append(dialog);document.querySelector('shared-modal-host')?.register(dialog);this[key]=dialog;return dialog;
         }
         setSettingsVisible(visible) {
+            if(visible)this.downDialog?.close();
             this.settingsVisible=Boolean(visible);this.root.style.setProperty('--trip-log-settings-height','0px');
             if(!this.settings)return;
             const dialog=this.overlay('settings',globalThis.WMOFLanguagePack.text('d7400001-0000-4000-8000-000000000015'));
-            if(!dialog.contains(this.settings))dialog.lastElementChild.append(this.settings);
+            if(!dialog.contains(this.settings))dialog.querySelector(':scope > .trip-log-overlay-content').append(this.settings);
             this.settings.classList.add('is-open');this.settings.firstElementChild.inert=false;this.settings.removeAttribute('aria-hidden');
             if(visible&&!dialog.open){dialog.showModal();this.options.onSettingsOpened?.();}else if(!visible&&dialog.open)dialog.close();
             if(!dialog.dataset.bound){dialog.dataset.bound='true';dialog.addEventListener('close',()=>{this.settingsVisible=false;this.options.onSettingsClosed?.();});}
@@ -199,13 +224,14 @@
         showDownSummary() {
             if(!this.downSummaryTrips?.length)return;
             const section=this.downTimeSection(this.downSummaryTrips);if(!section)return;
-            const dialog=this.overlay('down',globalThis.WMOFLanguagePack.text('d7400001-0000-4000-8000-000000000017'));dialog.lastElementChild.replaceChildren(section);
+            this.setSettingsVisible(false);
+            const dialog=this.overlay('down',globalThis.WMOFLanguagePack.text('d7400001-0000-4000-8000-000000000017'));dialog.querySelector(':scope > .trip-log-overlay-content').replaceChildren(this.downFilterControl(),section);
             if(!dialog.open)dialog.showModal();
         }
         updateDownSummary(trips) {
             this.downSummaryTrips=trips;const totals=TripDowntimeSummary.breakdown(trips,{now:this.downtimeNow});
             this.options.onDownAvailable?.(totals.hasDowntime,totals.approvedMilliseconds+(this.showPendingEffective?totals.pendingMilliseconds:0)>0);
-            if(this.downDialog?.open){const section=this.downTimeSection(trips);if(section){this.downDialog.lastElementChild.replaceChildren(section);}else this.downDialog.close();}
+            if(this.downDialog?.open){const section=this.downTimeSection(trips);if(section){const panel=this.downDialog.querySelector('[data-down-filter-panel]')||this.downFilterControl();this.syncDownFilter(panel);this.downDialog.querySelector(':scope > .trip-log-overlay-content').replaceChildren(panel,section);}else this.downDialog.close();}
         }
 
         render(data,calendar,{liveUpdate=false}={}) {
@@ -313,10 +339,7 @@
             box.append(dates);const include=node('label',undefined,'trip-log-include-current');const check=node('input');check.type='checkbox';check.dataset.includeCurrent='true';check.checked=Boolean(this.options.includeCurrent?.());check.disabled=false;include.classList.toggle('is-unavailable',!Boolean(this.options.liveTrip?.()||this.trips?.some(t=>t.running)));check.addEventListener('change',()=>this.options.onIncludeCurrent?.(check.checked));include.append(node('span',globalThis.WMOFLanguagePack.text("d3df5443-5f50-4a22-b8e6-bdd43caf0d89")),check);box.append(include);
             const adjusted=node('label',undefined,'trip-log-include-current'),adjustedCheck=node('input');adjustedCheck.type='checkbox';adjustedCheck.dataset.adjustedOnly='true';adjustedCheck.checked=this.adjustedOnly;
             adjustedCheck.addEventListener('change',()=>{this.adjustedOnly=adjustedCheck.checked;this.saveViewSettings();this.rerender();});adjusted.append(node('span',globalThis.WMOFLanguagePack.text('d7300001-7888-4711-9000-000000000005')),adjustedCheck);box.append(adjusted);
-            const pending=node('label',undefined,'trip-log-include-current'),pendingCheck=node('input');pendingCheck.type='checkbox';pendingCheck.dataset.showPending='true';
-            pendingCheck.addEventListener('change',()=>void this.setPendingMode(TripLog.nextPendingMode(this.pendingMode)).catch(error=>this.error(error)));pending.append(node('span'),pendingCheck);this.syncPendingControl(pendingCheck);box.append(pending);
-            const fallback=node('label',undefined,'trip-log-include-current'),fallbackCheck=node('input');fallbackCheck.type='checkbox';fallbackCheck.dataset.downTimeFilterFallback='true';fallbackCheck.checked=this.downTimeOnly;fallbackCheck.disabled=false;fallback.hidden=false;fallback.classList.toggle('is-unavailable',!this.hasVisibleDownTime);
-            fallbackCheck.addEventListener('change',()=>{this.downTimeOnly=fallbackCheck.checked;this.saveViewSettings();this.rerender();});fallback.append(node('span',globalThis.WMOFLanguagePack.text('d7300001-7888-4711-9000-000000000004')),fallbackCheck);const checks=node('div',undefined,'trip-log-settings-checks');checks.append(adjusted,include,fallback,pending);box.append(checks);const help=node('div',undefined,'trip-log-range-help');const grid=node('div',undefined,'trip-log-range-help-grid');for(const [tag,id] of [['strong',19],['strong',20],['p',21],['p',22]])grid.append(node(tag,globalThis.WMOFLanguagePack.text('d7400001-0000-4000-8000-'+String(id).padStart(12,'0'))));const helpHeading=node('h3');const info=node('span','?','trip-log-range-info');info.setAttribute('aria-hidden','true');const title=node('span',globalThis.WMOFLanguagePack.text('d7400001-0000-4000-8000-000000000023'),'trip-log-range-help-title');title.prepend(info);helpHeading.append(title);help.append(node('hr'),helpHeading,grid);box.append(help);return box;
+            const checks=node('div',undefined,'trip-log-settings-checks');checks.append(adjusted,include);box.append(checks);const help=node('div',undefined,'trip-log-range-help');const grid=node('div',undefined,'trip-log-range-help-grid');for(const [tag,id] of [['strong',19],['strong',20],['p',21],['p',22]])grid.append(node(tag,globalThis.WMOFLanguagePack.text('d7400001-0000-4000-8000-'+String(id).padStart(12,'0'))));const helpHeading=node('h3');const info=node('span','?','trip-log-range-info');info.setAttribute('aria-hidden','true');const title=node('span',globalThis.WMOFLanguagePack.text('d7400001-0000-4000-8000-000000000023'),'trip-log-range-help-title');title.prepend(info);helpHeading.append(title);help.append(node('hr'),helpHeading,grid);box.append(help);return box;
         }
         civil(trip) {
             const parts=new Intl.DateTimeFormat('en-CA',{timeZone:this.calendar.timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso(trip.startTime)));
@@ -368,7 +391,7 @@
             for(const trip of trips){const day=this.civil(trip);if(!days.has(day))days.set(day,[]);days.get(day).push(trip);}
             const format=new Intl.DateTimeFormat(undefined,{weekday:'long',month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
             for(const [day,rows] of days){const section=node('section',undefined,'trip-log-day-section');section.dataset.day=day;
-                const heading=node('h3',format.format(new Date(day+'T12:00:00Z')),'trip-log-day-heading');section.setAttribute('aria-label',heading.textContent);section.append(heading);const finalizedHidden=rows.filter(trip=>!this.pendingPresentationIncludes(trip)).length;if(finalizedHidden){const notice=node('p',globalThis.WMOFLanguagePack.text(finalizedHidden===1?'d7700001-0000-4000-8000-000000000003':'d7700001-0000-4000-8000-000000000001',{count:finalizedHidden}),'trip-log-day-hidden-finalized');notice.setAttribute('role','status');section.append(notice);}section.append(...rows.filter(trip=>this.tripPresentationIncludes(trip)).map(trip=>this.trip(trip)));fragment.append(section);
+                const heading=node('h3',format.format(new Date(day+'T12:00:00Z')),'trip-log-day-heading');section.setAttribute('aria-label',heading.textContent);section.append(heading);const finalizedHidden=rows.filter(trip=>!this.pendingPresentationIncludes(trip)).length;if(finalizedHidden){const notice=node('p',globalThis.WMOFLanguagePack.text(this.pendingMode==='ignore-pending'?(finalizedHidden===1?'d9700001-0000-4000-8000-000000000005':'d9700001-0000-4000-8000-000000000006'):(finalizedHidden===1?'d7700001-0000-4000-8000-000000000003':'d7700001-0000-4000-8000-000000000001'),{count:finalizedHidden}),'trip-log-day-hidden-finalized');notice.setAttribute('role','status');section.append(notice);}section.append(...rows.filter(trip=>this.tripPresentationIncludes(trip)).map(trip=>this.trip(trip)));fragment.append(section);
             }return fragment;
         }
 
@@ -411,7 +434,11 @@
                     const compact=value=>duration(Math.abs(value)).replace(/^0:/,'');let title,amount=recorded,adjustment='';
                     if(type==='down'){title=globalThis.WMOFLanguagePack.text(state==='pending'?'d7300001-7888-4711-9000-000000000002':state==='approved'?'a6d2eeb0-2d5b-4a59-b059-4039e7492e39':'d7300001-7888-4711-9000-000000000003');if(state==='approved')amount=approved;if(state!=='pending'&&net!==0)adjustment=compact(net)+' '+TripLog.visualText(net>0?'surplus':'deficit');}
                     else{title=type==='lunch'?'Lunch':this.entryKind(event)==='short-break'?'Short Break':'Break';const planned=durationMilliseconds(event.value.length)+durationMilliseconds(event.value.startBuffer)+durationMilliseconds(event.value.endBuffer);if(end&&planned!==recorded)adjustment=compact(recorded-planned)+' '+TripLog.visualText(recorded>planned?'lost':'gained');}
-                    caption.append(icon,node('span',title+': '+compact(amount)));if(adjustment)caption.append(node('span',adjustment,'interval-net-adjustment'));label.append(caption);if(type==='down')this.downEditorTarget(caption,trip,event.value.intervalKey);
+                    if(type==='down'){
+                        caption.classList.add('trip-log-down-control');
+                        const toggle=node('button',undefined,'trip-log-down-toggle'),thumb=node('span',undefined,'trip-log-down-toggle-thumb');toggle.type='button';toggle.setAttribute('role','switch');toggle.setAttribute('aria-checked',String(state!=='pending'));toggle.setAttribute('aria-label',title);toggle.title=title;thumb.append(icon);toggle.append(thumb);toggle.dataset.intervalKey=event.value.intervalKey;
+                        toggle.disabled=this.offline&&!trip.buffered;toggle.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();void this.toggleDownApproval(trip,event.value.intervalKey,toggle).catch(error=>this.error(error));});caption.append(toggle,node('span',state==='pending'?compact(amount):approved===recorded?compact(amount)+' ✓':compact(approved)+' / '+compact(recorded),'trip-log-down-values'));label.append(caption);this.downEditorTarget(caption,trip,event.value.intervalKey,toggle,state!=='pending');
+                    }else{caption.append(icon,node('span',title+': '+compact(amount)));if(adjustment)caption.append(node('span',adjustment,'interval-net-adjustment'));label.append(caption);}
                     if(type==='down'&&state==='pending'&&!this.showPendingEffective)TripLog.exclusion(label,'not-applied');else if(type==='down'&&state!=='pending'&&this.pendingMode==='pending-only')TripLog.exclusion(label,'totals-only');row.append(times,label);
                 }else{const time=node('span',fmt.format(new Date(iso(event.timestamp))));TripLog.dot(time,'trip');row.append(time,node('span',event.event==='trip.official-start'?TripLog.officialText('officialStart'):this.entryLabel(event,event,null,events)));if(event.event==='trip.official-start')row.classList.add('is-official-start');}
                 timeline.append(row);
@@ -419,11 +446,12 @@
             TripLog.scheduleVisuals();
             details.append(entries);return details;
         }
-        downEditorTarget(label,trip,intervalKey){
+        downEditorTarget(label,trip,intervalKey,toggle,editApproved=false){
             if(this.offline&&!trip.buffered)return;
-            const button=intervalKey?node('button',undefined,'trip-log-down-edit'):label;if(intervalKey){button.type='button';button.append(...label.childNodes);label.append(button);}else{button.setAttribute('role','button');button.tabIndex=0;button.dataset.downLedgerEdit='true';button.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();event.stopPropagation();button.click();}});}button.setAttribute('aria-label',globalThis.WMOFLanguagePack.text('d7500001-0000-4000-8000-000000000005'));
+            const button=intervalKey?node('button',undefined,'trip-log-down-edit'):label;if(intervalKey){button.type='button';button.append(...[...label.childNodes].filter(child=>child!==toggle));label.append(button);}else{button.setAttribute('role','button');button.tabIndex=0;button.dataset.downLedgerEdit='true';button.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();event.stopPropagation();button.click();}});}button.setAttribute('aria-label',globalThis.WMOFLanguagePack.text('d7500001-0000-4000-8000-000000000005'));
             button.addEventListener('click',event=>{
                 event.preventDefault();event.stopPropagation();
+                if(editApproved){void this.toggleDownApproval(trip,intervalKey,button,true).catch(error=>this.error(error));return;}
                 const key=String(trip.id)+':'+(intervalKey||'ledger');this.downTapTimers??=new Map();
                 const previous=this.downTapTimers.get(key);if(previous){clearTimeout(previous);this.downTapTimers.delete(key);void this.openDownEditor(trip,intervalKey,true).catch(error=>this.error(error));return;}
                 if(event.detail===0){void this.openDownEditor(trip,intervalKey).catch(error=>this.error(error));return;}
@@ -431,6 +459,25 @@
             });
         }
         async openDownEditor(trip,intervalKey,approve=false){const editor=await this.openTripEditor(trip);await editor?.focusDown({intervalKey,approve});}
+        async toggleDownApproval(trip,intervalKey,toggle,editApproved=false){
+            const key=String(trip.id)+':'+intervalKey;this.downToggleBusy??=new Set();if(this.downToggleBusy.has(key))return;this.downToggleBusy.add(key);toggle.disabled=true;toggle.setAttribute('aria-busy','true');
+            try{
+                const data=await this.options.request(trip.id),events=data.events,started=events.find(e=>e.event==='interval.started'&&e.value?.intervalKey===intervalKey);
+                if(!started||events.some(e=>e.event==='interval.deleted'&&e.value?.intervalKey===intervalKey))throw new Error('Down Time interval no longer exists.');
+                const ended=events.find(e=>e.event==='interval.ended'&&e.value?.intervalKey===intervalKey),state=TripDowntimeSummary.approvalState(started,events),recorded=Math.max(0,(ended?Date.parse(iso(ended.timestamp)):Date.now())-Date.parse(iso(started.timestamp)));
+                const save=async(value,on)=>{if(!Number.isSafeInteger(value)||value<0)return false;await this.options.request(trip.id,{operation:'editor',revision:data.revision,changes:[{operation:'entry',entry:{eventId:started.id,intervalKey,type:'down',start:iso(started.timestamp),...(ended?{end:iso(ended.timestamp)}:{}),approvedTime:on?value:null,approvalState:on?'approved':'pending',retainedApprovedTime:value}}]});await this.options.refresh();return true;};
+                if(editApproved&&state==='pending')return;
+                if(state!=='pending'&&!editApproved)await save(state==='approved'?TripDowntimeSummary.approved(started,ended,events)||0:0,false);
+                else{
+                    const initialValue=editApproved?(state==='approved'?TripDowntimeSummary.approved(started,ended,events)||0:0):Number.isSafeInteger(started.value.retainedApprovedTime)?await this.chooseDownApprovalValue(recorded,started.value.retainedApprovedTime):recorded;
+                    if(initialValue!==undefined)await this.numberPad({mode:'duration',source:'approved-down-time',presentation:'trip-editor',title:'Approved Down Time',initialValue,confirmUnchanged:true,onConfirm:value=>save(value,true)});
+                }
+            }finally{this.downToggleBusy.delete(key);toggle.disabled=this.offline&&!trip.buffered;toggle.removeAttribute('aria-busy');}
+        }
+        chooseDownApprovalValue(recorded,retained){
+            const {dialog,form}=this.modal('Approved Down Time');dialog.classList.add('down-approval-value-dialog');form.querySelector('.dialog-header>button').classList.add('dialog-close');form.append(node('p','Choose a value to load into the numberpad.'));
+            return new Promise(resolve=>{const actions=node('div',undefined,'dialog-actions down-approval-value-choices');for(const [label,value,kind]of [['Recorded',recorded,'recorded'],['Retained Approved',retained,'retained'],['Cancel',undefined,'cancel']]){const button=node('button',label+(value===undefined?'':': '+duration(value)));button.type='button';button.dataset.downApprovalChoice=kind;button.addEventListener('click',()=>{resolve(value);dialog.close();});actions.append(button);}form.append(actions);dialog.addEventListener('close',()=>resolve(undefined),{once:true});});
+        }
         async openTripEditor(trip){
             if(this.tripEditor?.dialog.open){this.tripEditor.dialog.focus();return this.tripEditor;}
             if(this.editorOpening)return this.editorOpening;

@@ -206,6 +206,7 @@ html[data-trip-log-startup="unpinned"] .app {
     border-radius: 0.07em;
     background: var(--wm-white);
 }
+.hamburger-button>.walmart-menu-spark{display:block;width:30px;height:30px;pointer-events:none;}
 
 .scope-control {
     min-width: 0;
@@ -1852,7 +1853,7 @@ button:active:not(:disabled):not(#toggleSyncGoalButton) {
     padding: 0;
     border: 4px solid #858585;
     border-radius: 50%;
-    color: #6d6d6d;
+    color: #414141;
     background: rgb(255 255 255 / 20%);
     font-size: clamp(13px, 4vw, 18px);
     font-weight: 700;
@@ -8542,6 +8543,21 @@ html[data-seasonal-theme=halloween] .trip-log-entry.is-not-applied {background:#
 .trip-log-interval-caption-lines,.trip-log-interval-caption-lines>.trip-log-down-edit {display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:6px;row-gap:3px;align-items:center;}
 .trip-log-interval-caption-lines svg {width:18px;height:20px;fill:none;stroke:var(--down-accent);stroke-width:1.8;grid-row:1/3;align-self:center;}
 .trip-log-interval-caption-lines>.trip-log-down-edit {grid-column:1/-1;}
+.trip-log-interval-caption-lines.trip-log-down-control {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.trip-log-down-control>.trip-log-down-edit {display:block;min-width:0;white-space:normal;}
+.trip-log-down-control .trip-log-down-values {font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.trip-log-down-toggle {position:relative;box-sizing:border-box;flex:0 0 52px;width:52px;height:30px;min-height:30px;padding:0;border:2px solid var(--down-accent);border-radius:18px;background:var(--trip-log-background,#303b45);color:var(--down-accent);cursor:pointer;touch-action:manipulation;}
+.trip-log-down-toggle-thumb {position:absolute;display:grid;place-items:center;width:24px;height:24px;left:1px;top:1px;border-radius:50%;background:var(--down-accent);color:#111;transition:transform 180ms ease;}
+.trip-log-down-toggle[aria-checked="true"] .trip-log-down-toggle-thumb {transform:translateX(22px);}
+.trip-log-down-control .trip-log-down-toggle svg {width:18px;height:18px;stroke:currentColor;grid-row:auto;}
+.trip-log-down-toggle:focus-visible {outline:2px solid var(--down-accent);outline-offset:3px;}
+.trip-log-down-toggle:disabled {cursor:wait;opacity:.65;}
+.down-approval-value-choices {display:grid;grid-template-columns:1fr;}
+.down-approval-value-dialog {width:min(420px,calc(100vw - 24px));height:max-content;min-height:0;max-height:var(--shared-modal-safe-height,90dvh);padding:0;margin:auto;}
+.down-approval-value-dialog form {height:auto;display:grid;gap:14px;}
+.down-approval-value-dialog .dialog-header {gap:12px;}
+.down-approval-value-dialog .dialog-header h2 {min-width:0;font-size:22px;}
+@media(prefers-reduced-motion:reduce){.trip-log-down-toggle-thumb{transition:none;}}
 .interval-net-adjustment {grid-column:2;font-size:.9em;color:inherit;}
 .down-exclusion-badge {display:inline-block;align-self:flex-start;padding:2px 4px;font-size:9px!important;line-height:1.2;font-weight:600;white-space:nowrap;color:var(--wm-white,#fff)!important;border:1px solid var(--down-accent);border-radius:4px;background:rgb(0 0 0 / 12%);}
 .down-excluded:not(.trip-log-interval-caption) {position:relative;border:1px solid var(--down-accent);border-radius:7px;overflow:hidden;padding-left:12px;}
@@ -8789,3 +8805,27 @@ html[data-seasonal-theme="halloween"] #syncCustomDates input {background:#382717
 .down-break-buffer-dialog > p {margin:16px 20px 0;}
 .down-break-buffer-dialog > .break-picker-buffer-preview {width:auto;margin:8px 20px 16px;}
 .down-break-buffer-dialog > .dialog-actions {margin:0 20px 20px;}
+
+/* Down filters share one accounting preference; visibility never trims totals. */
+.trip-log-down-filter{border:1px solid #8496a4;border-radius:10px;margin:0 0 16px;overflow:hidden;background:#303e49;color:#fff}
+.trip-log-down-filter>header{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;gap:6px;padding:8px 10px;background:var(--ui-gray-gradient,#46535d);text-align:center;font-size:16px}
+.trip-log-down-filter button{font:700 14px Arial,sans-serif;color:inherit;cursor:pointer}
+.trip-log-down-filter .trip-log-down-only{width:40px;height:40px;padding:8px;border:1px solid #91a4b3;border-radius:7px;background:#26343f;color:#ccd6dd}
+.trip-log-down-filter svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none}
+.trip-log-down-filter-controls{display:grid;padding:12px;min-width:0}
+.trip-log-down-filter-halves,.trip-log-down-filter [data-down-filter=deduct]{grid-area:1/1;transition:opacity .24s,transform .24s,visibility .24s;min-width:0}
+.trip-log-down-filter-halves{display:flex;border:1px solid #91a4b3;border-radius:8px;overflow:hidden}
+.trip-log-down-filter-halves button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;min-width:0;min-height:54px;padding:10px 5px;border:0;background:#26343f;color:#ccd6dd}
+.trip-log-down-filter-halves button+button{border-left:1px solid #718593}
+.trip-log-down-filter [data-down-filter=deduct]{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:10px;border:1px solid #91a4b3;border-radius:8px;background:#26343f;color:#ccd6dd}
+.trip-log-down-filter [aria-pressed=true]{background:#a9ddf7;color:#142d40;border-color:#a9ddf7}
+.trip-log-down-filter [data-down-filter]:not([data-down-filter=only])[aria-pressed=false]>span:last-child{text-decoration:line-through}
+.trip-log-down-filter [data-down-filter=finalized]>span:last-child{text-decoration:none!important}
+.trip-log-down-filter [aria-pressed=true] .eye-slash,.trip-log-down-filter [aria-pressed=false] .down-filter-check{display:none}
+.trip-log-down-filter[data-only=false] .trip-log-down-filter-halves,.trip-log-down-filter[data-only=true] [data-down-filter=deduct]{opacity:0;visibility:hidden;transform:translateY(5px);pointer-events:none}
+.trip-log-down-filter[data-only=true] .trip-log-down-filter-halves,.trip-log-down-filter[data-only=false] [data-down-filter=deduct]{opacity:1;visibility:visible;transform:none}
+.trip-log-down-filter.is-shortcut-updated{animation:trip-log-check-updated 700ms ease-in-out 2}
+html[data-seasonal-theme=halloween] .trip-log-down-filter{background:#2a211a;border-color:#a78b65;color:#fff1d5}
+html[data-seasonal-theme=halloween] .trip-log-down-filter button{background:#2a211a;color:#e9c883;border-color:#a78b65}
+html[data-seasonal-theme=halloween] .trip-log-down-filter [aria-pressed=true]{background:#806094;color:#fff5e2;border-color:#ffd04f}
+@media(prefers-reduced-motion:reduce){.trip-log-down-filter-controls>*{transition:none}.trip-log-down-filter.is-shortcut-updated{animation:none;outline:2px solid currentColor}}

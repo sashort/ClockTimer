@@ -49,6 +49,7 @@
         lastState=s;s.active.add(entry);
         const at=context.currentTime,pulse=d.instruments[mix.instrument],output=context.createGain();entry.seasonalNote=note;
         output.gain.setValueAtTime(0,at);output.gain.linearRampToValueAtTime(Math.max(0,Math.min(1,volume))*(mix.gain??1),at+mix.attackSeconds);output.connect(destination);entry.nodes.add(output);
+        if(pulse.partials?.length&&mix.pulseGain>0){
         const filter=context.createBiquadFilter();filter.type=pulse.filter.type;filter.frequency.setValueAtTime(pulse.filter.frequency+pulse.filter.envelopeAmount,at);filter.frequency.exponentialRampToValueAtTime(pulse.filter.frequency,at+pulse.envelope.attack+pulse.envelope.decay);filter.Q.value=pulse.filter.Q;filter.connect(output);entry.nodes.add(filter);
         for(const partial of pulse.partials){
             const oscillator=context.createOscillator(),gain=context.createGain(),peak=partial.gain*mix.pulseGain;
@@ -56,6 +57,7 @@
             oscillator.detune.setValueAtTime((partial.detune||0)+pulse.pitchEnvelope.amount,at);oscillator.detune.linearRampToValueAtTime(partial.detune||0,at+pulse.pitchEnvelope.decay);
             gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(peak,at+pulse.envelope.attack);gain.gain.exponentialRampToValueAtTime(Math.max(.000001,peak*pulse.envelope.sustain),at+pulse.envelope.attack+pulse.envelope.decay);
             oscillator.connect(gain);gain.connect(filter);oscillator.start(at);entry.nodes.add(oscillator);entry.nodes.add(gain);
+        }
         }
         for(const {layer,definition,hz,sample,buffer} of layers){
             const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffer;

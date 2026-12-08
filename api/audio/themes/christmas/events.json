@@ -115,7 +115,7 @@
         "newTripPrompt": "announcements.trip-ended.newTripPrompt"
       },
       "speechStart": {
-        "anchor": "cue",
+        "anchor": "audible-end",
         "paddingMs": 0
       }
     },

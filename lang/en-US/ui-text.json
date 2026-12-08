@@ -7558,16 +7558,6 @@
       "text": "{count} finalized trip hidden",
       "default": "{count} finalized trip hidden"
     },
-    "d7800001-0000-4000-8000-000000000001": {
-      "id": "d7800001-0000-4000-8000-000000000001",
-      "text": "Aggregate goal",
-      "default": "Aggregate goal"
-    },
-    "d7800001-0000-4000-8000-000000000002": {
-      "id": "d7800001-0000-4000-8000-000000000002",
-      "text": "Standard",
-      "default": "Standard"
-    },
     "d8a00001-0000-4000-8000-000000000001": {
       "id": "d8a00001-0000-4000-8000-000000000001",
       "text": "Select an aggregate to sync with.",
@@ -7727,6 +7717,46 @@
       "id": "e6100001-0000-4000-8000-000000000001",
       "text": "Christmas",
       "default": "Christmas"
+    },
+    "d9700001-0000-4000-8000-000000000001": {
+      "id": "d9700001-0000-4000-8000-000000000001",
+      "text": "Down Time Filter",
+      "default": "Down Time Filter"
+    },
+    "d7800001-0000-4000-8000-000000000001": {
+      "id": "d7800001-0000-4000-8000-000000000001",
+      "text": "Aggregate goal",
+      "default": "Aggregate goal"
+    },
+    "d9700001-0000-4000-8000-000000000002": {
+      "id": "d9700001-0000-4000-8000-000000000002",
+      "text": "Down Time Only",
+      "default": "Down Time Only"
+    },
+    "d7800001-0000-4000-8000-000000000002": {
+      "id": "d7800001-0000-4000-8000-000000000002",
+      "text": "Standard",
+      "default": "Standard"
+    },
+    "d9700001-0000-4000-8000-000000000003": {
+      "id": "d9700001-0000-4000-8000-000000000003",
+      "text": "Finalized",
+      "default": "Finalized"
+    },
+    "d9700001-0000-4000-8000-000000000004": {
+      "id": "d9700001-0000-4000-8000-000000000004",
+      "text": "Deduct Pending Down Time",
+      "default": "Deduct Pending Down Time"
+    },
+    "d9700001-0000-4000-8000-000000000005": {
+      "id": "d9700001-0000-4000-8000-000000000005",
+      "text": "{count} pending trip hidden",
+      "default": "{count} pending trip hidden"
+    },
+    "d9700001-0000-4000-8000-000000000006": {
+      "id": "d9700001-0000-4000-8000-000000000006",
+      "text": "{count} pending trips hidden",
+      "default": "{count} pending trips hidden"
     }
   }
 }

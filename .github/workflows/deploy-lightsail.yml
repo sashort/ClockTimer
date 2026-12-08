@@ -255,6 +255,10 @@ jobs:
       - run: node scripts/ci-browser-resume.cjs node tests/halloween-theme-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/christmas-theme-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/seasonal-theme-menu-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/seasonal-theme-save-race-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/christmas-interval-visuals-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/christmas-avatar-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/menu-spark-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/christmas-embedded-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/christmas-keypad-levels.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/halloween-keypad-browser.cjs
@@ -300,6 +304,7 @@ jobs:
       - run: node scripts/ci-browser-resume.cjs node tests/live-trip-editor-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/dedicated-trip-editor-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/trip-log-down-editor-gestures-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/trip-log-down-toggle-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/trip-editor-down-colors-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/down-time-visuals-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/goal-bar-units-browser.cjs

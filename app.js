@@ -5694,7 +5694,7 @@
         const view=ensureTripLogView();if(!view){onExit();return;}
         const selected={start:dates?.start||tripLogStartDate.value,end:dates?.end||tripLogEndDate.value},calendar=CalendarRange.custom(selected.start,selected.end,calendarRanges.getTimezone());
         const draft=new TripLog(document.createElement('div'),{...view.options,range:()=> 'custom',onRange(){},onDate:(key,value)=>selected[key]=value});draft.trips=view.trips||[];draft.hasVisibleDownTime=view.hasVisibleDownTime;
-        const dialog=view.overlay('settings',WMOFLanguagePack.text('d7400001-0000-4000-8000-000000000015')),body=dialog.lastElementChild,original=[...body.childNodes],controls=draft.controls(calendar);controls.querySelectorAll('select')[1].disabled=true;
+        const dialog=view.overlay('settings',WMOFLanguagePack.text('d7400001-0000-4000-8000-000000000015')),body=dialog.querySelector(':scope > .trip-log-overlay-content'),original=[...body.childNodes],controls=draft.controls(calendar);controls.querySelectorAll('select')[1].disabled=true;
         body.replaceChildren(controls);dialog.addEventListener('close',()=>{body.replaceChildren(...original);let valid;try{CalendarRange.custom(selected.start,selected.end,calendarRanges.getTimezone());valid=selected;}catch{}onExit(valid);},{once:true});dialog.showModal();controls.querySelector('input[type=date]').focus();
     }
     async function editMenuAggregateGoal(scope,value,onValue,onExit){
@@ -21225,7 +21225,8 @@
                 if (song?.hasChime && Number.isFinite(song.chimeEndsInMs)) {
                     const atCue = speechStart.anchor === "cue";
                     const atSustain = speechStart.anchor === "sustain" && Number.isFinite(song.sustainStartsInMs);
-                    const anchorMs = atSustain ? song.sustainStartsInMs : song.chimeEndsInMs;
+                    const atAudibleEnd = speechStart.anchor === "audible-end" && Number.isFinite(song.audibleChimeEndsInMs);
+                    const anchorMs = atAudibleEnd ? song.audibleChimeEndsInMs : atSustain ? song.sustainStartsInMs : song.chimeEndsInMs;
                     // Speech follows the musical timeline; natural instrument tails may continue underneath.
                     // Normal padding remains the queue's rate-scaled margin; sustain speech has none.
                     this.nextDelayMs = atSustain || atCue ? 0 : undefined;

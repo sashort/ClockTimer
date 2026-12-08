@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),fixture=require('./order-filler-master-fixture.cjs');
+(async()=>{const f=await fixture({input:'transcript'}),p=f.page,op=require('./retained-page-operation.cjs')(p);try{
+await p.route('**/api/settings/',r=>r.fulfill({json:{userId:2,settings:{version:1,orderFiller:{'wmof.clock.theme':'christmas'}}}}));
+await op(async()=>{await clockTimer.connect('test','test');document.querySelector('#loginDialog').close();while(!WMOFAccountSettings.loaded)await new Promise(r=>setTimeout(r,20));document.querySelector('#actionDisplayCompact').click();document.querySelector('#percentageDisplayBar').click();await WMOFLayoutMotion.whenSettled();await clockTimer.start({standardTime:'0:30:00'});});await p.clock.runFor(2200);
+await op(()=>clockTimer.startInterval('break',600000,{},150000,150000));await p.clock.runFor(5000);
+assert.equal(await p.locator('.is-santa .rig-spine').evaluate(e=>getComputedStyle(e).stroke),'rgb(255, 255, 255)','Santa keeps the approved white outfit detail');assert.equal(await p.locator('.is-santa .rig-chair path').first().evaluate(e=>getComputedStyle(e).stroke),'rgb(229, 189, 109)','chair remains distinct gold');
+for(const actions of ['Compact','Full']){
+ await op(async actions=>{document.querySelector('#actionDisplay'+actions).click();await WMOFLayoutMotion.whenSettled();},actions);await p.clock.runFor(1200);
+ const gradient=p.locator((actions==='Compact'?'.compact-interval-timer':'#endTripButton')+' .timer-attention-gradient');await gradient.waitFor({state:'visible'});
+ const report=await gradient.evaluate(e=>{const rgb=s=>s.match(/[\d.]+/g).slice(0,3).map(Number),lum=c=>c.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0),style=getComputedStyle(e),fill=style.getPropertyValue('--timer-attention-fill').trim(),probe=document.createElement('span');probe.style.color=fill;e.append(probe);const bg=lum(rgb(getComputedStyle(probe).color));probe.remove();const stops=[...style.backgroundImage.matchAll(/rgb\([^)]+\)/g)].map(m=>{const fg=lum(rgb(m[0]));return{color:m[0],contrast:(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)};});return{stops,animation:style.animationName,duration:style.animationDuration};});
+ assert(report.stops.length>=3);assert(report.stops.every(stop=>stop.contrast>=3),actions+' every animated border color must contrast with the fill: '+JSON.stringify(report));assert.equal(report.animation,'timer-attention-travel');assert.equal(report.duration,'4s');
+ console.log('PASS Christmas '+actions+' complete rotating border stays visible '+Math.min(...report.stops.map(stop=>stop.contrast)).toFixed(2)+':1');
+}
+await op(()=>WMOFSeasonalTheme.setPreference('default',{persist:false}));assert.equal(await p.locator('.rig-spine').evaluate(e=>getComputedStyle(e).stroke),'rgb(255, 255, 255)','Default retains its original stick figure');await op(()=>WMOFSeasonalTheme.setPreference('christmas',{persist:false}));assert.equal(await p.locator('.is-santa .rig-spine').evaluate(e=>getComputedStyle(e).stroke),'rgb(255, 255, 255)');
+assert.deepEqual(f.errors,[]);console.log('PASS Christmas seated outfit stays unchanged, chair stays gold, and theme cleanup restores Default');
+}finally{await f.close();}})().catch(error=>{console.error(error);process.exitCode=1;});

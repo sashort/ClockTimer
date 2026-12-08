@@ -25,7 +25,7 @@
     const response=await this.request({method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':token||''},body:JSON.stringify({userId:owner,namespace,changes})}),data=await response.json();
     if(generation!==this.generation)throw new DOMException('Account changed.','AbortError');
     if(!response.ok||Number(data.userId)!==owner)throw new Error(data.message||'Account settings could not be saved.');
-    this.settings=data.settings;this.dispatchEvent(new CustomEvent('saved',{detail:{namespace}}));return true;
+    this.settings=data.settings;this.dispatchEvent(new CustomEvent('saved',{detail:{namespace,changes}}));return true;
    });this.queue=work.catch(()=>{});return work;
   }
   namespaceStorage(namespace){return {getItem:async key=>this.peek(namespace,key),setItem:(key,value)=>this.write(namespace,{[key]:value})};}

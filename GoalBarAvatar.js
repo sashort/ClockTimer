@@ -106,7 +106,15 @@
    const result=await Promise.all([this.animate(upper,frames.map(p=>({d:'path("'+p.upper+'")'})),{duration:400,easing:'linear'}),this.animate(fore,frames.map(p=>({d:'path("'+p.fore+'")'})),{duration:400,easing:'linear'})]);
    return result.every(Boolean);
   }
-  async exit(){
+  async exit(nextMode){
+   const sleigh=this.pose.querySelector('.christmas-sleigh-motion');
+   if(sleigh&&['down','break'].includes(nextMode)&&!this.reduced()){
+    const tumble=globalThis.WMOFChristmasAvatar?.createTumble(this.pose);if(tumble){this.pose.querySelector('.christmas-sleigh')?.classList.add('is-zooming-off');
+     const frames=nextMode==='down'?[{transform:'translate(0,0) rotate(0deg)',offset:0},{transform:'translate(0,-10px) rotate(-100deg)',offset:.35},{transform:'translate(32px,-14px) rotate(-270deg)',offset:.75},{transform:`translate(${tumble.landingX}px,-9px) rotate(-360deg)`,offset:1}]:[{transform:'translate(0,0)',offset:0},{transform:'translate(26px,-16px)',offset:.5},{transform:`translate(${tumble.landingX}px,-9px)`,offset:1}];
+     const results=await Promise.all([this.animate(sleigh,[{transform:'translateX(0)',opacity:1},{transform:'translateX(-260px)',opacity:0}],{duration:620,easing:'cubic-bezier(.5,0,.9,.5)'}),this.animate(tumble.motion,frames,{duration:780}),...(nextMode==='down'?[this.animate(tumble.grinch,[{opacity:0},{opacity:1}],{duration:520,delay:120}),...tumble.face.map(face=>this.animate(face,[{opacity:1},{opacity:0}],{duration:420,delay:120}))]:[])]);tumble.source.style.opacity='';tumble.actor.remove();return results.every(Boolean);
+    }
+   }
+   if(sleigh)return this.animate(sleigh,[{transform:'translateX(0)',opacity:1},{transform:'translateX(14px)',opacity:0}],{duration:300});
    if(this.visiblePose==='break'&&this.rig)return this.rigTo({sit:0,turn:0,chair:34},700);
    if(this.visiblePose==='down')return this.armTo(true);
    return true;
@@ -124,10 +132,15 @@
   }
   async change(mode,{entryOnly=false}={}){
    const previous=this.visiblePose;this.cancel();const token=this.sequence;this.root.dataset.mode=mode;this.root.dataset.transition=entryOnly?'entry':'changing';
-   if(!entryOnly&&previous&&previous!==mode){if(!await this.exit()||token!==this.sequence)return;}
+   if(!entryOnly&&previous&&previous!==mode){if(!await this.exit(mode)||token!==this.sequence)return;}
    if(token!==this.sequence)return;
+   const returning=previous==='down'&&globalThis.WMOFSeasonalTheme?.theme==='christmas'&&!this.reduced()?this.pose.cloneNode(true):null;
    this.setPose(mode);this.root.style.opacity='1';
+   if(mode==='running'){const sleigh=this.pose.querySelector('.christmas-sleigh-motion'),boarding=returning&&globalThis.WMOFChristmasAvatar?.createBoarding(this.pose,returning);if(sleigh&&!await this.animate(sleigh,[{transform:'translateX(-120px)',opacity:0},{transform:'translateX(0)',opacity:1}],{duration:boarding?550:400})){boarding?.actor.remove();return;}if(token!==this.sequence)return;
+    if(boarding){const results=await Promise.all([this.animate(boarding.motion,[{transform:'translate(0,0)',opacity:1},{transform:'translate(-22px,-8px)',opacity:1,offset:.5},{transform:`translate(${boarding.seatX}px,7px)`,opacity:0}],{duration:650}),this.animate(boarding.source,[{opacity:0},{opacity:1}],{duration:350,delay:300}),...(boarding.face?[this.animate(boarding.face,[{fill:'#a6ca45'},{fill:'#efc6ac'}],{duration:450})]:[])]);boarding.actor.remove();this.pose.querySelector('.christmas-sleigh')?.classList.remove('is-boarding');if(!results.every(Boolean)||token!==this.sequence)return;}
+   }
    if(mode==='break'){
+    if(returning){const morph=globalThis.WMOFChristmasAvatar?.createReturnMorph(this.pose);if(morph){void this.animate(morph.grinch,[{opacity:1},{opacity:0}],{duration:500}).then(()=>morph.grinch.remove());}}
     if(!await this.rigTo({sit:0,turn:1,chair:0},600)||token!==this.sequence)return;
     if(!await this.rigTo({sit:1,turn:1,chair:0},450)||token!==this.sequence)return;
    }else if(mode==='down'){
@@ -156,7 +169,7 @@
    }else{
     this.walk?.cancel();this.turn?.cancel();this.walk=this.turn=null;this.walkKey=null;this.pose.style.transform='';
     // Keep the complete settled chair/body to the left of Current's double line.
-    const anchor=this.visiblePose==='finish'?Math.max(left,Math.min(right,this.finishX??x)):x,px=anchor-20*scale;
+    const anchor=this.visiblePose==='finish'?Math.max(left,Math.min(right,this.finishX??x)):x;let px=anchor-20*scale;if(this.pose.querySelector('.christmas-sleigh'))px=Math.max(this.context.left+106*scale,px);
     // The seated rig spans either side of its origin; clear bubbles beneath
     // the whole footprint, including when Current itself reaches a bubble.
     const support={...supportContext,obstacles:(this.context.obstacles||[]).map(node=>({...node,width:node.width+40*scale}))};

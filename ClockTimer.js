@@ -8055,7 +8055,7 @@
                             (event.value?.intervalKey === key || event.timestamp === selected?.timestamp);
                         const originalRaw = working.events.find(findRaw);
                         const rawKey = originalRaw?.value?.intervalKey || key;
-                        const metadata={type:entry.type,length:entry.length,approvedTime:entry.approvedTime,approvalState:entry.approvalState,intervalKey:key,attributes:{...(originalRaw?.value?.attributes||selected?.value?.attributes||{}),...(entry.breakType?{breakType:entry.breakType}:{})}};
+                        const metadata={type:entry.type,length:entry.length,approvedTime:entry.approvedTime,approvalState:entry.approvalState,retainedApprovedTime:Object.hasOwn(entry,'retainedApprovedTime')?entry.retainedApprovedTime:originalRaw?.value?.retainedApprovedTime??selected?.value?.retainedApprovedTime??null,intervalKey:key,attributes:{...(originalRaw?.value?.attributes||selected?.value?.attributes||{}),...(entry.breakType?{breakType:entry.breakType}:{})}};
                         for(const attribute of Object.keys(metadata.attributes))if(attribute.startsWith('clock-timer-'))delete metadata.attributes[attribute];
                         for(const event of [...display,...working.events])if(event.event==='interval.approval-changed'&&[key,rawKey].includes(event.value?.intervalKey)&&entry.approvalState){event.value.state=entry.approvalState;event.value.value=entry.approvedTime??0;}
 

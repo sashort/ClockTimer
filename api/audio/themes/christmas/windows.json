@@ -8,19 +8,9 @@
       },
       "controls": {
         "press": {
-          "instrument": "christmas-keypad-original-pulse",
+          "instrument": "christmas-keypad-glock",
           "kind": "arpeggio",
           "rows": [
-            [
-              "D2",
-              "F2",
-              "A2"
-            ],
-            [
-              "D3",
-              "F3",
-              "A3"
-            ],
             [
               "D4",
               "F4",
@@ -30,26 +20,30 @@
               "D5",
               "F5",
               "A5"
+            ],
+            [
+              "D6",
+              "F6",
+              "A6"
+            ],
+            [
+              "D7",
+              "F7",
+              "A7"
             ]
           ],
-          "pulseGain": 0.74,
-          "attackSeconds": 0.008,
+          "pulseGain": 0,
+          "attackSeconds": 0.002,
           "layers": [
             {
-              "instrument": "christmas-keypad-bell",
+              "instrument": "christmas-keypad-glock",
               "kind": "pitched",
-              "volume": 0.7,
-              "octaveRows": [
-                4,
-                4,
-                5,
-                5
-              ]
+              "volume": 1.0
             },
             {
               "instrument": "christmas-keypad-sleigh",
               "kind": "percussive",
-              "volume": 0.7,
+              "volume": 0.32,
               "note": "C5"
             }
           ],

@@ -3,6 +3,7 @@
     const records = new Map(), literalCache = new Map();
     const ns = 'http://www.w3.org/2000/svg';
     let active = false, activeTheme = 'default', preference = null, nextId = 0, queued = false, boundary;
+    let preferenceRevision = 0, pendingPreferenceSave = null;
     const preferenceKey = 'wmof.clock.theme';
     const palette = new Set(['#ef8b21','#ffd34e','#806094','#ffc83f','#a67b4c','#817c74','#c39a39','#9e5832','#a775c4','#ff6328','#d46324','#ed9124','#ef982f','#e98a20','#f3a329','#ffd04f','#ffd778','#f1a240','#a17ac5']);
     const names = {blue:'#0000ff',navy:'#000080',cyan:'#00ffff',aqua:'#00ffff',teal:'#008080',
@@ -217,6 +218,7 @@
     function refresh(date = new Date()) {
         const next=selectedTheme(date),changed=next!==activeTheme;activeTheme=next;active=next!=='default';
         semantic=next==='christmas'?globalThis.WMOFChristmasTheme.semantic:halloweenSemantic;
+        globalThis.WMOFChristmasTheme?.setActive(next==='christmas');
         if(active)document.documentElement.dataset.seasonalTheme=next;else delete document.documentElement.dataset.seasonalTheme;
         for(const theme of ['halloween','christmas']){const toggle=document.querySelector('#'+theme+'ThemeToggle');if(toggle)toggle.checked=next===theme;}
         if(changed){
@@ -232,18 +234,20 @@
         return active;
     }
     async function setPreference(value, {persist = true} = {}) {
-        const previous = preference;
+        const previous = preference, revision = ++preferenceRevision, account = globalThis.WMOFAccountSettings;
+        const save = persist ? {revision,account,generation:account?.generation,owner:account?.owner} : null;
+        if(save)pendingPreferenceSave=save;
         preference = ['halloween','christmas','default'].includes(value) ? value : null;
         refresh();
         if (persist) try {
-            const account = globalThis.WMOFAccountSettings;
             if (account?.loaded) await account.write('orderFiller',{[preferenceKey]:preference});
             else localStorage.setItem('wmof.anonymous.theme',preference || 'auto');
         } catch (error) {
-            preference = previous; refresh();
+            // An older write must not undo a newer choice or a different account.
+            if(revision===preferenceRevision&&(!account||account.generation===save.generation&&account.owner===save.owner)){preference = previous; refresh();}
             window.dispatchEvent(new CustomEvent('wmof:persistence-error',{detail:{error}}));
             throw error;
-        }
+        } finally {if(pendingPreferenceSave===save)pendingPreferenceSave=null;}
         return active;
     }
     function setupControls() {
@@ -257,9 +261,17 @@
         if (account && !account.seasonalThemeBound) {
             account.seasonalThemeBound = true;
             const loaded = () => {void setPreference(account.peek('orderFiller',preferenceKey),{persist:false});};
-            account.addEventListener('loaded',loaded);
-            account.addEventListener('saved',loaded);
+            account.addEventListener('loaded',()=>{pendingPreferenceSave=null;loaded();});
+            account.addEventListener('saved',event=>{
+                if(event.detail?.namespace&&event.detail.namespace!=='orderFiller')return;
+                if(event.detail?.changes&&!Object.hasOwn(event.detail.changes,preferenceKey))return;
+                // Account saves are queued. Their snapshots can still contain the
+                // old theme while the user's theme PATCH is waiting its turn.
+                if(pendingPreferenceSave?.account===account&&pendingPreferenceSave.generation===account.generation&&pendingPreferenceSave.owner===account.owner)return;
+                loaded();
+            });
             account.addEventListener('cleared',() => {
+                preferenceRevision++;pendingPreferenceSave=null;
                 try {preference = localStorage.getItem('wmof.anonymous.theme');} catch {preference=null;}
                 refresh();
             });

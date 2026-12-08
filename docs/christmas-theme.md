@@ -16,10 +16,8 @@ and Drop In inherit the effective theme, including an explicit Default choice.
   sizing with ResizeObserver, and reserves 36px of ornament space in the main
   clock region. When the available region cannot fit the decoration, it hides
   rather than clipping into controls. It adds no layout animation or timer loop.
-- `styles/christmas/SantaAvatar.js`: red coat, hat, beard, belt and boots attached
-  to the existing animated rig. Down Time uses a green, frowning Grinch in a
-  Santa coat and hat; resuming restores Santa. The rig geometry and transitions
-  are shared. Switching themes removes the previous decoration. The character
+- `styles/christmas/SantaAvatar.js`: Santa rides a sleigh behind five visible reindeer (four side-profile pairs plus red-nosed Rudolph) during active work. Breaks use a red-and-gold throne; the hat slouches toward his back. Down Time uses a green, frowning Grinch in a
+  Santa coat and hat; resuming restores Santa. The shared rig retains sitting/standing transitions. Active-to-Down sends the team left while Santa tumbles and morphs into the Grinch; resuming brings the sleigh back while he morphs and boards. Down-to-Break morphs directly to Santa and the throne. Reduced motion skips these effects. Switching themes removes the previous decoration. The character
   and goal bar remain colored above Down mode's grayscale veil.
 - `SeasonalTheme.js`: shared selection, persistence, restoration, dynamic color
   and closed-shadow registration for Default, Halloween and Christmas. Color
@@ -53,19 +51,26 @@ window phases and language-independent event references live in
   exactly, two octaves below them (C3–B2–A2–G2), then continue F2–E2–D2–C2
   for the rest of the opening phrase. The bells retain only their first four notes.
   Steady eighth-note sleigh shakes continue throughout the bass continuation,
-  through beat 8.5, then decay naturally. Speech starts on the fourth tubular bell. All bells begin fading together at beat 4 and continue fading through the
+  through beat 8.5, then decay naturally. Speech waits until the entire ending recording finishes, including the final pulse-bass note, fading bells and sleigh-bell tails. All bells begin fading together at beat 4 and continue fading through the
   bass continuation, reaching silence with the final bass release. Release sync
   preserves that shared ending at every playback speed.
 - Break/Short Break/Lunch, Goal Failed, On/Off/Unchanged, Goal/View
   changes, incoming message, time reference, speech rejected, lunch clock-in/out
   and numberpad opening: approved cue family in the authored profile.
-- Numberpad: the **original Cinematic Pulse Bass**, not Robot Pulse, with a
-  recorded tubular-bell layer and a real sleigh-bell hit per press. Four physical
-  rows use D/F/A in octaves 2 through 5, including Clear/Reset and OK. Bell register
-  uses rows 4/4/5/5. Held oscillators and sampled layers release together when the
-  key is released or canceled. A shared 0.85 gain keeps every layered key below
-  clipping at maximum volume. Only the nearest bell recordings and two sleigh
-  variants are decoded for keypad warmup; repeat taps reuse those buffers.
+- Numberpad opens with the same three recorded sleigh shakes as Trip Start.
+  Presses use six recorded VCSL glockenspiel samples with a softer sleigh-bell
+  layer. The four rows use D/F/A in octaves 4 through 7. The approved original audition uses the source written-pitch mapping; its high 0/OK register is retained by request. The provenance manifest also records measured sounding fundamentals. Buffer voices release when the key is released
+  or canceled; no synthesized bass is layered into the Christmas keypad.
+- Twelve lightweight vector snowflakes form a transparent, touch-through overlay
+  above the app and its dialogs. A frosted perimeter frames the screen; inset
+  highlights frost dialog and popup edges. The overlay is removed outside
+  Christmas, is not duplicated inside embedded settings, and snowfall stops
+  for reduced motion. No continuous canvas render loop or backdrop blur is used.
+- Every Christmas timer-outline stop contrasts with its fill; gold/cream stops
+  avoid the generic recoloring that previously made the base blend into green.
+- Theme saves keep the user's choice while earlier queued account saves finish.
+  An actual rejected theme save still rolls back to the accepted preference.
+
 
 `HalloweenAudio.js` retains its compatibility name but reads the active seasonal
 window configuration. Default still uses its original dual tones. A separate

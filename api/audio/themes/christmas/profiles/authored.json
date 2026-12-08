@@ -1177,7 +1177,6 @@
         }
       },
       "speechStartSeconds": null,
-      "speechStartBeat": 3,
       "loop": false
     },
     "trip-transition": {
@@ -7261,24 +7260,38 @@
       "events": [
         {
           "offset": "0",
-          "tone": "C4",
-          "length": ".45",
-          "instrument": "christmas-light-bells",
-          "dynamic": "mp"
+          "tone": "C5",
+          "length": ".2",
+          "instrument": "christmas-real-sleigh",
+          "dynamic": "f"
+        },
+        {
+          "offset": "0.55",
+          "tone": "C5",
+          "length": ".2",
+          "instrument": "christmas-real-sleigh",
+          "dynamic": "f"
+        },
+        {
+          "offset": "1.1",
+          "tone": "C5",
+          "length": ".2",
+          "instrument": "christmas-real-sleigh",
+          "dynamic": "f"
         }
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/b6fb6de3f26d37b8ff24d9d2.wav",
-          "key": "b6fb6de3f26d37b8ff24d9d2"
+          "url": "api/audio/wav/34bcac272d81b945ccc0d421.wav",
+          "key": "34bcac272d81b945ccc0d421"
         },
         "0.8": {
-          "url": "api/audio/wav/e397a5f3fb37214e7d769499.wav",
-          "key": "e397a5f3fb37214e7d769499"
+          "url": "api/audio/wav/533d6458159a082badaf89ed.wav",
+          "key": "533d6458159a082badaf89ed"
         },
         "1.2": {
-          "url": "api/audio/wav/6a9e12b42fa2cd9acbce1c6f.wav",
-          "key": "6a9e12b42fa2cd9acbce1c6f"
+          "url": "api/audio/wav/2ef9e19bb7b8a8cc3a71972b.wav",
+          "key": "2ef9e19bb7b8a8cc3a71972b"
         }
       },
       "speechStartSeconds": null,

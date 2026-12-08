@@ -1,7 +1,7 @@
 (() => {
  'use strict';
  const ns='http://www.w3.org/2000/svg',clocks=new WeakMap();
- const palette=['#081e1a','#103d32','#184d3e','#123d30','#153c30','#fff8e9','#efcf83','#c0dfcf','#68ac92','#8d3544','#bf4b59','#51a67b','#d593a0','#e5bd6d','#96a6af','#f0d48c','#dc6c73','#9d8b68','#79b6a1','#e5a49b','#c5dfd0','#286249'];
+ const palette=['#081e1a','#103d32','#184d3e','#123d30','#153c30','#fff8e9','#efcf83','#c0dfcf','#68ac92','#8d3544','#bf4b59','#51a67b','#d593a0','#e5bd6d','#96a6af','#f0d48c','#dc6c73','#9d8b68','#79b6a1','#e5a49b','#c5dfd0','#286249','#542b35','#59615d','#a63d50','#9d7981'];
  const ranges={trip:'#51a67b','early-start':'#f0d48c',break:'#d593a0',lunch:'#e5bd6d','break-buffer':'#9d8b68',down:'#96a6af','approval-surplus':'#79b6a1','approval-deficit':'#e5a49b',tolerance:'#c5dfd0',overtime:'#dc6c73',latency:'#bf4b59'};
  const semantic=Object.entries(ranges).map(([k,v])=>`--clock-timer-${k}-color:${v}!important;`).join('')+'--clock-timer-hour-hand-color:#fff8e9!important;--clock-timer-minute-hand-color:#fff8e9!important;--clock-timer-second-hand-color:#efcf83!important;--clock-timer-time-color:#fff8e9!important;--clock-timer-tick-color:#fff8e9!important;--clock-timer-border-color:#103d32!important;';
  function mapColor([r,g,b],foreground){
@@ -39,5 +39,15 @@
   const display=enabled?'':'none';if(entry.svg.style.display!==display)entry.svg.style.display=display;
   if(enabled){entry.observer.observe(box);entry.observer.observe(root.host);const region=root.host.closest('.clock-region');if(region)entry.observer.observe(region);entry.align();}else entry.observer.disconnect();
  }
- globalThis.WMOFChristmasTheme=Object.freeze({palette,mapColor,semantic,componentCSS,enhanceClock,ranges});
+ let atmosphere=null,effectsEnabled=false,readyBound=false,promoting=false;
+ function raiseAtmosphere(){if(!atmosphere||promoting||!effectsEnabled)return;promoting=true;queueMicrotask(()=>{try{if(atmosphere?.isConnected){if(atmosphere.matches(':popover-open'))atmosphere.hidePopover();atmosphere.showPopover?.();}}catch{}finally{promoting=false;}});}
+ function frostDialog(target){if(!effectsEnabled||target===atmosphere||!target?.matches?.('dialog,.hamburger-menu-popover,.mode-dropdown,.voice-entry-surface')||target.querySelector(':scope > .christmas-dialog-frost'))return;const edge=document.createElement('div');edge.className='christmas-dialog-frost';edge.setAttribute('aria-hidden','true');edge.setAttribute('data-halloween-generated','christmas-frost');edge.inert=true;target.append(edge);}
+ function setActive(enabled){effectsEnabled=enabled;if(!document.body){if(!readyBound){readyBound=true;document.addEventListener('DOMContentLoaded',()=>setActive(effectsEnabled),{once:true});}return;}
+  if(!enabled){atmosphere?.remove();atmosphere=null;document.querySelectorAll('.christmas-dialog-frost').forEach(edge=>edge.remove());return;}
+  try{if(parent!==window&&parent.WMOFSeasonalTheme)return;}catch{}
+  if(atmosphere)return;atmosphere=document.createElement('div');atmosphere.className='christmas-atmosphere';atmosphere.setAttribute('popover','manual');atmosphere.setAttribute('aria-hidden','true');atmosphere.setAttribute('data-halloween-generated','christmas-atmosphere');atmosphere.inert=true;
+  for(let i=0;i<12;i++){const flake=document.createElement('span');flake.className='christmas-snowflake';const crystal=document.createElementNS(ns,'svg');crystal.setAttribute('viewBox','0 0 24 24');crystal.setAttribute('fill','none');crystal.setAttribute('stroke','currentColor');crystal.setAttribute('stroke-width','1.25');crystal.setAttribute('stroke-linecap','round');crystal.innerHTML='<path d="M12 2V22M3.34 7L20.66 17M3.34 17L20.66 7M9 4L12 7L15 4M9 20L12 17L15 20M17 5L17.2 9L21 10M21 14L17.2 15L17 19M7 19L6.8 15L3 14M3 10L6.8 9L7 5"/>';flake.append(crystal);flake.style.cssText=`left:${(i*61+7)%100}%;--snow-size:${16+i%4*2}px;--snow-duration:${13+i%6}s;--snow-delay:${-i*1.8}s;--snow-drift:${i%2?26:-20}px;`;atmosphere.append(flake);}document.body.append(atmosphere);document.querySelectorAll('dialog[open],[popover]:popover-open').forEach(frostDialog);raiseAtmosphere();
+ }
+ document.addEventListener('toggle',event=>{if(event.target!==atmosphere&&event.target?.matches?.('dialog,[popover]')){frostDialog(event.target);raiseAtmosphere();}},true);
+ globalThis.WMOFChristmasTheme=Object.freeze({palette,mapColor,semantic,componentCSS,enhanceClock,ranges,setActive});
 })();

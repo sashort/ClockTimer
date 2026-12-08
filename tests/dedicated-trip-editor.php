@@ -11,6 +11,18 @@ $events=[
  ['id'=>6,'event'=>'trip.stopped','timestamp'=>'2026-11-03 10:40:00.125','value'=>[]]
 ];
 $original=json_encode($events);$settings=trip_edit_api_settings($events);$settings['standardTimeMilliseconds']=2400000;
+$toggleEntry=['eventId'=>4,'intervalKey'=>'d','start'=>'2026-11-03T10:15:00.125Z','end'=>'2026-11-03T10:19:00.125Z','type'=>'down','approvedTime'=>300000,'approvalState'=>'approved','retainedApprovedTime'=>300000];
+$toggleOn=trip_edit_apply($events,['operation'=>'editor','changes'=>[['operation'=>'entry','entry'=>$toggleEntry]]]);
+$toggleEntry['approvedTime']=null;$toggleEntry['approvalState']='pending';
+$toggleOff=trip_edit_apply($toggleOn,['operation'=>'editor','changes'=>[['operation'=>'entry','entry'=>$toggleEntry]]]);
+$retained=array_values(array_filter($toggleOff,static fn($e)=>$e['event']==='interval.started'&&($e['value']['intervalKey']??null)==='d'))[0];
+editor_check($retained['value']['retainedApprovedTime']===300000&&$retained['value']['approvedTime']===null&&$retained['value']['approvalState']==='pending','switch off retains approval separately from Pending accounting');
+editor_check(trip_edit_aggregate($toggleOff)===trip_edit_aggregate($events),'retained approval does not change Pending calculations');
+$toggleEntry['approvedTime']=0;$toggleEntry['approvalState']='approved';$toggleEntry['retainedApprovedTime']=0;
+$toggleZero=trip_edit_apply($toggleOff,['operation'=>'editor','changes'=>[['operation'=>'entry','entry'=>$toggleEntry]]]);
+editor_check(trip_edit_aggregate($toggleZero)['counted']>trip_edit_aggregate($toggleOff)['counted'],'explicit zero remains finalized rather than Pending');
+$toggleEntry['retainedApprovedTime']=-1;
+try{trip_edit_apply($events,['operation'=>'editor','changes'=>[['operation'=>'entry','entry'=>$toggleEntry]]]);throw new RuntimeException('Negative retained duration accepted');}catch(InvalidArgumentException $error){editor_check(true,'retained approval requires a valid nonnegative duration');}
 trip_edit_validate_command($events,['operation'=>'editor-preview','changes'=>[],'tripId'=>41]);
 editor_check(json_encode($events)===$original,'command preflight accepts an unchanged preview without mutation');
 $change=['operation'=>'editor','settings'=>$settings,'changes'=>[['operation'=>'entry','entry'=>['eventId'=>4,'intervalKey'=>'d','start'=>'2026-11-03T10:15:00.125Z','end'=>'2026-11-03T10:19:00.125Z','type'=>'down','approvedTime'=>120000,'approvalState'=>'approved']]],'official'=>[['operation'=>'official-percent','percentTenths'=>1200,'showOfficialStart'=>true]],'_actorId'=>2];

@@ -167,7 +167,7 @@
         }
         recordedDown(event,now=Date.now()){return Math.max(0,(time(this.end(event)?.timestamp)||now)-time(event.timestamp));}
         setDownApproval(event,state,value){
-            event.value.approvedTime=state==='approved'?value:null;event.value.approvalState=state;
+            event.value.approvedTime=state==='approved'?value:null;event.value.approvalState=state;event.value.retainedApprovedTime=state==='approved'?value:null;
             for(const approval of this.events.filter(e=>e.event==='interval.approval-changed'&&e.value?.intervalKey===event.value.intervalKey)){approval.value.state=state;approval.value.value=state==='approved'?value:0;}
         }
         async focusDown({intervalKey,approve=false}={}){
@@ -202,7 +202,7 @@
         payload(){
             const changes=[];
             for(const before of this.original.filter(e=>['trip.started','trip.stopped','interval.started'].includes(e.event))){const key=before.value?.intervalKey,after=this.events.find(e=>e.id===before.id);if(!after){if(key)changes.push({operation:'delete-entry',entry:{eventId:before.id,intervalKey:key}});continue;}const priorEnd=this.original.find(e=>e.event==='interval.ended'&&e.value?.intervalKey===key),afterEnd=key?this.end(after):null;
-                if(after.timestamp!==before.timestamp||JSON.stringify(after.value)!==JSON.stringify(before.value)||afterEnd?.timestamp!==priorEnd?.timestamp)changes.push({operation:'entry',entry:{eventId:after.id,intervalKey:key,start:iso(after.timestamp),end:afterEnd?iso(afterEnd.timestamp):undefined,type:after.value.type,breakType:after.value.attributes?.breakType,length:after.value.length,approvedTime:after.value.approvedTime,approvalState:after.value.approvalState}});
+                if(after.timestamp!==before.timestamp||JSON.stringify(after.value)!==JSON.stringify(before.value)||afterEnd?.timestamp!==priorEnd?.timestamp)changes.push({operation:'entry',entry:{eventId:after.id,intervalKey:key,start:iso(after.timestamp),end:afterEnd?iso(afterEnd.timestamp):undefined,type:after.value.type,breakType:after.value.attributes?.breakType,length:after.value.length,approvedTime:after.value.approvedTime,approvalState:after.value.approvalState,retainedApprovedTime:after.value.retainedApprovedTime??null}});
             }
             for(const event of this.intervals().filter(e=>e._draft)){const end=this.end(event);changes.push({operation:'add-entry',entry:{start:iso(event.timestamp),end:iso(end?.timestamp),type:event.value.type,breakType:event.value.attributes?.breakType,length:event.value.length,approvedTime:event.value.approvedTime,approvalState:event.value.approvalState}});}
             const settingsChanged=JSON.stringify(this.settings)!==JSON.stringify(this.originalSettings);
