@@ -250,6 +250,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
       # browser-resume:end
+      - run: node scripts/ci-browser-resume.cjs node tests/auto-goals-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/main-page-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/halloween-theme-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/christmas-theme-browser.cjs
@@ -311,7 +312,6 @@ jobs:
       - run: node scripts/ci-browser-resume.cjs node tests/layout-mode-transitions-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/layout-startup-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/goal-bar-interactions-browser.cjs
-      - run: node scripts/ci-browser-resume.cjs node tests/auto-goals-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/compact-actions-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/start-in-down-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/goal-pad-layout-browser.cjs
