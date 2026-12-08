@@ -31,7 +31,10 @@ jobs:
           path: api/audio/wav
           key: wav-v1-${{ matrix.shard }}-${{ hashFiles('api/audio/AudioEngine.js', 'api/audio/catalog.json', 'api/audio/halloween.json', 'api/audio/christmas.json', 'scripts/render-wav-library.cjs') }}
           restore-keys: wav-v1-${{ matrix.shard }}-
-      - run: node scripts/build-wav-catalogs.cjs
+      - name: Verify generated WAV catalogs
+        run: |
+          node scripts/build-wav-catalogs.cjs
+          git diff --exit-code -- api/audio/instruments/library.json 'api/audio/themes/*/profiles/*.json'
       - name: Render immutable WAV recordings
         run: node scripts/render-wav-library.cjs
         env:

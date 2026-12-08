@@ -16,16 +16,16 @@
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/e4bcc5e3ed42074e47d97ed5.wav",
-          "key": "e4bcc5e3ed42074e47d97ed5"
+          "url": "api/audio/wav/8b9200ce4f15d85e1d7c1281.wav",
+          "key": "8b9200ce4f15d85e1d7c1281"
         },
         "0.8": {
-          "url": "api/audio/wav/25633f32caa4d5bf32a12c0b.wav",
-          "key": "25633f32caa4d5bf32a12c0b"
+          "url": "api/audio/wav/c0f8a532f4b998c9f5ad1ca9.wav",
+          "key": "c0f8a532f4b998c9f5ad1ca9"
         },
         "1.2": {
-          "url": "api/audio/wav/33a4d1a018e697475ed96a45.wav",
-          "key": "33a4d1a018e697475ed96a45"
+          "url": "api/audio/wav/e2fdd7aef6cf2d9e81af655e.wav",
+          "key": "e2fdd7aef6cf2d9e81af655e"
         }
       },
       "speechStartSeconds": null,
@@ -44,16 +44,16 @@
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/4081324e2fca6dbc4c3c985d.wav",
-          "key": "4081324e2fca6dbc4c3c985d"
+          "url": "api/audio/wav/5c2943ed67fe8044f2fd1011.wav",
+          "key": "5c2943ed67fe8044f2fd1011"
         },
         "0.8": {
-          "url": "api/audio/wav/bcc9cb9fba3401c0fa1940ca.wav",
-          "key": "bcc9cb9fba3401c0fa1940ca"
+          "url": "api/audio/wav/1bdd933d217d40e756c01589.wav",
+          "key": "1bdd933d217d40e756c01589"
         },
         "1.2": {
-          "url": "api/audio/wav/57f32702114b81a77e08c605.wav",
-          "key": "57f32702114b81a77e08c605"
+          "url": "api/audio/wav/ce62c5afa12280f3e92aa5fa.wav",
+          "key": "ce62c5afa12280f3e92aa5fa"
         }
       },
       "speechStartSeconds": null,
@@ -86,16 +86,16 @@
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/cd089537534c763bbc0746bf.wav",
-          "key": "cd089537534c763bbc0746bf"
+          "url": "api/audio/wav/942852f5bacb0cb990c460b6.wav",
+          "key": "942852f5bacb0cb990c460b6"
         },
         "0.8": {
-          "url": "api/audio/wav/4f588310bd3276efe0b55b43.wav",
-          "key": "4f588310bd3276efe0b55b43"
+          "url": "api/audio/wav/a8429a29cb9ec2d04e0f0741.wav",
+          "key": "a8429a29cb9ec2d04e0f0741"
         },
         "1.2": {
-          "url": "api/audio/wav/79d802c4a2a448568d126cbb.wav",
-          "key": "79d802c4a2a448568d126cbb"
+          "url": "api/audio/wav/6ccece6640e22df4b045dd01.wav",
+          "key": "6ccece6640e22df4b045dd01"
         }
       },
       "speechStartSeconds": null,
@@ -128,16 +128,16 @@
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/14fcb392b5b6ec611c9ff861.wav",
-          "key": "14fcb392b5b6ec611c9ff861"
+          "url": "api/audio/wav/ff2cec5c3427fba989e04c3c.wav",
+          "key": "ff2cec5c3427fba989e04c3c"
         },
         "0.8": {
-          "url": "api/audio/wav/0ed9ecdfeafc03852f5df433.wav",
-          "key": "0ed9ecdfeafc03852f5df433"
+          "url": "api/audio/wav/d97809a56790d4f0cdee7e45.wav",
+          "key": "d97809a56790d4f0cdee7e45"
         },
         "1.2": {
-          "url": "api/audio/wav/d4e753523714e3c7aa673aac.wav",
-          "key": "d4e753523714e3c7aa673aac"
+          "url": "api/audio/wav/349781fa547591c920145e7c.wav",
+          "key": "349781fa547591c920145e7c"
         }
       },
       "speechStartSeconds": null,
@@ -163,16 +163,16 @@
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/a41f11c9b40c3df1d04ef956.wav",
-          "key": "a41f11c9b40c3df1d04ef956"
+          "url": "api/audio/wav/5c4f915a49a08fc8d39b9e61.wav",
+          "key": "5c4f915a49a08fc8d39b9e61"
         },
         "0.8": {
-          "url": "api/audio/wav/49b645eea12c9753fa523894.wav",
-          "key": "49b645eea12c9753fa523894"
+          "url": "api/audio/wav/41942d8455f16265cbde9f7b.wav",
+          "key": "41942d8455f16265cbde9f7b"
         },
         "1.2": {
-          "url": "api/audio/wav/0191c4c523ac1600b0e38398.wav",
-          "key": "0191c4c523ac1600b0e38398"
+          "url": "api/audio/wav/eed763bc87318afb2670739b.wav",
+          "key": "eed763bc87318afb2670739b"
         }
       },
       "speechStartSeconds": null,
@@ -198,16 +198,16 @@
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/bcfef89cd5fc64e630bd2743.wav",
-          "key": "bcfef89cd5fc64e630bd2743"
+          "url": "api/audio/wav/892506881c9afceb748aeaed.wav",
+          "key": "892506881c9afceb748aeaed"
         },
         "0.8": {
-          "url": "api/audio/wav/88d6cd2bd5872cbf88213819.wav",
-          "key": "88d6cd2bd5872cbf88213819"
+          "url": "api/audio/wav/e65db4cd0eb2e373e778de68.wav",
+          "key": "e65db4cd0eb2e373e778de68"
         },
         "1.2": {
-          "url": "api/audio/wav/7ca8c5e60fe9b0a6c40d1288.wav",
-          "key": "7ca8c5e60fe9b0a6c40d1288"
+          "url": "api/audio/wav/2a400a56b0af40d0fd39af64.wav",
+          "key": "2a400a56b0af40d0fd39af64"
         }
       },
       "speechStartSeconds": null,
@@ -233,16 +233,16 @@
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/f70108aac3d717d6965e09b5.wav",
-          "key": "f70108aac3d717d6965e09b5"
+          "url": "api/audio/wav/0d5a6cbd2a009f1d9426b974.wav",
+          "key": "0d5a6cbd2a009f1d9426b974"
         },
         "0.8": {
-          "url": "api/audio/wav/8b9dd70872153de2293b2c81.wav",
-          "key": "8b9dd70872153de2293b2c81"
+          "url": "api/audio/wav/a144e46fbffd53a6e90636d1.wav",
+          "key": "a144e46fbffd53a6e90636d1"
         },
         "1.2": {
-          "url": "api/audio/wav/1279d4ca67a48357ff5f9511.wav",
-          "key": "1279d4ca67a48357ff5f9511"
+          "url": "api/audio/wav/6ee8f2f9f9eeac2b951a237b.wav",
+          "key": "6ee8f2f9f9eeac2b951a237b"
         }
       },
       "speechStartSeconds": null,
@@ -268,16 +268,16 @@
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/56cfbbf4e26c39f967dd5fb5.wav",
-          "key": "56cfbbf4e26c39f967dd5fb5"
+          "url": "api/audio/wav/1c7e511a14c744f530d7359f.wav",
+          "key": "1c7e511a14c744f530d7359f"
         },
         "0.8": {
-          "url": "api/audio/wav/ce33dc223d8cf36261772142.wav",
-          "key": "ce33dc223d8cf36261772142"
+          "url": "api/audio/wav/d27aa4a327d5d207e57cd3ff.wav",
+          "key": "d27aa4a327d5d207e57cd3ff"
         },
         "1.2": {
-          "url": "api/audio/wav/3dc68b1c68f15c2e30cbda6d.wav",
-          "key": "3dc68b1c68f15c2e30cbda6d"
+          "url": "api/audio/wav/23f9964186be7881b620871a.wav",
+          "key": "23f9964186be7881b620871a"
         }
       },
       "speechStartSeconds": null,
@@ -331,16 +331,16 @@
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/e2315dd9053817def9651dd9.wav",
-          "key": "e2315dd9053817def9651dd9"
+          "url": "api/audio/wav/a0ae6fcff7d6f87699b20fae.wav",
+          "key": "a0ae6fcff7d6f87699b20fae"
         },
         "0.8": {
-          "url": "api/audio/wav/0df5ee5136e962e3b1ae4198.wav",
-          "key": "0df5ee5136e962e3b1ae4198"
+          "url": "api/audio/wav/5aa10cd201f503e0e60f9fb9.wav",
+          "key": "5aa10cd201f503e0e60f9fb9"
         },
         "1.2": {
-          "url": "api/audio/wav/809b6724f0cd50d9cfd91301.wav",
-          "key": "809b6724f0cd50d9cfd91301"
+          "url": "api/audio/wav/7458393cef1fa4b8104a3dc4.wav",
+          "key": "7458393cef1fa4b8104a3dc4"
         }
       },
       "speechStartSeconds": null,
@@ -373,16 +373,16 @@
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/8a762ed50c0d2630e1c666b5.wav",
-          "key": "8a762ed50c0d2630e1c666b5"
+          "url": "api/audio/wav/c3382b0c3df65e9ce92babe8.wav",
+          "key": "c3382b0c3df65e9ce92babe8"
         },
         "0.8": {
-          "url": "api/audio/wav/595e1417e3a146d70b20f307.wav",
-          "key": "595e1417e3a146d70b20f307"
+          "url": "api/audio/wav/ac5a3bd4ef14e3a4a350e058.wav",
+          "key": "ac5a3bd4ef14e3a4a350e058"
         },
         "1.2": {
-          "url": "api/audio/wav/cfe9c23a154573c082a81bb1.wav",
-          "key": "cfe9c23a154573c082a81bb1"
+          "url": "api/audio/wav/9b9af1e1de53f11646cf0a9a.wav",
+          "key": "9b9af1e1de53f11646cf0a9a"
         }
       },
       "speechStartSeconds": null,
@@ -408,16 +408,16 @@
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/8ebc6b7bad4965cfd887b217.wav",
-          "key": "8ebc6b7bad4965cfd887b217"
+          "url": "api/audio/wav/724ed3a34aea077e76e8ec74.wav",
+          "key": "724ed3a34aea077e76e8ec74"
         },
         "0.8": {
-          "url": "api/audio/wav/c955266a5ada450bc3c6177d.wav",
-          "key": "c955266a5ada450bc3c6177d"
+          "url": "api/audio/wav/5d79a7072bda113b781dc7ad.wav",
+          "key": "5d79a7072bda113b781dc7ad"
         },
         "1.2": {
-          "url": "api/audio/wav/5f9be084076c6f80256b995a.wav",
-          "key": "5f9be084076c6f80256b995a"
+          "url": "api/audio/wav/28432e6cb1f010b32b981873.wav",
+          "key": "28432e6cb1f010b32b981873"
         }
       },
       "speechStartSeconds": null,
@@ -464,16 +464,16 @@
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/d5974582fc08037bde3b335c.wav",
-          "key": "d5974582fc08037bde3b335c"
+          "url": "api/audio/wav/20019ac16b6df9d13fc08f41.wav",
+          "key": "20019ac16b6df9d13fc08f41"
         },
         "0.8": {
-          "url": "api/audio/wav/b612b4aca7834ce570fdd886.wav",
-          "key": "b612b4aca7834ce570fdd886"
+          "url": "api/audio/wav/a928e2f56b96771e7a107ead.wav",
+          "key": "a928e2f56b96771e7a107ead"
         },
         "1.2": {
-          "url": "api/audio/wav/624c8ee40379420fadd90020.wav",
-          "key": "624c8ee40379420fadd90020"
+          "url": "api/audio/wav/bcba93cc2576614980d9a185.wav",
+          "key": "bcba93cc2576614980d9a185"
         }
       },
       "speechStartSeconds": null,
@@ -499,16 +499,16 @@
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/417fbb113f1f1fe23fe1a3a2.wav",
-          "key": "417fbb113f1f1fe23fe1a3a2"
+          "url": "api/audio/wav/781fa99c0f77ef7a883870b8.wav",
+          "key": "781fa99c0f77ef7a883870b8"
         },
         "0.8": {
-          "url": "api/audio/wav/f6ad4596fd720c1925ac9de4.wav",
-          "key": "f6ad4596fd720c1925ac9de4"
+          "url": "api/audio/wav/ca4f5a6245bfc2f3d510f0e5.wav",
+          "key": "ca4f5a6245bfc2f3d510f0e5"
         },
         "1.2": {
-          "url": "api/audio/wav/0c7c73c8b029b058c2d6676c.wav",
-          "key": "0c7c73c8b029b058c2d6676c"
+          "url": "api/audio/wav/fa14bbf3c057892d598b7ef2.wav",
+          "key": "fa14bbf3c057892d598b7ef2"
         }
       },
       "speechStartSeconds": null,
@@ -534,16 +534,16 @@
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/e16f775de9e143e4ad56cefa.wav",
-          "key": "e16f775de9e143e4ad56cefa"
+          "url": "api/audio/wav/dd06b76c405130e66efeca81.wav",
+          "key": "dd06b76c405130e66efeca81"
         },
         "0.8": {
-          "url": "api/audio/wav/f5d83bac201ee1c05eb01948.wav",
-          "key": "f5d83bac201ee1c05eb01948"
+          "url": "api/audio/wav/fc0c99b113eb578673981611.wav",
+          "key": "fc0c99b113eb578673981611"
         },
         "1.2": {
-          "url": "api/audio/wav/d71e80facd77f8d35990817d.wav",
-          "key": "d71e80facd77f8d35990817d"
+          "url": "api/audio/wav/7f7fac8261ccbe2c7dd24523.wav",
+          "key": "7f7fac8261ccbe2c7dd24523"
         }
       },
       "speechStartSeconds": null,
