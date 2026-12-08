@@ -8095,8 +8095,8 @@ html[data-layout-settings-pending="true"] #app :is(.percent-summary,.percent-sum
 .number-pad-fraction {font-size:.48em;line-height:1;font-variant-numeric:tabular-nums;}
 
 /* Themes use the same touch target and alignment in either palette. */
-.themes-submenu .halloween-theme-option {display:flex;align-items:center;gap:10px;min-height:44px;padding:10px 12px;border-radius:8px;cursor:pointer;}
-.themes-submenu .halloween-theme-option input {width:22px;height:22px;margin:0;flex:none;accent-color:var(--wm-blue-light);}
+.themes-submenu .theme-option {display:flex;align-items:center;gap:10px;min-height:44px;padding:10px 12px;border-radius:8px;cursor:pointer;}
+.themes-submenu .theme-option input {width:22px;height:22px;margin:0;flex:none;accent-color:var(--wm-blue-light);}
 
 /* Embedded settings stay inside the shared modal boundary above the Mic Bar. */
 shared-modal-host dialog#clockTimerSettingsFrameDialog:has(iframe:not([data-settings-surface="graphicalSettingsDialog"])) {

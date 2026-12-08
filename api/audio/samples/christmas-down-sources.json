@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "description": "Approved Christmas Down Time start/end woodwinds with plucked bass and quiet percussion; no Cinematic Pulse Bass layer.",
+  "reference": "https://youtu.be/3Hj3U18FHgQ?t=26",
+  "referenceSectionSeconds": [
+    26,
+    35
+  ],
+  "samples": [
+    {
+      "url": "api/audio/samples/christmas-down-clarinet-short-F4.wav",
+      "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/stac/DCClar_stac_F4_v2_rr1_sum.wav",
+      "sha256": "317a52552509405422a4b76d8671a9c2287a2b36f96382e00213f3e2d6903318"
+    },
+    {
+      "url": "api/audio/samples/christmas-down-clarinet-short-Asharp4.wav",
+      "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/stac/DCClar_stac_A%234_v2_rr1_sum.wav",
+      "sha256": "b498829247cbd00089d92a5636ab673b2f0a5f977c4754f71360d58f24c9f07a"
+    },
+    {
+      "url": "api/audio/samples/christmas-down-clarinet-short-D5.wav",
+      "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/stac/DCClar_stac_D5_v2_rr1_sum.wav",
+      "sha256": "69176eaeebf433de17bf86b55e7c4824c758503668d5b4e5df4ac0e8b19646fa"
+    },
+    {
+      "url": "api/audio/samples/christmas-down-clarinet-held-F4.wav",
+      "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_F4_v2_rr1_sum.wav",
+      "sha256": "9988142d8fd2856af4217e3983316a42ef1d91b6381afd9fa138072d91122c2e"
+    },
+    {
+      "url": "api/audio/samples/christmas-down-oboe-short-F4.wav",
+      "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Stacc/Oboe_Stacc_F4_v3_rr1_Main.wav",
+      "sha256": "13701a1f95063563ec3701ba5500014a2133f858b74bbb0f44d37287616433b9"
+    },
+    {
+      "url": "api/audio/samples/christmas-down-oboe-short-Asharp4.wav",
+      "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Stacc/Oboe_Stacc_A%234_v3_rr1_Main.wav",
+      "sha256": "af9252e73d492fd2c71a8473033b279ff8cf506c82db2e47db2132e625cf4df3"
+    },
+    {
+      "url": "api/audio/samples/christmas-down-oboe-short-D5.wav",
+      "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Stacc/Oboe_Stacc_D5_v3_rr1_Main.wav",
+      "sha256": "e926ad91fd3bf8bf4a1d40424148a2560e8e42876a8722062f2ddadef889e887"
+    },
+    {
+      "url": "api/audio/samples/christmas-down-oboe-held-F4.wav",
+      "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Sus/Oboe_Sus_F4_v3_Main.wav",
+      "sha256": "ff2d3e89da82b3fa184e0a6a1ebe817f73879f5e01833e44f9ee6c0991632bae"
+    },
+    {
+      "url": "api/audio/samples/orchestra-flute-18.wav",
+      "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/stac/LDFlute_stac_C4_v2_rr1.wav",
+      "sha256": "dc1938d6becee0d3c175b69899490cb7a24e1ad8d73a57668835afd2ae516838"
+    },
+    {
+      "url": "api/audio/samples/orchestra-flute-19.wav",
+      "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/stac/LDFlute_stac_C5_v2_rr1.wav",
+      "sha256": "11eefb155e4d6dced1059363a00915c3b606ab05e41c98bd83e19e57cd1ca9e7"
+    },
+    {
+      "url": "api/audio/samples/christmas-down-plucked-bass-Csharp2.wav",
+      "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/Pizz/BKCtbss_Pizz_C%232_v1_rr1.wav",
+      "sha256": "41804fc70cf82bd1c475611e315b14b1adf5effbd3369028302a681b54064b3f"
+    },
+    {
+      "url": "api/audio/samples/christmas-down-plucked-bass-Gsharp1.wav",
+      "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/Pizz/BKCtbss_Pizz_G%231_v1_rr1.wav",
+      "sha256": "bf377a41759c17794901957edc89ff48fb405f98879549916d9b228492f7f8d1"
+    },
+    {
+      "url": "api/audio/samples/christmas-down-soft-closed-hat.wav",
+      "sourceUrl": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Hi-Hat%20Cymbal/HiHat_HitC_v1_rr1_Mid.wav",
+      "sha256": "88447fa285b9592cfb7ff2b333977b032e667215f3db0f84d6ff0f4953e39980"
+    }
+  ]
+}

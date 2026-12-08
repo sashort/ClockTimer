@@ -4488,6 +4488,326 @@
         "wet": 0.025,
         "decay": 0.4
       }
+    },
+    "christmas-carol-tubular": {
+      "class": "expressive",
+      "type": "oscillator",
+      "displayName": "Tubular Bells - consistent carol tuning",
+      "volume": 3.2,
+      "velocitySensitivity": 0.7,
+      "envelope": {
+        "attack": 0,
+        "decay": 0,
+        "sustain": 1,
+        "release": 2.8545454545454545
+      },
+      "samples": [
+        {
+          "url": "api/audio/samples/vcsl-tubular-chimes_C4_ff_rr2.wav",
+          "rootFrequency": 255.90333333333334,
+          "naturalDecay": false,
+          "durationSeconds": 18.43077097505669,
+          "note": "C4",
+          "sha256": "50d2c2bff54396a684ce9b29346bb8d43bb55d5d9adb9d736bdd5a713adc424a",
+          "sourceUrl": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_C4_ff_rr2.wav",
+          "tuningNote": "Root calibrated from dominant sixth partial at 1535.42 Hz; nominal C4 recording rings about 38 cents flat at this partial."
+        }
+      ],
+      "reverb": {
+        "wet": 0.05,
+        "decay": 1.8
+      }
+    },
+    "christmas-pulse-sustain": {
+      "type": "oscillator",
+      "waveform": "sawtooth",
+      "volume": 0.68,
+      "detune": 0,
+      "velocitySensitivity": 0.78,
+      "envelope": {
+        "attack": 0.018,
+        "decay": 0.25,
+        "sustain": 0.65,
+        "release": 0.4
+      },
+      "partials": [
+        {
+          "ratio": 1,
+          "gain": 0.5,
+          "detune": -3,
+          "waveform": "sawtooth"
+        },
+        {
+          "ratio": 1,
+          "gain": 0.5,
+          "detune": 3,
+          "waveform": "sawtooth"
+        },
+        {
+          "ratio": 0.5,
+          "gain": 0.24,
+          "detune": 0,
+          "waveform": "square"
+        },
+        {
+          "ratio": 2,
+          "gain": 0.08,
+          "detune": 0,
+          "waveform": "sine"
+        }
+      ],
+      "filter": {
+        "type": "lowpass",
+        "frequency": 980,
+        "Q": 1.1,
+        "envelopeAmount": 1850
+      },
+      "pitchEnvelope": {
+        "amount": 12,
+        "attack": 0,
+        "decay": 0.08
+      },
+      "reverb": {
+        "wet": 0.055,
+        "decay": 1.15
+      },
+      "delay": {
+        "time": 0.17,
+        "feedback": 0.12,
+        "wet": 0.055
+      },
+      "tremolo": {
+        "rate": 0,
+        "depth": 0
+      },
+      "distortion": {
+        "amount": 0.055
+      },
+      "noise": {
+        "amount": 0,
+        "decay": 0.03
+      },
+      "trillStep": "1/8",
+      "displayName": "Cinematic Pulse Bass - sustained single notes"
+    },
+    "christmas-down-clarinet-short": {
+      "class": "expressive",
+      "type": "oscillator",
+      "volume": 3,
+      "velocitySensitivity": 0.65,
+      "envelope": {
+        "attack": 0.003,
+        "decay": 0.02,
+        "sustain": 1,
+        "release": 0.055
+      },
+      "samples": [
+        {
+          "url": "api/audio/samples/christmas-down-clarinet-short-F4.wav",
+          "rootFrequency": 698.4564628660078,
+          "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/stac/DCClar_stac_F4_v2_rr1_sum.wav",
+          "sha256": "317a52552509405422a4b76d8671a9c2287a2b36f96382e00213f3e2d6903318"
+        },
+        {
+          "url": "api/audio/samples/christmas-down-clarinet-short-Asharp4.wav",
+          "rootFrequency": 932.3275230361799,
+          "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/stac/DCClar_stac_A%234_v2_rr1_sum.wav",
+          "sha256": "b498829247cbd00089d92a5636ab673b2f0a5f977c4754f71360d58f24c9f07a"
+        },
+        {
+          "url": "api/audio/samples/christmas-down-clarinet-short-D5.wav",
+          "rootFrequency": 1174.6590716696303,
+          "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/stac/DCClar_stac_D5_v2_rr1_sum.wav",
+          "sha256": "69176eaeebf433de17bf86b55e7c4824c758503668d5b4e5df4ac0e8b19646fa"
+        }
+      ],
+      "reverb": {
+        "wet": 0.025,
+        "decay": 0.4
+      }
+    },
+    "christmas-down-clarinet-held": {
+      "class": "expressive",
+      "type": "oscillator",
+      "volume": 3,
+      "velocitySensitivity": 0.65,
+      "envelope": {
+        "attack": 0.003,
+        "decay": 0.02,
+        "sustain": 1,
+        "release": 0.12
+      },
+      "samples": [
+        {
+          "url": "api/audio/samples/christmas-down-clarinet-held-F4.wav",
+          "rootFrequency": 698.4564628660078,
+          "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_F4_v2_rr1_sum.wav",
+          "sha256": "9988142d8fd2856af4217e3983316a42ef1d91b6381afd9fa138072d91122c2e"
+        }
+      ],
+      "reverb": {
+        "wet": 0.025,
+        "decay": 0.4
+      }
+    },
+    "christmas-down-oboe-short": {
+      "class": "expressive",
+      "type": "oscillator",
+      "volume": 2,
+      "velocitySensitivity": 0.65,
+      "envelope": {
+        "attack": 0.003,
+        "decay": 0.02,
+        "sustain": 1,
+        "release": 0.055
+      },
+      "samples": [
+        {
+          "url": "api/audio/samples/christmas-down-oboe-short-F4.wav",
+          "rootFrequency": 698.4564628660078,
+          "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Stacc/Oboe_Stacc_F4_v3_rr1_Main.wav",
+          "sha256": "13701a1f95063563ec3701ba5500014a2133f858b74bbb0f44d37287616433b9"
+        },
+        {
+          "url": "api/audio/samples/christmas-down-oboe-short-Asharp4.wav",
+          "rootFrequency": 932.3275230361799,
+          "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Stacc/Oboe_Stacc_A%234_v3_rr1_Main.wav",
+          "sha256": "af9252e73d492fd2c71a8473033b279ff8cf506c82db2e47db2132e625cf4df3"
+        },
+        {
+          "url": "api/audio/samples/christmas-down-oboe-short-D5.wav",
+          "rootFrequency": 1174.6590716696303,
+          "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Stacc/Oboe_Stacc_D5_v3_rr1_Main.wav",
+          "sha256": "e926ad91fd3bf8bf4a1d40424148a2560e8e42876a8722062f2ddadef889e887"
+        }
+      ],
+      "reverb": {
+        "wet": 0.025,
+        "decay": 0.4
+      }
+    },
+    "christmas-down-oboe-held": {
+      "class": "expressive",
+      "type": "oscillator",
+      "volume": 2,
+      "velocitySensitivity": 0.65,
+      "envelope": {
+        "attack": 0.003,
+        "decay": 0.02,
+        "sustain": 1,
+        "release": 0.12
+      },
+      "samples": [
+        {
+          "url": "api/audio/samples/christmas-down-oboe-held-F4.wav",
+          "rootFrequency": 698.4564628660078,
+          "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Oboe/Sus/Oboe_Sus_F4_v3_Main.wav",
+          "sha256": "ff2d3e89da82b3fa184e0a6a1ebe817f73879f5e01833e44f9ee6c0991632bae"
+        }
+      ],
+      "reverb": {
+        "wet": 0.025,
+        "decay": 0.4
+      }
+    },
+    "christmas-down-flute": {
+      "class": "expressive",
+      "type": "oscillator",
+      "displayName": "Recorded flute",
+      "orchestraGroup": "flute",
+      "volume": 2.2,
+      "velocitySensitivity": 0.65,
+      "envelope": {
+        "attack": 0.004,
+        "decay": 0.15,
+        "sustain": 0.9,
+        "release": 0.08
+      },
+      "samples": [
+        {
+          "url": "api/audio/samples/orchestra-flute-18.wav",
+          "rootFrequency": 523.2511306011972,
+          "note": "C5",
+          "durationSeconds": 0.6005442176870748,
+          "peakAmplitude": 0.05548453330993652,
+          "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/stac/LDFlute_stac_C4_v2_rr1.wav",
+          "library": "vsco",
+          "sha256": "dc1938d6becee0d3c175b69899490cb7a24e1ad8d73a57668835afd2ae516838"
+        },
+        {
+          "url": "api/audio/samples/orchestra-flute-19.wav",
+          "rootFrequency": 1046.5022612023945,
+          "note": "C6",
+          "durationSeconds": 0.664421768707483,
+          "peakAmplitude": 0.19474661350250244,
+          "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/stac/LDFlute_stac_C5_v2_rr1.wav",
+          "library": "vsco",
+          "sha256": "11eefb155e4d6dced1059363a00915c3b606ab05e41c98bd83e19e57cd1ca9e7"
+        }
+      ],
+      "reverb": {
+        "wet": 0.025,
+        "decay": 0.4
+      }
+    },
+    "christmas-down-recorded-low-bass": {
+      "class": "expressive",
+      "type": "oscillator",
+      "displayName": "Recorded pizzicato contrabass - audition approximation",
+      "volume": 3,
+      "velocitySensitivity": 0.6,
+      "envelope": {
+        "attack": 0,
+        "decay": 0.15,
+        "sustain": 0.7,
+        "release": 0.1
+      },
+      "samples": [
+        {
+          "url": "api/audio/samples/christmas-down-plucked-bass-Csharp2.wav",
+          "rootFrequency": 138.59131548843604,
+          "naturalDecay": true,
+          "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/Pizz/BKCtbss_Pizz_C%232_v1_rr1.wav",
+          "sha256": "41804fc70cf82bd1c475611e315b14b1adf5effbd3369028302a681b54064b3f"
+        },
+        {
+          "url": "api/audio/samples/christmas-down-plucked-bass-Gsharp1.wav",
+          "rootFrequency": 103.82617439498628,
+          "naturalDecay": true,
+          "sourceUrl": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/Pizz/BKCtbss_Pizz_G%231_v1_rr1.wav",
+          "sha256": "bf377a41759c17794901957edc89ff48fb405f98879549916d9b228492f7f8d1"
+        }
+      ],
+      "reverb": {
+        "wet": 0.025,
+        "decay": 0.4
+      }
+    },
+    "christmas-down-recorded-soft-hat": {
+      "class": "expressive",
+      "type": "oscillator",
+      "displayName": "Quiet recorded closed hi-hat - audition approximation",
+      "volume": 0.55,
+      "velocitySensitivity": 0.5,
+      "envelope": {
+        "attack": 0,
+        "decay": 0,
+        "sustain": 1,
+        "release": 0
+      },
+      "samples": [
+        {
+          "url": "api/audio/samples/christmas-down-soft-closed-hat.wav",
+          "rootFrequency": 523.2511306011972,
+          "naturalDecay": true,
+          "sourceUrl": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Hi-Hat%20Cymbal/HiHat_HitC_v1_rr1_Mid.wav",
+          "sha256": "88447fa285b9592cfb7ff2b333977b032e667215f3db0f84d6ff0f4953e39980"
+        }
+      ],
+      "reverb": {
+        "wet": 0.015,
+        "decay": 0.3
+      }
     }
   }
 }

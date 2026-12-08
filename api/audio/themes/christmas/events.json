@@ -89,6 +89,10 @@
       "sound": "down-time-started",
       "speech": {
         "summary": "announcements.down-time-started.summary"
+      },
+      "speechStart": {
+        "anchor": "cue",
+        "paddingMs": 0
       }
     },
     "trip-resumed-from-down": {

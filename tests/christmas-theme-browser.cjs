@@ -7,7 +7,7 @@ const out=path.resolve(__dirname,'../../outputs/christmas-implemented');fs.mkdir
  await p.route('**/api/trips/**',r=>{const q=new URL(r.request().url());if(q.searchParams.get('result')==='list')return r.fulfill({json:{trips:[],verbose:true}});return r.fulfill({json:{tripId:41,tripCount:0,standardTimeMilliseconds:0,actualTimeMilliseconds:0,countedTimeMilliseconds:0,aggregateBreakdown:{production:{tripCount:0,standardTimeMilliseconds:0,actualTimeMilliseconds:0,countedTimeMilliseconds:0},nonProduction:{trips:[]}}}});});
  await op(async()=>{await clockTimer.connect('test','test');document.querySelector('#loginDialog').close();while(!WMOFAccountSettings.loaded)await new Promise(r=>setTimeout(r,20));});
  const saved=settings.orderFiller['wmof.clock.graphicalSettings'];
- await p.locator('#menuButton').click();await p.locator('#settingsMenuButton').click();await p.locator('#visualSettingsMenuButton').click();await p.locator('#themesMenuButton').click();await p.locator('label.christmas-theme-option').click();
+ await p.locator('#menuButton').click();await p.locator('#settingsMenuButton').click();await p.locator('#themesMenuButton').click();await p.locator('label.christmas-theme-option').click();
  await p.waitForFunction(()=>WMOFSeasonalTheme.theme==='christmas'&&!document.querySelector('#christmasThemeToggle').disabled);
  assert.equal(settings.orderFiller['wmof.clock.theme'],'christmas');assert.equal(await p.locator('#halloweenThemeToggle').isChecked(),false);
  await p.evaluate(()=>document.querySelector('#mainMenu').hidePopover());
@@ -29,9 +29,9 @@ const out=path.resolve(__dirname,'../../outputs/christmas-implemented');fs.mkdir
  for(const [kind,pose] of [['break','break'],['down','down']]){
   await op(kind=>clockTimer.startInterval(kind,kind==='break'?900000:undefined),kind);await p.clock.runFor(1800);
   assert.equal(await p.locator('.goal-bar-avatar').getAttribute('data-pose'),pose);
-  assert(await p.locator('.goal-bar-avatar.is-santa .christmas-santa').count());await p.screenshot({path:path.join(out,kind+'.png')});
+  assert(await p.locator(kind==='down'?'.goal-bar-avatar.is-grinch .christmas-grinch':'.goal-bar-avatar.is-santa .christmas-santa').count());await p.screenshot({path:path.join(out,kind+'.png')});
   if(kind==='break'){const geometry=await p.locator('.goal-bar-avatar').evaluate(e=>({x:e.querySelector('.rig-head').getAttribute('cx'),y:e.querySelector('.rig-head').getAttribute('cy'),santa:e.querySelector('.christmas-santa').getAttribute('transform')}));assert.equal(geometry.santa,`translate(${Number(geometry.x)} ${Number(geometry.y)})`);}
-  await op(()=>clockTimer.endInterval());await p.clock.runFor(1500);
+  await op(()=>clockTimer.endInterval());await p.clock.runFor(1500);assert(await p.locator('.goal-bar-avatar.is-santa .christmas-santa').count());assert.equal(await p.locator('.is-grinch,.christmas-grinch').count(),0);
  }
  await p.locator('#scopeToggle').click();await p.locator('#scopeToggleDropdown [data-mode=auto]').click();await p.locator('.auto-pane-actions').waitFor();await p.screenshot({path:path.join(out,'auto.png')});await p.locator('.auto-pane-cancel').click();
  await op(()=>WMOFActions.openTripLog('pointer'));await p.waitForTimeout(400);await p.screenshot({path:path.join(out,'trip-log.png')});await p.evaluate(()=>document.querySelector('#tripLogDialog').close());
@@ -40,7 +40,7 @@ const out=path.resolve(__dirname,'../../outputs/christmas-implemented');fs.mkdir
   const context=new OfflineAudioContext(1,44100*2,44100),entry={nodes:new Set()};await WMOFHalloweenAudio.prepare(context);await WMOFHalloweenAudio.touchtones(context,context.destination,[[697,770,852,941][row],[1209,1336,1477][column]],.3,entry);
   const voices=[...entry.nodes].filter(n=>n instanceof AudioBufferSourceNode).length;const paused=context.suspend(.35),render=context.startRendering();await paused;entry.releaseAudioNodes();await context.resume();const buffer=await render,data=buffer.getChannelData(0);let peak=0,tail=0;for(const n of data)peak=Math.max(peak,Math.abs(n));for(let i=44100;i<data.length;i++)tail=Math.max(tail,Math.abs(data[i]));results.push({note:entry.seasonalNote,voices,peak,tail});}return results;});
  for(const key of audio){assert.equal(key.voices,2);assert(key.peak>.001&&key.peak<.98);assert(key.tail<.0001,'released key did not become silent');}
- await op(()=>WMOFSeasonalTheme.setPreference('halloween',{persist:false}));assert.equal(await p.locator('.goal-bar-avatar.is-santa').count(),0);assert(await p.locator('.halloween-skull').count());
+ await op(()=>WMOFSeasonalTheme.setPreference('halloween',{persist:false}));assert.equal(await p.locator('.goal-bar-avatar.is-santa,.goal-bar-avatar.is-grinch,.christmas-grinch').count(),0);assert(await p.locator('.halloween-skull').count());
  await op(()=>WMOFSeasonalTheme.setPreference('default',{persist:false}));assert.equal(await p.locator('.halloween-skull,.christmas-santa').count(),0);assert.equal(await p.evaluate(()=>WMOFSoundCatalog.theme()),'default');
  assert.equal(settings.orderFiller['wmof.clock.graphicalSettings'],saved,'theme changed saved user colors');
  await op(()=>WMOFSeasonalTheme.setPreference('christmas',{persist:false}));

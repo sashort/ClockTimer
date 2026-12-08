@@ -253,6 +253,7 @@ jobs:
       - run: node scripts/ci-browser-resume.cjs node tests/main-page-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/halloween-theme-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/christmas-theme-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/seasonal-theme-menu-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/christmas-embedded-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/christmas-keypad-levels.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/halloween-keypad-browser.cjs

@@ -33,6 +33,9 @@ for(const page of pages){
   if(option.dataset.menuIcon)assert(icons.includes('[data-menu-icon="'+option.dataset.menuIcon+'"]'),option.dataset.menuIcon+' must exist in the shared icon library');
  }
  if(page==='order-filler'){
+  assert(w.document.querySelector('#settingsSubmenu > .theme-settings-group'),'Themes belongs directly in UI Settings');
+  assert.equal(w.document.querySelector('#visualSettingsSubmenu #themesMenuButton'),null,'Themes includes audio and is outside Visual Settings');
+  for(const id of ['halloweenThemeToggle','christmasThemeToggle'])assert(w.document.getElementById(id).closest('label').classList.contains('theme-option'),'theme rows share typography and sizing');
   assert.equal(w.document.querySelector('#app').getAttribute('app-mode'),'debug','current implementation explicitly selects Debug, with no default');
   for(const id of ['settingsMenuButton','tripLogMenuParentButton','goalSettingsMenuButton']) {
    const button=w.document.getElementById(id),submenu=w.document.getElementById(button.getAttribute('aria-controls'));

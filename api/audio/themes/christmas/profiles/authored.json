@@ -485,13 +485,6 @@
       "events": [
         {
           "offset": "0",
-          "tone": "C4",
-          "length": ".4",
-          "instrument": "christmas-tubular",
-          "dynamic": "mf"
-        },
-        {
-          "offset": "0",
           "tone": "C5",
           "length": ".2",
           "instrument": "christmas-real-sleigh",
@@ -499,24 +492,10 @@
         },
         {
           "offset": "0.55",
-          "tone": "E4",
-          "length": ".4",
-          "instrument": "christmas-tubular",
-          "dynamic": "mf"
-        },
-        {
-          "offset": "0.55",
           "tone": "C5",
           "length": ".2",
           "instrument": "christmas-real-sleigh",
           "dynamic": "f"
-        },
-        {
-          "offset": "1.1",
-          "tone": "G4",
-          "length": ".4",
-          "instrument": "christmas-tubular",
-          "dynamic": "mf"
         },
         {
           "offset": "1.1",
@@ -528,16 +507,16 @@
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/0f66b93040f98d64cfda1032.wav",
-          "key": "0f66b93040f98d64cfda1032"
+          "url": "api/audio/wav/34bcac272d81b945ccc0d421.wav",
+          "key": "34bcac272d81b945ccc0d421"
         },
         "0.8": {
-          "url": "api/audio/wav/dbe1367d1470f76e3d40c22a.wav",
-          "key": "dbe1367d1470f76e3d40c22a"
+          "url": "api/audio/wav/533d6458159a082badaf89ed.wav",
+          "key": "533d6458159a082badaf89ed"
         },
         "1.2": {
-          "url": "api/audio/wav/1be7580c77ba27a9efe6578e.wav",
-          "key": "1be7580c77ba27a9efe6578e"
+          "url": "api/audio/wav/2ef9e19bb7b8a8cc3a71972b.wav",
+          "key": "2ef9e19bb7b8a8cc3a71972b"
         }
       },
       "speechStartSeconds": null,
@@ -549,13 +528,6 @@
       "events": [
         {
           "offset": "0",
-          "tone": "C4",
-          "length": ".4",
-          "instrument": "christmas-tubular",
-          "dynamic": "mf"
-        },
-        {
-          "offset": "0",
           "tone": "C5",
           "length": ".2",
           "instrument": "christmas-real-sleigh",
@@ -563,24 +535,10 @@
         },
         {
           "offset": "0.55",
-          "tone": "E4",
-          "length": ".4",
-          "instrument": "christmas-tubular",
-          "dynamic": "mf"
-        },
-        {
-          "offset": "0.55",
           "tone": "C5",
           "length": ".2",
           "instrument": "christmas-real-sleigh",
           "dynamic": "f"
-        },
-        {
-          "offset": "1.1",
-          "tone": "G4",
-          "length": ".4",
-          "instrument": "christmas-tubular",
-          "dynamic": "mf"
         },
         {
           "offset": "1.1",
@@ -592,16 +550,16 @@
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/0f66b93040f98d64cfda1032.wav",
-          "key": "0f66b93040f98d64cfda1032"
+          "url": "api/audio/wav/34bcac272d81b945ccc0d421.wav",
+          "key": "34bcac272d81b945ccc0d421"
         },
         "0.8": {
-          "url": "api/audio/wav/dbe1367d1470f76e3d40c22a.wav",
-          "key": "dbe1367d1470f76e3d40c22a"
+          "url": "api/audio/wav/533d6458159a082badaf89ed.wav",
+          "key": "533d6458159a082badaf89ed"
         },
         "1.2": {
-          "url": "api/audio/wav/1be7580c77ba27a9efe6578e.wav",
-          "key": "1be7580c77ba27a9efe6578e"
+          "url": "api/audio/wav/2ef9e19bb7b8a8cc3a71972b.wav",
+          "key": "2ef9e19bb7b8a8cc3a71972b"
         }
       },
       "speechStartSeconds": null,
@@ -613,13 +571,6 @@
       "events": [
         {
           "offset": "0",
-          "tone": "C4",
-          "length": ".4",
-          "instrument": "christmas-tubular",
-          "dynamic": "mf"
-        },
-        {
-          "offset": "0",
           "tone": "C5",
           "length": ".2",
           "instrument": "christmas-real-sleigh",
@@ -627,24 +578,10 @@
         },
         {
           "offset": "0.55",
-          "tone": "E4",
-          "length": ".4",
-          "instrument": "christmas-tubular",
-          "dynamic": "mf"
-        },
-        {
-          "offset": "0.55",
           "tone": "C5",
           "length": ".2",
           "instrument": "christmas-real-sleigh",
           "dynamic": "f"
-        },
-        {
-          "offset": "1.1",
-          "tone": "G4",
-          "length": ".4",
-          "instrument": "christmas-tubular",
-          "dynamic": "mf"
         },
         {
           "offset": "1.1",
@@ -656,16 +593,16 @@
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/0f66b93040f98d64cfda1032.wav",
-          "key": "0f66b93040f98d64cfda1032"
+          "url": "api/audio/wav/34bcac272d81b945ccc0d421.wav",
+          "key": "34bcac272d81b945ccc0d421"
         },
         "0.8": {
-          "url": "api/audio/wav/dbe1367d1470f76e3d40c22a.wav",
-          "key": "dbe1367d1470f76e3d40c22a"
+          "url": "api/audio/wav/533d6458159a082badaf89ed.wav",
+          "key": "533d6458159a082badaf89ed"
         },
         "1.2": {
-          "url": "api/audio/wav/1be7580c77ba27a9efe6578e.wav",
-          "key": "1be7580c77ba27a9efe6578e"
+          "url": "api/audio/wav/2ef9e19bb7b8a8cc3a71972b.wav",
+          "key": "2ef9e19bb7b8a8cc3a71972b"
         }
       },
       "speechStartSeconds": null,
@@ -998,200 +935,249 @@
       "loop": false
     },
     "trip-ended": {
-      "bpm": 150,
+      "bpm": 110,
       "events": [
         {
-          "offset": "0",
-          "tone": "C4",
-          "length": "1 1/2",
-          "instrument": "christmas-tubular",
-          "dynamic": "mf"
-        },
-        {
-          "offset": "0",
-          "tone": "C5",
-          "length": ".2",
-          "instrument": "christmas-real-sleigh",
-          "dynamic": "mp"
-        },
-        {
-          "offset": "0",
+          "offset": "0.0",
           "tone": "C3",
-          "length": "1 1/2",
-          "instrument": "christmas-organ",
-          "dynamic": "mp"
-        },
-        {
-          "offset": "0",
-          "tone": "E3",
-          "length": "1 1/2",
-          "instrument": "christmas-organ",
-          "dynamic": "mp"
-        },
-        {
-          "offset": "0",
-          "tone": "G3",
-          "length": "1 1/2",
-          "instrument": "christmas-organ",
-          "dynamic": "mp"
-        },
-        {
-          "offset": "1.5",
-          "tone": "B3",
-          "length": "1/2",
-          "instrument": "christmas-tubular",
+          "length": ".21",
+          "instrument": "christmas-keypad-original-pulse",
           "dynamic": "mf"
         },
         {
-          "offset": "1.5",
-          "tone": "C5",
-          "length": ".2",
-          "instrument": "christmas-real-sleigh",
-          "dynamic": "mp"
-        },
-        {
-          "offset": "1.5",
-          "tone": "B2",
-          "length": "1/2",
-          "instrument": "christmas-organ",
-          "dynamic": "mp"
-        },
-        {
-          "offset": "1.5",
+          "offset": "0.25",
           "tone": "D3",
-          "length": "1/2",
-          "instrument": "christmas-organ",
+          "length": ".21",
+          "instrument": "christmas-keypad-original-pulse",
+          "dynamic": "mf"
+        },
+        {
+          "offset": "0.5",
+          "tone": "E3",
+          "length": ".21",
+          "instrument": "christmas-keypad-original-pulse",
+          "dynamic": "mf"
+        },
+        {
+          "offset": "0.75",
+          "tone": "F3",
+          "length": ".21",
+          "instrument": "christmas-keypad-original-pulse",
+          "dynamic": "mf"
+        },
+        {
+          "offset": "1.0",
+          "tone": "C5",
+          "length": "3.0",
+          "instrument": "christmas-carol-tubular",
+          "dynamic": "mf"
+        },
+        {
+          "offset": "1.0",
+          "tone": "C3",
+          "length": "1",
+          "instrument": "christmas-pulse-sustain",
+          "dynamic": "mf"
+        },
+        {
+          "offset": "1.0",
+          "tone": "C5",
+          "length": ".2",
+          "instrument": "christmas-real-sleigh",
           "dynamic": "mp"
         },
         {
           "offset": "1.5",
-          "tone": "G3",
-          "length": "1/2",
-          "instrument": "christmas-organ",
-          "dynamic": "mp"
-        },
-        {
-          "offset": "2",
-          "tone": "A3",
-          "length": "1",
-          "instrument": "christmas-tubular",
-          "dynamic": "mf"
-        },
-        {
-          "offset": "2",
           "tone": "C5",
           "length": ".2",
           "instrument": "christmas-real-sleigh",
           "dynamic": "mp"
         },
         {
-          "offset": "2",
+          "offset": "2.0",
+          "tone": "B4",
+          "length": "2.0",
+          "instrument": "christmas-carol-tubular",
+          "dynamic": "mf"
+        },
+        {
+          "offset": "2.0",
+          "tone": "B2",
+          "length": ".75",
+          "instrument": "christmas-pulse-sustain",
+          "dynamic": "mf"
+        },
+        {
+          "offset": "2.0",
+          "tone": "C5",
+          "length": ".2",
+          "instrument": "christmas-real-sleigh",
+          "dynamic": "mp"
+        },
+        {
+          "offset": "2.5",
+          "tone": "C5",
+          "length": ".2",
+          "instrument": "christmas-real-sleigh",
+          "dynamic": "mp"
+        },
+        {
+          "offset": "2.75",
+          "tone": "A4",
+          "length": "1.25",
+          "instrument": "christmas-carol-tubular",
+          "dynamic": "mf"
+        },
+        {
+          "offset": "2.75",
           "tone": "A2",
-          "length": "1",
-          "instrument": "christmas-organ",
-          "dynamic": "mp"
-        },
-        {
-          "offset": "2",
-          "tone": "C3",
-          "length": "1",
-          "instrument": "christmas-organ",
-          "dynamic": "mp"
-        },
-        {
-          "offset": "2",
-          "tone": "E3",
-          "length": "1",
-          "instrument": "christmas-organ",
-          "dynamic": "mp"
-        },
-        {
-          "offset": "3",
-          "tone": "G3",
-          "length": "2",
-          "instrument": "christmas-tubular",
+          "length": ".25",
+          "instrument": "christmas-pulse-sustain",
           "dynamic": "mf"
         },
         {
-          "offset": "3",
-          "tone": "C5",
-          "length": ".2",
-          "instrument": "christmas-real-sleigh",
-          "dynamic": "mp"
+          "offset": "3.0",
+          "tone": "G4",
+          "length": "1.0",
+          "instrument": "christmas-carol-tubular",
+          "dynamic": "mf"
         },
         {
-          "offset": "3",
+          "offset": "3.0",
           "tone": "G2",
-          "length": "1",
-          "instrument": "christmas-organ",
-          "dynamic": "mp"
-        },
-        {
-          "offset": "3",
-          "tone": "C3",
-          "length": "1",
-          "instrument": "christmas-organ",
-          "dynamic": "mp"
-        },
-        {
-          "offset": "3",
-          "tone": "E3",
-          "length": "1",
-          "instrument": "christmas-organ",
-          "dynamic": "mp"
-        },
-        {
-          "offset": "4",
-          "tone": "F3",
-          "length": "2",
-          "instrument": "christmas-tubular",
+          "length": "1.5",
+          "instrument": "christmas-pulse-sustain",
           "dynamic": "mf"
         },
         {
-          "offset": "4",
+          "offset": "3.0",
           "tone": "C5",
           "length": ".2",
           "instrument": "christmas-real-sleigh",
           "dynamic": "mp"
         },
         {
-          "offset": "4",
-          "tone": "C3",
-          "length": "2",
-          "instrument": "christmas-organ",
+          "offset": "3.5",
+          "tone": "C5",
+          "length": ".2",
+          "instrument": "christmas-real-sleigh",
           "dynamic": "mp"
         },
         {
-          "offset": "4",
-          "tone": "F3",
-          "length": "2",
-          "instrument": "christmas-organ",
+          "offset": "4.0",
+          "tone": "C5",
+          "length": ".2",
+          "instrument": "christmas-real-sleigh",
           "dynamic": "mp"
         },
         {
-          "offset": "4",
-          "tone": "A3",
-          "length": "2",
-          "instrument": "christmas-organ",
+          "offset": "4.5",
+          "tone": "F2",
+          "length": ".5",
+          "instrument": "christmas-pulse-sustain",
+          "dynamic": "mf"
+        },
+        {
+          "offset": "4.5",
+          "tone": "C5",
+          "length": ".2",
+          "instrument": "christmas-real-sleigh",
+          "dynamic": "mp"
+        },
+        {
+          "offset": "5",
+          "tone": "E2",
+          "length": "1",
+          "instrument": "christmas-pulse-sustain",
+          "dynamic": "mf"
+        },
+        {
+          "offset": "5.0",
+          "tone": "C5",
+          "length": ".2",
+          "instrument": "christmas-real-sleigh",
+          "dynamic": "mp"
+        },
+        {
+          "offset": "5.5",
+          "tone": "C5",
+          "length": ".2",
+          "instrument": "christmas-real-sleigh",
+          "dynamic": "mp"
+        },
+        {
+          "offset": "6",
+          "tone": "D2",
+          "length": "1",
+          "instrument": "christmas-pulse-sustain",
+          "dynamic": "mf"
+        },
+        {
+          "offset": "6.0",
+          "tone": "C5",
+          "length": ".2",
+          "instrument": "christmas-real-sleigh",
+          "dynamic": "mp"
+        },
+        {
+          "offset": "6.5",
+          "tone": "C5",
+          "length": ".2",
+          "instrument": "christmas-real-sleigh",
+          "dynamic": "mp"
+        },
+        {
+          "offset": "7",
+          "tone": "C2",
+          "length": "1.5",
+          "instrument": "christmas-pulse-sustain",
+          "dynamic": "mf"
+        },
+        {
+          "offset": "7.0",
+          "tone": "C5",
+          "length": ".2",
+          "instrument": "christmas-real-sleigh",
+          "dynamic": "mp"
+        },
+        {
+          "offset": "7.5",
+          "tone": "C5",
+          "length": ".2",
+          "instrument": "christmas-real-sleigh",
+          "dynamic": "mp"
+        },
+        {
+          "offset": "8.0",
+          "tone": "C5",
+          "length": ".2",
+          "instrument": "christmas-real-sleigh",
+          "dynamic": "mp"
+        },
+        {
+          "offset": "8.5",
+          "tone": "C5",
+          "length": ".2",
+          "instrument": "christmas-real-sleigh",
           "dynamic": "mp"
         }
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/4884d301c4abed433e9eae1f.wav",
-          "key": "4884d301c4abed433e9eae1f"
+          "url": "api/audio/wav/644220ba1351b4459cc2f133.wav",
+          "key": "644220ba1351b4459cc2f133"
         },
         "0.8": {
-          "url": "api/audio/wav/fde7acd54787c6d83310142a.wav",
-          "key": "fde7acd54787c6d83310142a"
+          "url": "api/audio/wav/c21507d52740737651b3246d.wav",
+          "key": "c21507d52740737651b3246d"
         },
         "1.2": {
-          "url": "api/audio/wav/a5d201f16ee86095a6fdfe8a.wav",
-          "key": "a5d201f16ee86095a6fdfe8a"
+          "url": "api/audio/wav/9656a37894223e6cc20f7ab1.wav",
+          "key": "9656a37894223e6cc20f7ab1"
         }
       },
       "speechStartSeconds": null,
-      "speechStartBeat": 4,
+      "speechStartBeat": 3,
       "loop": false
     },
     "trip-transition": {
@@ -1249,49 +1235,222 @@
       "bpm": 120,
       "events": [
         {
-          "offset": "0.0",
-          "tone": "D3",
-          "length": ".28",
-          "instrument": "christmas-light-bells",
-          "dynamic": "mf"
-        },
-        {
-          "offset": "0.5",
+          "offset": "0",
           "tone": "C3",
-          "length": ".28",
-          "instrument": "christmas-light-bells",
+          "length": "1.8",
+          "instrument": "christmas-down-recorded-low-bass",
           "dynamic": "mf"
         },
         {
-          "offset": "0.0",
-          "tone": "D2",
-          "length": ".28",
-          "instrument": "christmas-robot",
+          "offset": "0",
+          "tone": "C5",
+          "length": ".1",
+          "instrument": "christmas-down-recorded-soft-hat",
+          "dynamic": "mp"
+        },
+        {
+          "offset": "0.625",
+          "tone": "G5",
+          "length": "0.39",
+          "instrument": "christmas-down-clarinet-short",
+          "dynamic": "mf",
+          "sampleStartSeconds": 0.016360544217687074
+        },
+        {
+          "offset": "0.625",
+          "tone": "G5",
+          "length": "0.39",
+          "instrument": "christmas-down-oboe-short",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0.0024829931972789113
+        },
+        {
+          "offset": "0.625",
+          "tone": "G5",
+          "length": "0.39",
+          "instrument": "christmas-down-flute",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0.01300453514739229
+        },
+        {
+          "offset": "0.774",
+          "tone": "C5",
+          "length": ".1",
+          "instrument": "christmas-down-recorded-soft-hat",
+          "dynamic": "p"
+        },
+        {
+          "offset": "1.045",
+          "tone": "Bb5",
+          "length": "0.44000000000000006",
+          "instrument": "christmas-down-clarinet-short",
+          "dynamic": "mf",
+          "sampleStartSeconds": 0
+        },
+        {
+          "offset": "1.045",
+          "tone": "Bb5",
+          "length": "0.44000000000000006",
+          "instrument": "christmas-down-oboe-short",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0
+        },
+        {
+          "offset": "1.045",
+          "tone": "Bb5",
+          "length": "0.44000000000000006",
+          "instrument": "christmas-down-flute",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0.01300453514739229
+        },
+        {
+          "offset": "1.472",
+          "tone": "C5",
+          "length": ".1",
+          "instrument": "christmas-down-recorded-soft-hat",
+          "dynamic": "p"
+        },
+        {
+          "offset": "1.5150000000000001",
+          "tone": "A5",
+          "length": "0.24999999999999992",
+          "instrument": "christmas-down-clarinet-short",
+          "dynamic": "mf",
+          "sampleStartSeconds": 0
+        },
+        {
+          "offset": "1.5150000000000001",
+          "tone": "A5",
+          "length": "0.24999999999999992",
+          "instrument": "christmas-down-oboe-short",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0
+        },
+        {
+          "offset": "1.5150000000000001",
+          "tone": "A5",
+          "length": "0.24999999999999992",
+          "instrument": "christmas-down-flute",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0.01300453514739229
+        },
+        {
+          "offset": "1.795",
+          "tone": "G5",
+          "length": "0.3900000000000001",
+          "instrument": "christmas-down-clarinet-short",
+          "dynamic": "mf",
+          "sampleStartSeconds": 0.016360544217687074
+        },
+        {
+          "offset": "1.795",
+          "tone": "G5",
+          "length": "0.3900000000000001",
+          "instrument": "christmas-down-oboe-short",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0.0024829931972789113
+        },
+        {
+          "offset": "1.795",
+          "tone": "G5",
+          "length": "0.3900000000000001",
+          "instrument": "christmas-down-flute",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0.01300453514739229
+        },
+        {
+          "offset": "2.16",
+          "tone": "G2",
+          "length": "1.8",
+          "instrument": "christmas-down-recorded-low-bass",
           "dynamic": "mf"
         },
         {
-          "offset": "0.5",
-          "tone": "C2",
-          "length": ".28",
-          "instrument": "christmas-robot",
-          "dynamic": "mf"
+          "offset": "2.215",
+          "tone": "Db6",
+          "length": "0.77",
+          "instrument": "christmas-down-clarinet-short",
+          "dynamic": "mf",
+          "sampleStartSeconds": 0.00445578231292517
+        },
+        {
+          "offset": "2.215",
+          "tone": "Db6",
+          "length": "0.77",
+          "instrument": "christmas-down-oboe-short",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0.0011678004535147397
+        },
+        {
+          "offset": "2.215",
+          "tone": "Db6",
+          "length": "0.77",
+          "instrument": "christmas-down-flute",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0.01300453514739229
+        },
+        {
+          "offset": "2.3",
+          "tone": "C5",
+          "length": ".1",
+          "instrument": "christmas-down-recorded-soft-hat",
+          "dynamic": "mp"
+        },
+        {
+          "offset": "3.015",
+          "tone": "G5",
+          "length": "0.92",
+          "instrument": "christmas-down-clarinet-held",
+          "dynamic": "mf",
+          "sampleStartSeconds": 0.16325396825396826
+        },
+        {
+          "offset": "3.015",
+          "tone": "G5",
+          "length": "0.92",
+          "instrument": "christmas-down-oboe-held",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0.020238095238095236
+        },
+        {
+          "offset": "3.015",
+          "tone": "G5",
+          "length": "0.92",
+          "instrument": "christmas-down-flute",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0.01300453514739229
+        },
+        {
+          "offset": "3.128",
+          "tone": "C5",
+          "length": ".1",
+          "instrument": "christmas-down-recorded-soft-hat",
+          "dynamic": "p"
+        },
+        {
+          "offset": "3.508",
+          "tone": "C5",
+          "length": ".1",
+          "instrument": "christmas-down-recorded-soft-hat",
+          "dynamic": "p"
         }
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/19f428f8cd85ada49b9aaa7a.wav",
-          "key": "19f428f8cd85ada49b9aaa7a"
+          "url": "api/audio/wav/5ab63616cc8b3d562d421f03.wav",
+          "key": "5ab63616cc8b3d562d421f03"
         },
         "0.8": {
-          "url": "api/audio/wav/e0b4ef520045585c58cca0e5.wav",
-          "key": "e0b4ef520045585c58cca0e5"
+          "url": "api/audio/wav/8a649854ba115316d5761580.wav",
+          "key": "8a649854ba115316d5761580"
         },
         "1.2": {
-          "url": "api/audio/wav/21fd3c8cb569fc396768a171.wav",
-          "key": "21fd3c8cb569fc396768a171"
+          "url": "api/audio/wav/cecc8e655dae3462948e7832.wav",
+          "key": "cecc8e655dae3462948e7832"
         }
       },
       "speechStartSeconds": null,
+      "speechStartBeat": 3.935,
       "loop": false
     },
     "trip-resumed-from-down": {
@@ -1299,49 +1458,221 @@
       "events": [
         {
           "offset": "0",
-          "tone": "E4",
-          "length": "0.533333",
-          "instrument": "christmas-tubular",
+          "tone": "C3",
+          "length": "1.8",
+          "instrument": "christmas-down-recorded-low-bass",
           "dynamic": "mf"
         },
         {
           "offset": "0",
           "tone": "C5",
-          "length": ".2",
-          "instrument": "christmas-real-sleigh",
-          "dynamic": "f"
+          "length": ".1",
+          "instrument": "christmas-down-recorded-soft-hat",
+          "dynamic": "mp"
         },
         {
-          "offset": ".544",
+          "offset": "0.625",
+          "tone": "G5",
+          "length": "0.39",
+          "instrument": "christmas-down-clarinet-short",
+          "dynamic": "mf",
+          "sampleStartSeconds": 0.016360544217687074
+        },
+        {
+          "offset": "0.625",
+          "tone": "G5",
+          "length": "0.39",
+          "instrument": "christmas-down-oboe-short",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0.0024829931972789113
+        },
+        {
+          "offset": "0.625",
+          "tone": "G5",
+          "length": "0.39",
+          "instrument": "christmas-down-flute",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0.01300453514739229
+        },
+        {
+          "offset": "0.774",
           "tone": "C5",
-          "length": ".8",
-          "instrument": "christmas-resume-final-tuned",
+          "length": ".1",
+          "instrument": "christmas-down-recorded-soft-hat",
+          "dynamic": "p"
+        },
+        {
+          "offset": "1.045",
+          "tone": "Bb5",
+          "length": "0.44000000000000006",
+          "instrument": "christmas-down-clarinet-short",
+          "dynamic": "mf",
+          "sampleStartSeconds": 0
+        },
+        {
+          "offset": "1.045",
+          "tone": "Bb5",
+          "length": "0.44000000000000006",
+          "instrument": "christmas-down-oboe-short",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0
+        },
+        {
+          "offset": "1.045",
+          "tone": "Bb5",
+          "length": "0.44000000000000006",
+          "instrument": "christmas-down-flute",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0.01300453514739229
+        },
+        {
+          "offset": "1.472",
+          "tone": "C5",
+          "length": ".1",
+          "instrument": "christmas-down-recorded-soft-hat",
+          "dynamic": "p"
+        },
+        {
+          "offset": "1.5150000000000001",
+          "tone": "A5",
+          "length": "0.24999999999999992",
+          "instrument": "christmas-down-clarinet-short",
+          "dynamic": "mf",
+          "sampleStartSeconds": 0
+        },
+        {
+          "offset": "1.5150000000000001",
+          "tone": "A5",
+          "length": "0.24999999999999992",
+          "instrument": "christmas-down-oboe-short",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0
+        },
+        {
+          "offset": "1.5150000000000001",
+          "tone": "A5",
+          "length": "0.24999999999999992",
+          "instrument": "christmas-down-flute",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0.01300453514739229
+        },
+        {
+          "offset": "1.795",
+          "tone": "G5",
+          "length": "0.3900000000000001",
+          "instrument": "christmas-down-clarinet-short",
+          "dynamic": "mf",
+          "sampleStartSeconds": 0.016360544217687074
+        },
+        {
+          "offset": "1.795",
+          "tone": "G5",
+          "length": "0.3900000000000001",
+          "instrument": "christmas-down-oboe-short",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0.0024829931972789113
+        },
+        {
+          "offset": "1.795",
+          "tone": "G5",
+          "length": "0.3900000000000001",
+          "instrument": "christmas-down-flute",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0.01300453514739229
+        },
+        {
+          "offset": "2.16",
+          "tone": "G2",
+          "length": "1.8",
+          "instrument": "christmas-down-recorded-low-bass",
           "dynamic": "mf"
         },
         {
-          "offset": ".544",
+          "offset": "2.215",
+          "tone": "Db6",
+          "length": "0.77",
+          "instrument": "christmas-down-clarinet-short",
+          "dynamic": "mf",
+          "sampleStartSeconds": 0.00445578231292517
+        },
+        {
+          "offset": "2.215",
+          "tone": "Db6",
+          "length": "0.77",
+          "instrument": "christmas-down-oboe-short",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0.0011678004535147397
+        },
+        {
+          "offset": "2.215",
+          "tone": "Db6",
+          "length": "0.77",
+          "instrument": "christmas-down-flute",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0.01300453514739229
+        },
+        {
+          "offset": "2.3",
           "tone": "C5",
-          "length": ".2",
-          "instrument": "christmas-real-sleigh",
-          "dynamic": "f"
+          "length": ".1",
+          "instrument": "christmas-down-recorded-soft-hat",
+          "dynamic": "mp"
+        },
+        {
+          "offset": "3.015",
+          "tone": "G5",
+          "length": "0.92",
+          "instrument": "christmas-down-clarinet-held",
+          "dynamic": "mf",
+          "sampleStartSeconds": 0.16325396825396826
+        },
+        {
+          "offset": "3.015",
+          "tone": "G5",
+          "length": "0.92",
+          "instrument": "christmas-down-oboe-held",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0.020238095238095236
+        },
+        {
+          "offset": "3.015",
+          "tone": "G5",
+          "length": "0.92",
+          "instrument": "christmas-down-flute",
+          "dynamic": "mp",
+          "sampleStartSeconds": 0.01300453514739229
+        },
+        {
+          "offset": "3.128",
+          "tone": "C5",
+          "length": ".1",
+          "instrument": "christmas-down-recorded-soft-hat",
+          "dynamic": "p"
+        },
+        {
+          "offset": "3.508",
+          "tone": "C5",
+          "length": ".1",
+          "instrument": "christmas-down-recorded-soft-hat",
+          "dynamic": "p"
         }
       ],
       "rates": {
         "1": {
-          "url": "api/audio/wav/78c1e1b52c423eb9faa8c9eb.wav",
-          "key": "78c1e1b52c423eb9faa8c9eb"
+          "url": "api/audio/wav/5ab63616cc8b3d562d421f03.wav",
+          "key": "5ab63616cc8b3d562d421f03"
         },
         "0.8": {
-          "url": "api/audio/wav/bcb9b3f8bafc5090a6e68237.wav",
-          "key": "bcb9b3f8bafc5090a6e68237"
+          "url": "api/audio/wav/8a649854ba115316d5761580.wav",
+          "key": "8a649854ba115316d5761580"
         },
         "1.2": {
-          "url": "api/audio/wav/0cfc6cac0cf873024e36bb43.wav",
-          "key": "0cfc6cac0cf873024e36bb43"
+          "url": "api/audio/wav/cecc8e655dae3462948e7832.wav",
+          "key": "cecc8e655dae3462948e7832"
         }
       },
       "speechStartSeconds": null,
-      "speechStartBeat": 0.544,
+      "speechStartBeat": 3.935,
       "loop": false
     },
     "goal-failed": {

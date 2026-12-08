@@ -26,8 +26,13 @@ html[data-seasonal-theme="christmas"] #numberPadContext{padding-top:44px;box-siz
 html[data-seasonal-theme="christmas"] :is(button,input,select):focus-visible{outline-color:#efcf83!important}
 /* Neutral text and stored user colors are not rewritten. These overrides are temporary. */
 html[data-seasonal-theme="christmas"] :is(.app,clock-timer,shared-modal-host){--timer-trip-color:#51a67b;--timer-early-start-color:#f0d48c;--timer-break-color:#d593a0;--timer-lunch-color:#e5bd6d;--timer-break-buffer-color:#9d8b68;--timer-down-color:#96a6af;--timer-tolerance-color:#c5dfd0;--timer-overtime-color:#dc6c73;--timer-latency-color:#bf4b59;--timer-approval-surplus-color:#79b6a1;--timer-approval-deficit-color:#e5a49b}
-html[data-seasonal-theme="christmas"] .christmas-santa{pointer-events:none}
+html[data-seasonal-theme="christmas"] :is(.christmas-santa,.christmas-grinch){pointer-events:none}
 html[data-seasonal-theme="christmas"] .is-santa :is(.run-arm,.moon-arm,.rig-arm-0,.rig-arm-1){stroke:#bf4d59!important;stroke-width:4.2!important}
 html[data-seasonal-theme="christmas"] .is-santa :is(.run-leg,.moon-leg,.rig-leg-0,.rig-leg-1){stroke:#a93849!important;stroke-width:4.5!important}
 html[data-seasonal-theme="christmas"] .is-santa .rig-chair{stroke:#e5bd6d!important}
 html[data-seasonal-theme="christmas"] .is-santa .bubble path{fill:#153c30!important;stroke:#efcf83!important}
+html[data-seasonal-theme="christmas"] .is-grinch{stroke:#a6ca45!important}
+html[data-seasonal-theme="christmas"] .is-grinch :is(.gesture-upper,.fist path){stroke:#a6ca45!important;stroke-width:3.3!important}
+html[data-seasonal-theme="christmas"] .is-grinch .bubble path{fill:#153c30!important;stroke:#efcf83!important}
+/* Keep the character and its bar together above Down's grayscale veil. */
+html[data-seasonal-theme="christmas"] .app[data-interval-state="down"] .percent-summary{z-index:3001}
