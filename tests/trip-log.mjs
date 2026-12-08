@@ -128,7 +128,7 @@ view.render({trips:[],offline:true},calendar);
 assert.match(root.querySelector('.trip-log-empty-message').textContent,/Connect to load saved trips/);
 assert.equal(view.settingsDialog.open,false);
 view.render({trips:[trips[0]]},calendar);view.setSettingsVisible(false);
-w.confirm=()=>true;
+w.WMOFDialogs={confirm:async()=>true};
 view.options.refresh=async()=>view.render({trips:[]},calendar);
 await view.deleteTrip(trips[0]);
 assert.equal(root.querySelector('.trip-log-overview'),null);
