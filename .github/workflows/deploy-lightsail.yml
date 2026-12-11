@@ -111,6 +111,7 @@ jobs:
           node tests/audio-gesture-order.mjs
           node tests/theme-audio-config.mjs
           node tests/christmas-audio-config.mjs
+          node tests/christmas-keypad-tempo.mjs
           node tests/neon-countdown-song.mjs
           node tests/cinematic-robot-pulse.mjs
           node tests/beat-tempo-ramp.mjs

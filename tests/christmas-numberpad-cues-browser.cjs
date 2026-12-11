@@ -23,20 +23,39 @@ const result=await p.evaluate(async()=>{
  return {notes,peaks,next:next.seasonalNotes,reopened:reopened.seasonalNotes,down};
 });
 assert.deepEqual(result.notes,Array.from({length:22},(_,i)=>score[i%score.length]),'digits and AM/PM share the complete looping score');assert(result.peaks.every(peak=>peak>.001&&peak<.98),'every chord has headroom');assert.deepEqual(result.next,score[2],'silent controls do not move or reset the cursor');assert.deepEqual(result.reopened,score[0],'new pad starts at the first chord');assert.deepEqual(result.down,['D7','F7'],'Down approval keeps its original positional mapping');
+// Render the automatic phrase with real decoded samples and Web Audio nodes.
+// A proxy supplies deterministic tap times without changing the audio timeline.
+const automatic=await p.evaluate(async()=>{
+ const runs=[];
+ for(const cancel of [false,true]){
+  const audio=new OfflineAudioContext(1,7*44100,44100),token={autoplay:true},starts=[];let now=0;
+  const context=new Proxy(audio,{get(target,key){if(key==='currentTime')return now;if(key==='createBufferSource')return()=>{const node=target.createBufferSource(),start=node.start.bind(node);node.start=at=>{starts.push(at);start(at);};return node;};const value=Reflect.get(target,key,target);return typeof value==='function'?value.bind(target):value;}});
+  await WMOFHalloweenAudio.prepare(context);
+  for(const at of [0,.1875,.375]){now=at;const e={nodes:new Set()};await WMOFHalloweenAudio.touchtones(context,audio.destination,[697,1209],1,e,{source:'trip-goal',keypadSession:token,control:'digit'});e.releaseAudioNodes?.();}
+  for(let i=0;i<500;i++)await Promise.resolve();
+  if(cancel){now=.4;WMOFHalloweenAudio.stopSequence(token);}
+  const buffer=await audio.startRendering(),samples=buffer.getChannelData(0);let peak=0,late=0,tail=0;
+  for(let i=0;i<samples.length;i++){peak=Math.max(peak,Math.abs(samples[i]));if(i>44100)late=Math.max(late,Math.abs(samples[i]));if(i>6.5*44100)tail=Math.max(tail,Math.abs(samples[i]));}
+  runs.push({bpm:token.bpm,starts,peak,late,tail});WMOFHalloweenAudio.stopSequence(token);
+ }
+ return runs;
+});
+assert.equal(automatic[0].bpm,80);assert.equal(automatic[0].starts.length,score.flat().length,'automatic phrase includes every defined chord voice');assert(automatic[0].peak>.001&&automatic[0].peak<.98,'automatic sample mix has headroom');assert(automatic[0].late>.001,'melody continues without more presses');assert(automatic[0].tail<.00001,'full phrase releases to silence without looping');assert(automatic[1].late<.00001,'closing fades and cancels future scheduled notes');
 // Exercise actual app pointer handlers and the real AudioEngine delegation.
 await p.evaluate(()=>{
  clockTimer.setAttribute('military-time','false');window.sugarAudioTrace=[];
- WMOFAudio.startFrequencies=Object.getPrototypeOf(WMOFAudio).startFrequencies.bind(WMOFAudio);
+ const delegate=Object.getPrototypeOf(WMOFAudio).startFrequencies.bind(WMOFAudio);window.uiToneCalls=0;
+ WMOFAudio.startFrequencies=async(...args)=>{window.uiSequenceToken=args[1].keypadSession;try{return await delegate(...args);}finally{uiToneCalls++;}};
  const original=WMOFHalloweenAudio;
  globalThis.WMOFHalloweenAudio={...original,async touchtones(...args){await original.touchtones(...args);if(args[4].seasonalNotes)sugarAudioTrace.push({notes:args[4].seasonalNotes,control:args[5]?.control});}};
 });
 const openClock=async()=>{await op(()=>WMOFVoiceEntry.open({mode:'absolute',source:'scheduled-start',title:'Scheduled Start',initialValue:'2026-12-08T12:30:00Z',confirmUnchanged:true,confirmTarget:'none',cancelTarget:'none',onConfirm:()=>true}));await p.waitForSelector('#voiceEntrySurface[open]');await op(()=>WMOFVoiceEntry.switchToTouch());await p.waitForSelector('#numberPadDialog[open]');await p.clock.runFor(450);};
 await openClock();
-const press=async(selector,count)=>{await p.locator(selector).hover();await p.mouse.down();await p.waitForFunction(count=>sugarAudioTrace.length===count,count);await p.mouse.up();};
+const press=async(selector,count)=>{await p.locator(selector).hover();await p.mouse.down();await p.waitForFunction(count=>uiToneCalls===count,count);await p.mouse.up();};
 await press('#numberPadGrid [data-number="1"]',1);await press('#numberPadAM',2);await press('#numberPadPM',3);
-await p.locator('#numberPadClear').click();assert.equal(await p.evaluate(()=>sugarAudioTrace.length),3,'Clear is silent');
+await p.locator('#numberPadClear').click();assert.equal(await p.evaluate(()=>uiToneCalls),3,'Clear is silent');
 await press('#numberPadGrid [data-number="2"]',4);await op(()=>WMOFActions.resetNumberPadValue());await press('#numberPadGrid [data-number="3"]',5);
-await p.locator('#numberPadConfirm').dispatchEvent('pointerdown',{pointerId:99});await p.locator('#numberPadConfirm').dispatchEvent('pointercancel',{pointerId:99});assert.equal(await p.evaluate(()=>sugarAudioTrace.length),5,'OK is silent');
-assert.deepEqual(await p.evaluate(()=>sugarAudioTrace.map(e=>e.notes)),score.slice(0,5),'actual number/AM/PM presses share one ordered cursor through Clear/Reset');
-await op(()=>WMOFActions.cancelNumberPadEdit());await p.clock.runFor(600);await openClock();await press('#numberPadGrid [data-number="1"]',6);assert.deepEqual(await p.evaluate(()=>sugarAudioTrace[5].notes),score[0],'reopening restarts the actual UI sequence');await op(()=>WMOFActions.cancelNumberPadEdit());
+await p.locator('#numberPadConfirm').dispatchEvent('pointerdown',{pointerId:99});await p.locator('#numberPadConfirm').dispatchEvent('pointercancel',{pointerId:99});assert.equal(await p.evaluate(()=>uiToneCalls),5,'OK is silent');
+const manual=await p.evaluate(()=>({notes:sugarAudioTrace.map(e=>e.notes),bpm:uiSequenceToken.bpm}));assert(manual.bpm>=40&&manual.bpm<=240,'real app enables tempo detection');assert.deepEqual(manual.notes,score.slice(0,manual.notes.length),'initial notes stay ordered through Clear/Reset; later taps do not double autoplay');
+await op(()=>WMOFActions.cancelNumberPadEdit());assert.equal(await p.evaluate(()=>uiSequenceToken.closed),true,'real Cancel closes the audio session');await p.clock.runFor(600);await openClock();await press('#numberPadGrid [data-number="1"]',6);assert.deepEqual(await p.evaluate(()=>sugarAudioTrace.at(-1).notes),score[0],'reopening restarts the actual UI sequence');await op(()=>WMOFActions.cancelNumberPadEdit());
 assert.deepEqual(f.errors,[]);console.log('PASS Christmas Standard/Scheduled ensemble, three-shake other openings, complete looping Sugar Plum chords, silent controls and unchanged Down approvals');}finally{await f.close();}})().catch(e=>{console.error(e);process.exitCode=1});

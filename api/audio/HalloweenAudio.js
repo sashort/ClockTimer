@@ -3,7 +3,7 @@
     const revision=globalThis.document?.currentScript?.src?.match(/[?&]build=([^&#]+)/)?.[1];
     const versioned=url=>url+(revision?'?build='+revision:'');
     let lastState,generation=0;const configurations=new Map(),decoded=new WeakMap();
-    const states=new WeakMap(),sequenceSessions=new WeakMap(),live=new Set();
+    const states=new WeakMap(),sequenceSessions=new WeakMap(),live=new Set(),sequenceOwners=new Set();
     const frequency=note=>{const m=/^([A-G])([#b]?)(-?\d+)$/.exec(note);if(!m)throw Error('Invalid seasonal note');return 440*2**(((Number(m[3])+1)*12+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)-69)/12);};
     function isActive(date=new Date()){
         if(globalThis.WMOFSeasonalTheme)return globalThis.WMOFSeasonalTheme.active;
@@ -42,10 +42,30 @@
     }
     function state(context){if(!states.has(context))states.set(context,{context,index:0,active:new Set(),releasedAt:-Infinity});return states.get(context);}
     function resetSequence(){if(lastState){lastState.index=0;lastState.releasedAt=-Infinity;}}
-    function cancelPending(all=false){resetSequence();if(all){generation++;for(const voice of [...live])voice.stop();}}
+    function stopSequence(session){
+        if(!session)return;session.closed=true;
+        for(const entry of sequenceSessions.get(session)?.voices||[])entry.releaseAudioNodes?.('pad-closed');
+        sequenceOwners.delete(session);
+    }
+    // Tap intervals correspond to the score's unequal beat spacing, rather
+    // than one quarter note per key. Use all pairwise slopes to reduce jitter.
+    function tapTempo(taps,beats){
+        if(taps.length<3)return;
+        const slopes=[];
+        for(let i=0;i<taps.length;i++)for(let j=i+1;j<taps.length;j++)slopes.push((taps[j]-taps[i])/(beats[j]-beats[i]));
+        slopes.sort((a,b)=>a-b);const seconds=slopes[Math.floor(slopes.length/2)];
+        if(!Number.isFinite(seconds)||seconds<=0)return;
+        const offsets=taps.map((t,i)=>t-seconds*beats[i]).sort((a,b)=>a-b),origin=offsets[Math.floor(offsets.length/2)];
+        const error=Math.max(...taps.map((t,i)=>Math.abs(t-origin-seconds*beats[i])));
+        if(taps.length<5&&(seconds<.25||seconds>1.5||error>Math.max(.035,seconds*.1)))return;
+        return Math.max(.25,Math.min(1.5,seconds));
+    }
+    function cancelPending(all=false){resetSequence();if(all){generation++;for(const session of [...sequenceOwners])stopSequence(session);for(const voice of [...live])voice.stop();}}
     globalThis.addEventListener?.('wmof-seasonal-theme-change',event=>{cancelPending(true);globalThis.WMOFAudio?.stopSeasonalSongs?.();if(event.detail.active)void globalThis.WMOFAudio?.unlock?.();});
-    async function touchtones(context,destination,frequencies,volume,entry,{source,keypadSession,control}={}){
+    async function touchtones(context,destination,frequencies,volume,entry,{source,keypadSession,control,playback}={}){
+        const pressedAt=context.currentTime;
         const owner=generation,d=await data();if(owner!==generation||d.theme!==currentTheme())return;
+        if(keypadSession?.closed)return;
         const s=state(context),mix={...d.touchtones,releaseSeconds:d.instruments[d.touchtones.instrument].envelope.release};
         const sequence=mix.sequence&&!mix.sequence.excludedSources?.includes(source)?mix.sequence:null;
         if(sequence&&control&&!sequence.controls.includes(control))return;
@@ -55,10 +75,32 @@
         if(sequence){
             let cursor=s;
             if(keypadSession&&typeof keypadSession==='object'){
-                if(!sequenceSessions.has(keypadSession))sequenceSessions.set(keypadSession,{index:0});
+                if(!sequenceSessions.has(keypadSession))sequenceSessions.set(keypadSession,{index:0,taps:[],voices:new Set()});
                 cursor=sequenceSessions.get(keypadSession);
             }
-            notes=sequence.events[cursor.index++%sequence.events.length];
+            if(!playback&&keypadSession?.autoplay&&sequence.beats){
+                sequenceOwners.add(keypadSession);
+                if(cursor.playing||cursor.index>=sequence.events.length)return;
+                cursor.taps.push(pressedAt);
+                const seconds=tapTempo(cursor.taps,sequence.beats);
+                if(seconds){
+                    cursor.playing=true;keypadSession.bpm=60/seconds;
+                    const anchorIndex=cursor.index,anchor=pressedAt;
+                    // Schedule on the audio clock, not JavaScript interval
+                    // timers. Later typing cannot double or restart the notes.
+                    void prepare(context).then(async()=>{
+                        if(owner!==generation||keypadSession.closed)return;
+                        const shift=Math.max(0,context.currentTime-anchor-.02);
+                        for(let i=anchorIndex+1;i<sequence.events.length;i++){
+                            const autoEntry={nodes:new Set()};cursor.voices.add(autoEntry);
+                            await touchtones(context,destination,frequencies,volume,autoEntry,{source,keypadSession,control,
+                                playback:{index:i,at:anchor+shift+(sequence.beats[i]-sequence.beats[anchorIndex])*seconds,
+                                    duration:Math.max(.06,((sequence.beats[i+1]??sequence.endBeat)-sequence.beats[i])*seconds*.85)}});
+                        }
+                    }).catch(error=>{stopSequence(keypadSession);console.error('Keypad melody failed:',error);});
+                }
+            }
+            notes=sequence.events[playback?playback.index:cursor.index++%sequence.events.length];
             definitions=sequence.layers.flatMap(layer=>layer.kind==='pitched'?notes.map(note=>({...layer,note,volume:layer.volume/Math.sqrt(notes.length)})):[layer]);
         }
         // Reserve the event before sample decoding, including a quick released
@@ -66,9 +108,9 @@
         if(entry.released)return;
         const note=notes[0];
         const layers=await Promise.all(definitions.map(async layer=>{const voice=layerVoice(d,layer,note,row,column);return {...voice,buffer:await sampleBuffer(context,voice.sample.url)};}));
-        if(entry.released||owner!==generation||d.theme!==currentTheme())return;
+        if(entry.released||keypadSession?.closed||owner!==generation||d.theme!==currentTheme())return;
         lastState=s;s.active.add(entry);
-        const at=context.currentTime,pulse=d.instruments[mix.instrument],output=context.createGain();entry.seasonalNote=note;entry.seasonalNotes=[...notes];
+        const at=Math.max(context.currentTime,playback?.at??0),pulse=d.instruments[mix.instrument],output=context.createGain();entry.seasonalNote=note;entry.seasonalNotes=[...notes];
         output.gain.setValueAtTime(0,at);output.gain.linearRampToValueAtTime(Math.max(0,Math.min(1,volume))*(mix.gain??1),at+mix.attackSeconds);output.connect(destination);entry.nodes.add(output);
         if(pulse.partials?.length&&mix.pulseGain>0){
         const filter=context.createBiquadFilter();filter.type=pulse.filter.type;filter.frequency.setValueAtTime(pulse.filter.frequency+pulse.filter.envelopeAmount,at);filter.frequency.exponentialRampToValueAtTime(pulse.filter.frequency,at+pulse.envelope.attack+pulse.envelope.decay);filter.Q.value=pulse.filter.Q;filter.connect(output);entry.nodes.add(filter);
@@ -91,15 +133,24 @@
             source.addEventListener('ended',()=>{source.disconnect();gain.disconnect();entry.nodes.delete(source);entry.nodes.delete(gain);},{once:true});
             entry.nodes.add(source);entry.nodes.add(gain);
         }
-        let released=false;
+        let released=false,cleanupTimer;
+        const forget=()=>{s.active.delete(entry);live.delete(voice);sequenceSessions.get(keypadSession)?.voices.delete(entry);};
+        const cleanup=()=>{for(const n of entry.nodes){try{n.disconnect();}catch{}}entry.nodes.clear();forget();};
         const voice={stop(){entry.releaseAudioNodes('canceled');}};live.add(voice);
         entry.releaseAudioNodes=()=>{
-            if(released)return;released=true;const end=context.currentTime+mix.releaseSeconds;
+            if(released)return;released=true;clearTimeout(cleanupTimer);const end=context.currentTime+mix.releaseSeconds;
             if(output.gain.cancelAndHoldAtTime)output.gain.cancelAndHoldAtTime(context.currentTime);else{const held=output.gain.value;output.gain.cancelScheduledValues(context.currentTime);output.gain.setValueAtTime(held,context.currentTime);}
             output.gain.linearRampToValueAtTime(0,end);const nodes=[...entry.nodes];for(const n of nodes){try{n.stop?.(end);}catch{}}
-            setTimeout(()=>{for(const n of nodes){try{n.disconnect();}catch{}}},Math.ceil(mix.releaseSeconds*1000)+8);
-            s.active.delete(entry);s.releasedAt=context.currentTime;live.delete(voice);
+            cleanupTimer=setTimeout(cleanup,Math.ceil(mix.releaseSeconds*1000)+8);
+            s.releasedAt=context.currentTime;forget();
         };
+        if(playback){
+            const releaseAt=at+playback.duration,end=releaseAt+mix.releaseSeconds;
+            output.gain.setValueAtTime(Math.max(0,Math.min(1,volume))*(mix.gain??1),releaseAt);
+            output.gain.linearRampToValueAtTime(0,end);
+            for(const n of entry.nodes){try{n.stop?.(end);}catch{}}
+            cleanupTimer=setTimeout(cleanup,Math.max(0,end-context.currentTime)*1000+8);
+        }
     }
-    globalThis.WMOFHalloweenAudio=Object.freeze({isActive,prepare,touchtones,resetSequence,cancelPending,frequency});
+    globalThis.WMOFHalloweenAudio=Object.freeze({isActive,prepare,touchtones,resetSequence,stopSequence,cancelPending,frequency});
 })();

@@ -14799,7 +14799,10 @@
     const activeNumberPadTouchTones = new Map();
 
     function startNumberPadAmbientTone() {
-        if(numberPadState)numberPadState.audioSequenceSession={};
+        if(numberPadState){
+            globalThis.WMOFHalloweenAudio?.stopSequence?.(numberPadState.audioSequenceSession);
+            numberPadState.audioSequenceSession={autoplay:true};
+        }
         void globalThis.WMOFWindowAudio?.open('numberpad',{source:numberPadState?.source});
     }
 
@@ -14834,6 +14837,7 @@
     }
 
     function stopAllNumberPadAudio() {
+        globalThis.WMOFHalloweenAudio?.stopSequence?.(numberPadState?.audioSequenceSession);
         stopNumberPadAmbientTone();
 
         for (
@@ -16826,6 +16830,7 @@
     }
 
     function resetNumberPad() {
+        globalThis.WMOFHalloweenAudio?.stopSequence?.(numberPadState?.audioSequenceSession);
         numberPadState = undefined;
         // A closed voicepad is the projected duration collector for Ready.
         // Active clock/percent editors install their own context when opened.
@@ -16863,6 +16868,7 @@
 
         if (!allowChanged && numberPadHasChanges()) return false;
 
+        globalThis.WMOFHalloweenAudio?.stopSequence?.(state.audioSequenceSession);
         const target = destination ?? state.cancelTarget ?? "home";
         if (state.onCancel && discardPrepared) state.onCancel();
         if (target === "trip-settings") {
@@ -18909,7 +18915,10 @@
                             const meridiemKey=button===numberPadAM||button===numberPadPM;
                             const sugarPlum=globalThis.WMOFSeasonalTheme?.theme==='christmas'&&numberPadState?.source!=='approved-down-time';
                             if(meridiemKey&&!sugarPlum)return;
-                            if(sugarPlum&&button.dataset.number===undefined&&!meridiemKey)return;
+                            if(sugarPlum&&button.dataset.number===undefined&&!meridiemKey){
+                                if(button===numberPadConfirm)globalThis.WMOFHalloweenAudio?.stopSequence?.(numberPadState?.audioSequenceSession);
+                                return;
+                            }
 
                             // Starting a trip owns its own cue; OK must not add a keypad note.
                             if (button === numberPadConfirm && numberPadState?.startsTripOnConfirm) return;
