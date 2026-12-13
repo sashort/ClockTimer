@@ -184,6 +184,8 @@ if(process.argv.includes('--vosk-alternatives')) {
  await storage.flush();window.happyDOM.abort();process.exit(0);
 }
 if(process.argv.includes('--login-deadline')) {
+ assert.equal(timer.networkStatus,'online','a reachable server does not imply an authenticated session');
+ assert.equal(timer.connected,false,'background aggregate refresh must not authenticate before login');
  window.document.querySelector('#speechMicBar').isOpen=true;
  const dialog=window.document.querySelector('#loginDialog');if(!dialog.open)dialog.showModal();
  await window.WMOFActions.handleSpeechRuntimeStarted();
@@ -194,6 +196,9 @@ if(process.argv.includes('--login-deadline')) {
  holdLogin=true;const owner=window.SpeechMenu.testBegin();
  const pending=window.SpeechMenu.testTranscript(owner,'five six seven eight okay',true);await owner.digestQueue;await settle();assert(releaseLogin,JSON.stringify({pending:owner.digestPending,failed:owner.digestFailed,executionFailed:owner.digestExecutionFailed,stage:window.WMOFInteractionState.state.login,errors,consoleErrors}));
  assert(!owner.operation?.settled,'buffer-owned login remains in flight');
+ // A simultaneous cookie-session recovery must not swallow explicit login completion.
+ assert.equal(await timer.resumeConnection({sync:false}),true);
+ assert.equal(timer.connected,true);
  window.SpeechMenu.testStatus({status:'login-timeout',remaining:0});await settle();
  assert.equal(window.SpeechMenu.started,false);
  assert(window.document.querySelector('#loginRecognitionStatus').textContent.includes('Voice login timed out'));

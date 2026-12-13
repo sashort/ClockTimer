@@ -6612,7 +6612,7 @@
     function updateTripTotals(tripWindow, isCurrent = () => true) {
         const task = tripTotalsRefreshQueue.catch(() => {}).then(() =>
             isCurrent() ? Promise.resolve().then(() => {
-                if (clockTimer.networkStatus === "offline") {
+                if (!clockTimer.connected || clockTimer.networkStatus === "offline") {
                     const data = offlineTripLogData(tripWindow);
                     return clockTimer.calculateOfflineTripTotals(data.allTrips, tripWindow.startTime, tripWindow.endTime);
                 }

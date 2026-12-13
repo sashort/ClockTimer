@@ -3221,7 +3221,9 @@
                 );
             }
 
-            if (!wasConnected) {
+            // Explicit login must complete authentication even if a background
+            // cookie-session probe connected while the login request was pending.
+            if (!wasConnected || detail.source === "connect") {
                 this.#emitClockTimerEvent(
                     "connected",
                     detail
