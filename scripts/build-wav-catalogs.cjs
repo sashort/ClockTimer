@@ -9,7 +9,9 @@ base.songs[autoResume.event]=autoResume.scores.default;
 halloween.songs[autoResume.event]=autoResume.scores.halloween;
 const rates=[.8,1,1.2],jobs=new Map();
 const clean=v=>JSON.parse(JSON.stringify(v,(k,v)=>['renderedVariants','seasonalPreRendered'].includes(k)?undefined:v));
-const definitions={...base.instruments,...halloween.instruments,...christmas.instruments};
+// Interactive-only voices belong in the shared instrument library, without
+// invalidating immutable announcement recordings that never use them.
+const definitions={...base.instruments,...halloween.instruments,...christmas.instruments,...read('api/audio/instruments/keypad.json').instruments};
 for(const key of Object.keys(definitions))if(key.startsWith('halloween-rendered-'))delete definitions[key];
 write('api/audio/instruments/library.json',{version:1,instruments:definitions});
 const longSongs=new Set(['chime-easter-egg','dark-eighties','neon-countdown','neon-afterglow','chrome-velocity']);

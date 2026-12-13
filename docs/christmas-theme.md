@@ -102,7 +102,7 @@ Trip-end speech begins 400 ms before the musical end, plus the ordinary speech
 padding (500 ms earlier than VBIPGY). It overlaps the quiet release rather than waiting for the WAV to reach
 silence (the authored 110 BPM recording is about 31 dB below peak at five seconds).
 Christmas keypad glockenspiel is boosted by about 8 dB with the sleigh layer
-unchanged. The Start Trip numberpad's OK key has no key tone in any theme.
+unchanged. Christmas OK uses the silent control entry in `windows.json`; Default retains its original dual tone.
 The active sleigh team drifts gently sideways and vertically; staggered reindeer
 bounds and a slower sleigh float preserve independent entry/exit transitions.
 Reduced motion suppresses flight and limb animation.
@@ -126,3 +126,13 @@ Christmas numberpads play the approved 20-event Sugar Plum opening sequence from
 `docs/christmas-keypad-score.json` records the engraved/MusicXML/MIDI cross-check, including the corrected F-natural in bar 6. All 20 chord groups and their score onsets agree with the independent MIDI after the celesta octave offset. Those onsets are mirrored in the theme's `sequence.beats`, with `endBeat` defining the final release. Tempo/session state is transient and needs no browser storage. `tests/christmas-keypad-tempo.mjs` verifies timing, cancellation and exceptions; the browser cue test renders the full automatic phrase with real glockenspiel samples.
 
 For new-trip duration entry only, `tripEnding` appends the next woodwind's first five notes (bass clarinet, bars 8–9, E3–D3–C3–B2–Bb2 concert pitch). The existing 20 celesta chord events retain their full releases. On the final added note, a valid value uses the existing confirmation action, starts the trip locally and closes the pad. Preparation/upload runs in the background so slow network requests cannot delay this musical handoff. Invalid values and disabled early-Down starts leave the pad open. Old callbacks cannot confirm after Clear/Reset, Cancel, voice switching or a theme change. The final note rings out naturally beneath the running-trip UI.
+
+The five-note new-trip ending uses recorded bass clarinet samples from the University of Iowa Electronic Music Studios (Christine Bellomy, August 3, 1998). `tripEnding.layers` selects this instrument independently from the glockenspiel opening. Each note retains its natural attack and uses its measured root frequency for tuning. Source links, sample hashes and processing notes are stored with the instrument definition.
+
+The Themes menu is a single radio group: Default first, then Halloween and Christmas. Selecting Default explicitly restores normal visuals and audio. Selecting an already checked theme does not clear it. All theme radios temporarily disable during a preference save and restore the accepted selection if saving fails.
+
+## Resize animation effects
+
+`ResizeState.js` exposes `WMOFResizeState.begin(element)` (returns an idempotent completion callback) and `track(animation)`. Geometry transitions and hamburger size animations mark their target and the document root with `data-resizing="true"`. Layout switching owns a marker through its entire queued transition. Overlapping owners keep the marker until the last finishes; completed/canceled animations and removed CSS transition targets release it. The attribute is removed when idle. Unrelated transform-only effects do not mark a resize.
+
+Snow holds its existing animation phase while a resize is active and resumes afterward, without destroying or restarting particles. Frost stays visible on a paint-contained layer. `frost-edges.webp` is an 800×1200 cached rendering of the approved `frost-edges.svg`, embedded in the seasonal stylesheet so copies and preview documents retain the image. The source SVG remains available for editing; resizing surfaces scales cached pixels rather than rerasterizing its thousands of paths.

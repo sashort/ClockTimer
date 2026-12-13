@@ -209,6 +209,7 @@
     globalThis.WMOFLayoutMotion=Object.freeze({whenSettled(){return layoutQueue;},change(app,apply){
         showLayoutBusy(app);pendingLayouts++;
         const run=async()=>{
+          const finishResize=globalThis.WMOFResizeState?.begin(app);
           try{
             await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
             if(matchMedia('(prefers-reduced-motion: reduce)').matches){apply();globalThis.WMOFTimerSummaryView?.refreshLayout(document);return;}
@@ -228,7 +229,7 @@
                 }
                 else{await update();const clock=document.getElementById('clockTimer');await clock?.animate?.([{opacity:.6},{opacity:1}],{duration:300,easing:'ease-in-out'})?.finished;}
             }finally{app.classList.remove('layout-switch-snap');delete document.documentElement.dataset.layoutTransition;}
-          }finally{hideLayoutBusy();}
+          }finally{finishResize?.();hideLayoutBusy();}
         };
         layoutQueue=layoutQueue.catch(()=>{}).then(run);return layoutQueue;
     }});

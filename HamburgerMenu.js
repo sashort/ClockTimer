@@ -4413,6 +4413,7 @@
                 .add(
                     animation
                 );
+            globalThis.WMOFResizeState?.track(animation);
 
             animation.finished
                 .catch(

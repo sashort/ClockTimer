@@ -220,7 +220,7 @@
         semantic=next==='christmas'?globalThis.WMOFChristmasTheme.semantic:halloweenSemantic;
         globalThis.WMOFChristmasTheme?.setActive(next==='christmas');
         if(active)document.documentElement.dataset.seasonalTheme=next;else delete document.documentElement.dataset.seasonalTheme;
-        for(const theme of ['halloween','christmas']){const toggle=document.querySelector('#'+theme+'ThemeToggle');if(toggle)toggle.checked=next===theme;}
+        for(const theme of ['default','halloween','christmas']){const toggle=document.querySelector('#'+theme+'ThemeToggle');if(toggle)toggle.checked=next===theme;}
         if(changed){
             literalCache.clear();
             for(const record of records.values()){
@@ -251,10 +251,10 @@
         return active;
     }
     function setupControls() {
-        for(const theme of ['halloween','christmas']){
+        for(const theme of ['default','halloween','christmas']){
             const toggle=document.querySelector('#'+theme+'ThemeToggle');
             if(toggle&&!toggle.dataset.themeBound){toggle.dataset.themeBound='true';toggle.checked=activeTheme===theme;
-                toggle.addEventListener('change',async()=>{const next=toggle.checked?theme:'default';const controls=[...document.querySelectorAll('#halloweenThemeToggle,#christmasThemeToggle')];controls.forEach(e=>e.disabled=true);try{await setPreference(next);}catch{}finally{controls.forEach(e=>e.disabled=false);}});
+                toggle.addEventListener('change',async()=>{if(!toggle.checked)return;const controls=[...document.querySelectorAll('#themesSubmenu input[name="wmof-theme"]')];controls.forEach(e=>e.disabled=true);try{await setPreference(theme);}catch{}finally{controls.forEach(e=>e.disabled=false);}});
             }
         }
         const account = globalThis.WMOFAccountSettings;

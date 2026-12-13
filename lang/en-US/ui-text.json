@@ -7757,6 +7757,11 @@
       "id": "d9700001-0000-4000-8000-000000000006",
       "text": "{count} pending trips hidden",
       "default": "{count} pending trips hidden"
+    },
+    "e6100001-0000-4000-8000-000000000002": {
+      "id": "e6100001-0000-4000-8000-000000000002",
+      "text": "Default",
+      "default": "Default"
     }
   }
 }

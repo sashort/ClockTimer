@@ -7,6 +7,9 @@
         "finishOnClose": true
       },
       "controls": {
+        "confirm": {
+          "kind": "silent"
+        },
         "press": {
           "instrument": "christmas-keypad-glock",
           "kind": "arpeggio",
@@ -227,7 +230,14 @@
                 7.875,
                 8
               ],
-              "endBeat": 9
+              "endBeat": 9,
+              "layers": [
+                {
+                  "instrument": "christmas-keypad-bass-clarinet",
+                  "kind": "pitched",
+                  "volume": 0.65
+                }
+              ]
             }
           }
         }

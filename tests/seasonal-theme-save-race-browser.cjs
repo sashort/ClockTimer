@@ -9,11 +9,11 @@ for(const theme of ['christmas','halloween','default']){
  // Keep the already-open Themes pane: this case tests queued saves, not menu reentry.
  await p.waitForFunction(()=>!document.querySelector('#christmasThemeToggle').disabled);await p.clock.runFor(700);await p.locator('label.christmas-theme-option').waitFor({state:'visible'});hold=true;
  await p.evaluate(()=>{globalThis.themeRaceBackground=WMOFAccountSettings.write('orderFiller',{'wmof.clock.themeRaceProbe':'unchanged theme'});});
- const old=await nextRequest();const target=theme==='default'?'halloween':theme;await p.locator('label.'+target+'-theme-option').click();
+ const old=await nextRequest();const target=theme;await p.locator('label.'+target+'-theme-option').click();
  assert.equal(await p.evaluate(()=>WMOFSeasonalTheme.theme),theme,'selection applies immediately');
  old.resolve();const selected=await nextRequest();assert.equal(selected.body.changes['wmof.clock.theme'],theme);
  assert.equal(await p.evaluate(()=>WMOFSeasonalTheme.theme),theme,'unrelated older saved response must not revert '+theme);
- assert.equal(await p.locator('#'+target+'ThemeToggle').isChecked(),theme!=='default','checkbox must not revert while theme save is pending');
+ assert.equal(await p.locator('#'+target+'ThemeToggle').isChecked(),true,'radio must not revert while theme save is pending');
  await p.clock.runFor(1500);assert.equal(await p.evaluate(()=>WMOFSeasonalTheme.theme),theme,'Down interval ticks must not reapply stale theme');
  hold=false;selected.resolve();await p.waitForFunction(()=>!document.querySelector('#christmasThemeToggle').disabled);assert.equal(await p.evaluate(()=>WMOFSeasonalTheme.theme),theme);assert.equal(settings.orderFiller['wmof.clock.theme'],theme);assert.equal(await p.evaluate(()=>WMOFSoundCatalog.theme()),theme);
  console.log('PASS delayed settings save preserves '+theme+' selection during Down');

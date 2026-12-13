@@ -18961,11 +18961,8 @@
                             if(meridiemKey&&!sugarPlum)return;
                             if(sugarPlum&&button.dataset.number===undefined&&!meridiemKey){
                                 if(button===numberPadConfirm)globalThis.WMOFHalloweenAudio?.stopSequence?.(numberPadState?.audioSequenceSession);
-                                return;
+                                else return;
                             }
-
-                            // Starting a trip owns its own cue; OK must not add a keypad note.
-                            if (button === numberPadConfirm && numberPadState?.startsTripOnConfirm) return;
 
                             if (button.dataset.halloweenTouchTone && !globalThis.WMOFHalloweenAudio?.isActive()) return;
 
@@ -19021,7 +19018,7 @@
                                         signal: state.controller.signal,
                                         source: numberPadState?.source,
                                         keypadSession: numberPadState?.audioSequenceSession,
-                                        control: meridiemKey ? 'meridiem' : button.dataset.number!==undefined ? 'digit' : 'other',
+                                        control: button===numberPadConfirm ? 'confirm' : meridiemKey ? 'meridiem' : button.dataset.number!==undefined ? 'digit' : 'other',
                                     }
                                 )
                                 .then(
@@ -20007,7 +20004,10 @@
 
     async function confirmCompletedTripSummary() {
         if (!completedTripSummary || completedTripSummary.loading) return false;
-        if (completedTripSummary.error || tripIsLive() || completedTripSummary.calculation?.presentation?.activeTrip) return dismissCompletedTripSummary();
+        // A failed summary read (including an expired session) must not consume
+        // the completed trip's continuation into the next trip's numberpad.
+        if ((completedTripSummary.error && completedTripSummary.invocation?.reason !== "trip-ended") ||
+            tripIsLive() || completedTripSummary.calculation?.presentation?.activeTrip) return dismissCompletedTripSummary();
         // Decide before opening/closing surfaces: a pointer confirmation never
         // inherits the enabled microphone's preference for speech entry.
         const speechPath = Boolean(globalThis.SpeechMenu?.executionContext);

@@ -261,6 +261,7 @@ jobs:
       - run: node scripts/ci-browser-resume.cjs node tests/seasonal-theme-menu-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/seasonal-theme-save-race-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/christmas-interval-visuals-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/christmas-resize-effects-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/christmas-avatar-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/menu-spark-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/christmas-embedded-browser.cjs
@@ -344,6 +345,7 @@ jobs:
       - run: node scripts/ci-browser-resume.cjs node tests/storage-open-failure-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/automatic-reconnect-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/offline-trip-handoff-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/summary-login-handoff-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/touch-break-picker-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/trip-log-splitter-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/trip-log-downtime-browser.cjs

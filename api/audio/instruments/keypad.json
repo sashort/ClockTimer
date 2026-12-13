@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "instruments": {
+    "christmas-keypad-bass-clarinet": {
+      "class": "expressive",
+      "type": "oscillator",
+      "displayName": "Recorded bass clarinet",
+      "volume": 1,
+      "envelope": {
+        "attack": 0.002,
+        "decay": 0.02,
+        "sustain": 1,
+        "release": 0.12
+      },
+      "samples": [
+        {
+          "url": "api/audio/samples/christmas-keypad-bass-clarinet-E3.wav",
+          "rootFrequency": 163.8719604263806,
+          "note": "E3",
+          "sourceUrl": "https://theremin.music.uiowa.edu/sound%20files/MIS/Woodwinds/bassclarinet/BassClarinet.mf.B2Bb3.aiff",
+          "sha256": "6296a3efa583516a280d3bc5f1812698f74a303ee49acb005187ef31381d0eaa"
+        },
+        {
+          "url": "api/audio/samples/christmas-keypad-bass-clarinet-D3.wav",
+          "rootFrequency": 146.61703203715118,
+          "note": "D3",
+          "sourceUrl": "https://theremin.music.uiowa.edu/sound%20files/MIS/Woodwinds/bassclarinet/BassClarinet.mf.B2Bb3.aiff",
+          "sha256": "7eb35659b850715f700edbc419addd56015f0543bdcdb98b898f8def057fff3e"
+        },
+        {
+          "url": "api/audio/samples/christmas-keypad-bass-clarinet-C3.wav",
+          "rootFrequency": 129.67175846720244,
+          "note": "C3",
+          "sourceUrl": "https://theremin.music.uiowa.edu/sound%20files/MIS/Woodwinds/bassclarinet/BassClarinet.mf.B2Bb3.aiff",
+          "sha256": "1d2ed461fe959e61ed633ec7b8b6475996b3b84024594fe07517f28e1f955671"
+        },
+        {
+          "url": "api/audio/samples/christmas-keypad-bass-clarinet-B2.wav",
+          "rootFrequency": 123.23108968888619,
+          "note": "B2",
+          "sourceUrl": "https://theremin.music.uiowa.edu/sound%20files/MIS/Woodwinds/bassclarinet/BassClarinet.mf.B2Bb3.aiff",
+          "sha256": "6ca732b87ace500ed7ebae7384d2d4c19cad8497757514f618647ad1a7b87d6b"
+        },
+        {
+          "url": "api/audio/samples/christmas-keypad-bass-clarinet-Bb2.wav",
+          "rootFrequency": 115.86671227538598,
+          "note": "Bb2",
+          "sourceUrl": "https://theremin.music.uiowa.edu/sound%20files/MIS/Woodwinds/bassclarinet/BassClarinet.mf.Db2Bb2.aiff",
+          "sha256": "c2dd1c2d5d6925e1639fbcb10984fbaf19f77f35a23eb10893324cd55944e262"
+        }
+      ],
+      "provenance": {
+        "source": "https://theremin.music.uiowa.edu/MISbassclarinet.html",
+        "performer": "Christine Bellomy",
+        "recording": "University of Iowa Electronic Music Studios, August 3, 1998",
+        "processing": "Isolated mezzo-forte notes with natural attacks, DC removal, peak normalization and edge fades; measured roots retained for tuning."
+      }
+    }
+  }
+}

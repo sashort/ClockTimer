@@ -62,7 +62,7 @@ const out = path.resolve(__dirname,'../../outputs/halloween-implemented'); fs.mk
         assert.equal(settings.orderFiller['wmof.clock.theme'],'halloween');
         await shot('themes-menu');
         assert.equal(await p.evaluate(() => WMOFHalloweenAudio.isActive()),true,'same switch controls sounds');
-        await p.locator('label.halloween-theme-option').click();
+        await p.locator('label.default-theme-option').click();
         await p.waitForFunction(() => !WMOFSeasonalTheme.active && !document.querySelector('#halloweenThemeToggle').disabled);
         assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.app')).backgroundImage),original,'normal palette restores immediately');
         assert.equal(await p.evaluate(() => WMOFHalloweenAudio.isActive()),false,'normal sounds restore');
@@ -172,7 +172,7 @@ const out = path.resolve(__dirname,'../../outputs/halloween-implemented'); fs.mk
         assert(audits.every(a=>a.blue.length===0),'remaining blue colors: '+JSON.stringify(audits.filter(a=>a.blue.length)));
         assert.deepEqual(f.errors,[]);
         fs.writeFileSync(path.join(out,'audit.json'),JSON.stringify(audits,null,2));
-        fs.writeFileSync(path.join(out,'index.html'),'<!doctype html><meta charset="utf-8"><title>Implemented Halloween UI</title><style>body{margin:24px;background:#17120e;color:#ffe8bc;font:18px system-ui}main{display:flex;flex-wrap:wrap;gap:20px}img{width:320px;max-width:100%;border:1px solid #cf8a32;border-radius:12px}h2{font-size:18px}</style><h1>Halloween UI · implemented components</h1><main>'+images.map(name=>'<section><h2>'+name.replaceAll('-',' ')+'</h2><a href="'+name+'.png"><img src="'+name+'.png"></a></section>').join('')+'</main>');
+        fs.writeFileSync(path.join(out,'index.html'),'<!doctype html><meta charset="utf-8"><title>Implemented Halloween UI</title><style>body{margin:24px;background:#17120e;color:#ffe8bc;font:18px system-ui}main{display:flex;flex-wrap:wrap;gap:20px}img{width:320px;max-width:100%;border:1px solid #cf8a32;border-radius:12px}h2{font-size:18px}</style><h1>Halloween UI Â· implemented components</h1><main>'+images.map(name=>'<section><h2>'+name.replaceAll('-',' ')+'</h2><a href="'+name+'.png"><img src="'+name+'.png"></a></section>').join('')+'</main>');
         console.log(JSON.stringify({images,audits,errors:f.errors}));
     } finally {await f.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

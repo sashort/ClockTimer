@@ -7,6 +7,7 @@
         "finishOnClose": true
       },
       "controls": {
+        "confirm": {"kind": "silent", "sources": ["new-trip"]},
         "press": {
           "instrument": "halloween-pulse",
           "kind": "arpeggio",

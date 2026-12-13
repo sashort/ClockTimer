@@ -15,7 +15,7 @@
         if(!configurations.has(selected))configurations.set(selected,Promise.all([
             fetch(versioned('api/audio/themes/'+selected+'/windows.json')).then(r=>{if(!r.ok)throw Error('Theme interactions unavailable');return r.json();}),
             fetch(versioned('api/audio/instruments/library.json')).then(r=>{if(!r.ok)throw Error('Instrument library unavailable');return r.json();})
-        ]).then(([theme,library])=>({theme:selected,touchtones:theme.windows.numberpad.controls.press,instruments:library.instruments})).catch(error=>{configurations.delete(selected);throw error;}));
+        ]).then(([theme,library])=>({theme:selected,controls:theme.windows.numberpad.controls,touchtones:theme.windows.numberpad.controls.press,instruments:library.instruments})).catch(error=>{configurations.delete(selected);throw error;}));
         return configurations.get(selected);
     }
     function sampleBuffer(context,url){
@@ -35,7 +35,7 @@
         if(context){
             const urls=new Set(),mix=d.touchtones;
             for(const [row,notes] of mix.rows.entries())for(const [column,note]of notes.entries())for(const layer of mix.layers||[])urls.add(layerVoice(d,layer,note,row,column).sample.url);
-            for(const chord of [...(mix.sequence?.events||[]),...(mix.sequence?.tripEnding?.events||[])])for(const note of chord)for(const layer of mix.sequence.layers||[])urls.add(layerVoice(d,layer,note,0,0).sample.url);
+            for(const part of [mix.sequence,mix.sequence?.tripEnding])for(const chord of part?.events||[])for(const note of chord)for(const layer of part.layers||mix.sequence.layers||[])urls.add(layerVoice(d,layer,note,0,0).sample.url);
             await Promise.all([...urls].map(url=>sampleBuffer(context,url)));
         }
         return d;
@@ -67,12 +67,14 @@
         const pressedAt=context.currentTime;
         const owner=generation,d=await data();if(owner!==generation||d.theme!==currentTheme())return;
         if(keypadSession?.closed)return;
+        const controlSound=d.controls?.[control];
+        if(controlSound?.kind==='silent'&&(!controlSound.sources||controlSound.sources.includes(source)))return;
         const s=state(context),mix={...d.touchtones,releaseSeconds:d.instruments[d.touchtones.instrument].envelope.release};
         let sequence=mix.sequence&&!mix.sequence.excludedSources?.includes(source)?mix.sequence:null;
         if(sequence?.tripEnding&&keypadSession?.autoConfirm){
             const ending=sequence.tripEnding;
             const durations=sequence.beats.map((b,i)=>(sequence.beats[i+1]??sequence.endBeat)-b).concat(ending.beats.map((b,i)=>(ending.beats[i+1]??ending.endBeat)-b));
-            sequence={...sequence,events:[...sequence.events,...ending.events],beats:[...sequence.beats,...ending.beats],durations,endBeat:ending.endBeat};
+            sequence={...sequence,events:[...sequence.events,...ending.events],eventLayers:[...sequence.events.map(()=>sequence.layers),...ending.events.map(()=>ending.layers||sequence.layers)],beats:[...sequence.beats,...ending.beats],durations,endBeat:ending.endBeat};
         }
         if(sequence&&control&&!sequence.controls.includes(control))return;
         const row=[697,770,852,941].indexOf(frequencies[0]),column=[1209,1336,1477].indexOf(frequencies[1]);
@@ -106,8 +108,9 @@
                     }).catch(error=>{stopSequence(keypadSession);console.error('Keypad melody failed:',error);});
                 }
             }
-            notes=sequence.events[playback?playback.index:cursor.index++%sequence.events.length];
-            definitions=sequence.layers.flatMap(layer=>layer.kind==='pitched'?notes.map(note=>({...layer,note,volume:layer.volume/Math.sqrt(notes.length)})):[layer]);
+            const eventIndex=playback?playback.index:cursor.index++%sequence.events.length;
+            notes=sequence.events[eventIndex];
+            definitions=(sequence.eventLayers?.[eventIndex]||sequence.layers).flatMap(layer=>layer.kind==='pitched'?notes.map(note=>({...layer,note,volume:layer.volume/Math.sqrt(notes.length)})):[layer]);
         }
         // Reserve the event before sample decoding, including a quick released
         // press. A slow decode must never reorder the melody or start late audio.
