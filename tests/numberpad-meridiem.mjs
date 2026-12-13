@@ -5,6 +5,7 @@ const section = (start, end) => source.slice(source.indexOf(start), source.index
 const controller = new Function(`
     let numberPadState;
     function refreshNumberPad() {}
+    function resetNewTripKeypadSequence() {}
     ${section('    function splitAbsoluteDigits(', '    function renderAbsoluteDigits(')}
     ${section('    function absoluteHour24(', '    function absoluteTimelineMilliseconds(')}
     ${section('    function absoluteValuesEqual(', '    function refreshNumberPad(')}

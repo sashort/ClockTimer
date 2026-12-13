@@ -126,6 +126,7 @@ if(process.argv.includes('--offline-cloud-rollback')) {
  const fetch=window.fetch,save=storage.setItem.bind(storage);
  window.fetch=async()=>{throw new TypeError('Network unavailable');};
  await timer.stop();await settle();
+ storage.fail=true; // Fail both durable writes and the recovery checkpoint API.
  storage.setItem=(key,value)=>key===timer.getAttribute('offline-trip-storage-key')?Promise.reject(new Error('Disk write failed')):save(key,value);
  const result=await window.WMOFCoordinator.run('reset-completed-offline',()=>timer.resetCompletedTrip());await settle();
  assert.equal(result.synced,false);assert.equal(timer.status,'ready');assert.equal(timer.networkStatus,'offline');
@@ -149,7 +150,7 @@ if(process.argv.includes('--offline-cloud-rollback')) {
  window.__testTime+=10000;
  assert(await window.WMOFCoordinator.run('cancel-down-offline',()=>timer.cancelInterval()));
  await settle();assert.match(warning.textContent,/Down time cancellation acknowledged, not saved/);
- window.fetch=fetch;storage.setItem=save;await timer.connect('test','test');await settle();
+ window.fetch=fetch;storage.fail=false;storage.setItem=save;await timer.connect('test','test');await settle();
  assert.equal(cloud.hidden,true,'successful reconnection restores normal cloud visibility');
  assert.equal(warning.hidden,true,'server confirmation clears the temporary-save warning');
  console.log('PASS low-storage trip completion, next start, buffered Break/Down transitions, action captions, offline cloud and reconnect');
@@ -2213,7 +2214,7 @@ if(process.argv.includes('--scheduled-cancel')) {
     const closeNext=window.SpeechMenu.testBegin();assert(await deadline(window.SpeechMenu.testSilence(closeNext,'cancel'),'Cancel next editor'));
     await settle();
     assert(!window.SpeechMenu.testAvailable().some(e=>e.closest('dialog')?.id==='voiceEntrySurface'),'Cancel unloads the voice editor commands');
-    console.log('PASS Ready At → standard-time prompt → Cancel releases pending work and allows retry');
+    console.log('PASS Ready At â†’ standard-time prompt â†’ Cancel releases pending work and allows retry');
 }
 if(process.argv.includes('--scheduled-standard')) {
     const scheduled=window.SpeechMenu.testBegin();
