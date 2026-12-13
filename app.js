@@ -702,10 +702,18 @@
     app.querySelector(".app-header")?.append(tripRecoveryWarning);
     const tripRecoveryText = number => globalThis.WMOFLanguagePack.text("d8b00001-0000-4000-8000-" + number.toString(16).padStart(12, "0"));
     let tripRecoveryRetrying = false, tripRecoveryManualRetrying = false;
+    let tripRecoverySyncBlocked;
+    const tripRecoveryRetryButton=document.createElement("button");
+    tripRecoveryRetryButton.type="button";tripRecoveryRetryButton.className="trip-recovery-retry";tripRecoveryRetryButton.hidden=true;
+    tripRecoveryRetryButton.textContent=globalThis.WMOFLanguagePack.text("c9107f95-ae81-5a17-91d2-ae6608165c71");
+    tripRecoveryRetryButton.addEventListener("click",()=>{tripRecoverySyncBlocked=undefined;tripRecoveryNextAttempt=Date.now();void retryTemporaryTripChanges();});
+    tripRecoveryWarning.querySelector("div").append(tripRecoveryRetryButton);
     let tripRecoveryNextAttempt = Date.now() + 15000;
     function refreshTripRecoveryWarning() {
+        if(!clockTimer.hasPendingTripChanges)tripRecoverySyncBlocked=undefined;
+        if(tripRecoveryRetryButton.hidden!==!tripRecoverySyncBlocked)tripRecoveryRetryButton.hidden=!tripRecoverySyncBlocked;
         const memoryOnly = Boolean(clockTimer.hasTemporaryTripChanges);
-        const visible = memoryOnly || Boolean(clockTimer.hasPendingTripChanges && (clockTimer.networkStatus === "offline" || !tripRecoveryWarning.hidden));
+        const visible = memoryOnly || Boolean(clockTimer.hasPendingTripChanges && (tripRecoverySyncBlocked || clockTimer.networkStatus === "offline" || !tripRecoveryWarning.hidden));
         if (visible && tripRecoveryWarning.hidden) {
             app.style.setProperty("--trip-recovery-header-height", app.querySelector(".app-header").getBoundingClientRect().height + "px");
         }
@@ -728,7 +736,7 @@
         }
         const text = memoryOnly ? tripRecoveryText(caption) : tripRecoveryText(16);
         if (title.textContent !== text) title.textContent = text;
-        const reminderText = tripRecoveryRetrying || tripRecoveryManualRetrying
+        const reminderText = tripRecoverySyncBlocked ? tripRecoverySyncBlocked.message : tripRecoveryRetrying || tripRecoveryManualRetrying
             ? tripRecoveryText(memoryOnly ? 13 : 18)
             : globalThis.WMOFLanguagePack.text("d8b00001-0000-4000-8000-" + (memoryOnly ? 15 : 17).toString(16).padStart(12,"0"), {seconds:Math.max(0,Math.ceil((tripRecoveryNextAttempt-Date.now())/1000))});
         if (reminder.textContent !== reminderText) reminder.textContent = reminderText;
@@ -745,11 +753,24 @@
     for (const name of ["uiStateChanged", "networkStatusChanged", "tripRecoveryStatusChanged", "completedTripsSynced"]) {
         clockTimer.addEventListener(name, refreshTripRecoveryWarning);
     }
+    clockTimer.addEventListener("tripRecoveryStatusChanged", () => {
+        if(clockTimer.hasTemporaryTripChanges)tripRecoveryNextAttempt=Date.now();
+    });
     async function retryTemporaryTripChanges() {
-        if (document.documentElement.dataset.clocktimerAppReady !== "true" || settingsOnlyPage || deliberatelyLoggedOut || tripRecoveryRetrying || !clockTimer.hasPendingTripChanges || globalThis.WMOFCoordinator?.lockCount) return;
+        if (document.documentElement.dataset.clocktimerAppReady !== "true" || settingsOnlyPage || deliberatelyLoggedOut || !loginConfirmedThisLoad || tripRecoveryRetrying || globalThis.WMOFCoordinator?.lockCount) return;
+        if (clockTimer.authenticationRequired) {
+            if (!loginIsOpen()) showConnectionRetryLoginDialog();
+            return;
+        }
+        if (clockTimer.connected && ((!clockTimer.hasPendingTripChanges && !clockTimer.hasUnreadTripRecovery) || tripRecoverySyncBlocked)) return;
         tripRecoveryRetrying = true;
         refreshTripRecoveryWarning();
-        try {await clockTimer.retryTemporaryTripChanges();} catch {}
+        try {
+            await clockTimer.resumeConnection({sync:!tripRecoverySyncBlocked});
+            if (clockTimer.authenticationRequired && !loginIsOpen()) showConnectionRetryLoginDialog();
+        } catch(error) {
+            if (error?.clockTimerCommandRejected || error?.clockTimerSyncRejected) tripRecoverySyncBlocked = error;
+        }
         finally {tripRecoveryRetrying = false; tripRecoveryNextAttempt=Date.now()+15000; refreshTripRecoveryWarning();}
     }
     setInterval(() => {
@@ -759,7 +780,7 @@
         }
         if (!tripRecoveryWarning.hidden) refreshTripRecoveryWarning();
     }, 1000);
-    window.addEventListener("online", retryTemporaryTripChanges);
+    window.addEventListener("online", () => {tripRecoveryNextAttempt=Date.now();void retryTemporaryTripChanges();});
     window.addEventListener("beforeunload", event => {
         if (!clockTimer.hasTemporaryTripChanges) return;
         event.preventDefault(); event.returnValue = "";
@@ -8523,6 +8544,7 @@
         }
 
         animateOfflineClouds();
+        tripRecoverySyncBlocked = undefined;
 
         const sequence =
             ++connectionCloudSequence;
@@ -8596,7 +8618,7 @@
         const status =
             normalizedConnectionStatus();
 
-        if (status === "online") {
+        if (status === "online" && clockTimer.connected && !clockTimer.authenticationRequired) {
             showReconnectedPopover();
             settleConnectionCloudPresentation(
                 "online",
@@ -8607,8 +8629,8 @@
         }
 
         // A failed network retry is not evidence that the session expired.
-        if (loginConfirmedThisLoad && !clockTimer.authenticationRequired) {
-            settleConnectionCloudPresentation("offline", token, sequence);
+        if (!clockTimer.authenticationRequired) {
+            settleConnectionCloudPresentation(status, token, sequence);
             return false;
         }
 
@@ -8632,7 +8654,7 @@
             !showConnectionRetryLoginDialog()
         ) {
             settleConnectionCloudPresentation(
-                "offline",
+                status,
                 token,
                 sequence
             );
@@ -9049,7 +9071,7 @@
             networkStatus;
 
         syncConnectionUI(
-            networkStatus === "online"
+            clockTimer.connected
         );
         syncTripSettingsCloud(networkStatus);
         syncScopeConnectionCloud(networkStatus);
@@ -9064,7 +9086,7 @@
             return;
         }
 
-        if (loginConfirmedThisLoad && loginIsOpen()) {
+        if (loginConfirmedThisLoad && clockTimer.connected && !clockTimer.authenticationRequired && loginIsOpen()) {
             const dialog=activeLoginDialog();
             return closeDialogWithReturn(dialog, {reason:"login-connected"})
                 .then(async closed => {
@@ -14753,6 +14775,7 @@
             "settings-hidden",
             !settingsVisible
         );
+        numberPadSettingsArea.dataset.persistence = numberPadState.persistence || normalizedConnectionStatus();
         if (settingsVisible) {
             const status = numberPadState.persistence || normalizedConnectionStatus();
             const phase =
@@ -14798,10 +14821,26 @@
 
     const activeNumberPadTouchTones = new Map();
 
+    function createNumberPadAudioSession(state) {
+        const session={autoplay:true,autoConfirm:globalThis.WMOFSeasonalTheme?.theme==='christmas'&&state.source==='new-trip'&&state.startsTripOnConfirm&&state.mode==='duration'};
+        if(session.autoConfirm)session.onFinalNote=()=>{
+            if(numberPadState!==state||state.audioSequenceSession!==session||!numberPadDialog?.open||!numberPadValueValid()||numberPadConfirm.disabled)return;
+            session.finishing=true;
+            void globalThis.WMOFActions.confirmNumberPad().catch(error=>console.error('Automatic trip start failed:',error));
+        };
+        return session;
+    }
+
+    function resetNewTripKeypadSequence() {
+        if(globalThis.WMOFSeasonalTheme?.theme!=='christmas'||numberPadState?.source!=='new-trip'||!numberPadState.startsTripOnConfirm)return;
+        stopAllNumberPadAudio();
+        numberPadState.audioSequenceSession=createNumberPadAudioSession(numberPadState);
+    }
+
     function startNumberPadAmbientTone() {
         if(numberPadState){
             globalThis.WMOFHalloweenAudio?.stopSequence?.(numberPadState.audioSequenceSession);
-            numberPadState.audioSequenceSession={autoplay:true};
+            numberPadState.audioSequenceSession=createNumberPadAudioSession(numberPadState);
         }
         void globalThis.WMOFWindowAudio?.open('numberpad',{source:numberPadState?.source});
     }
@@ -17404,6 +17443,7 @@
 
     function clearNumberPadPendingValue() {
         if(!numberPadState)return;
+        resetNewTripKeypadSequence();
         const state=numberPadState;
         if(state.mode==='absolute'){
             const empty=getAbsolutePadInitial(undefined,state.tripDefaults?.creationDate);
@@ -17415,6 +17455,7 @@
 
     function resetNumberPadPendingValue() {
         if (!numberPadState) return;
+        resetNewTripKeypadSequence();
         if (globalThis.WMOFHalloweenAudio?.isActive()) {
             stopNumberPadAmbientTone();
             globalThis.WMOFHalloweenAudio.resetSequence();
@@ -18191,6 +18232,7 @@
 
     async function startTripDraft() {
         const draft = tripDraft;
+        const deferSync = Boolean(numberPadState?.audioSequenceSession?.finishing);
         if (draft?.deferred) return false;
 
         if (
@@ -18225,7 +18267,7 @@
         clockTimer.autoRestartTripAfterLateBreak =
             draft.lateBreakBehavior === "autoRestartTrip";
 
-        if (draft.syncGoals) {
+        if (draft.syncGoals && !deferSync) {
             const calendar = await resolveTripLogCalendar();
             const window = CalendarRange.tripWindow(calendar);
             try { await updateTripTotals(window); }
@@ -18257,6 +18299,7 @@
                 : new Date();
             await clockTimer.prepareTrip({
                 timeout: 5000,
+                deferSync,
                 at: preparedAt
             });
             if (tripDraft !== draft) {
@@ -18267,6 +18310,7 @@
         }
 
         await clockTimer.start({
+            deferSync,
             standardTimeMilliseconds,
             creationDate: draft.creationDate,
             nonProduction: draft.nonProduction === true,
@@ -20456,6 +20500,7 @@
     });
 
     clockTimer.addEventListener("networkStatusChanged", () => {
+        if (clockTimer.networkStatus === "offline") tripRecoveryNextAttempt=Date.now();
         renderSyncGoalsState();
 
         setSyncAnnouncementBaseline();
@@ -20476,6 +20521,10 @@
         }
         syncNetworkStatusUI({ login: loginPending });
         queueSummaryRefresh();
+    });
+    clockTimer.addEventListener("authenticationRequiredChanged", () => {
+        tripRecoveryNextAttempt=Date.now();
+        if (clockTimer.authenticationRequired) queueMicrotask(() => void retryTemporaryTripChanges());
     });
 
     clockTimer.addEventListener("tripLoaded", () => setTripControlState(!["ready","stopped"].includes(clockTimer.status)));
@@ -21076,7 +21125,10 @@
             const text = typeof part === "object" ? part?.text : part;
             if (!String(text || "").trim() || !audio?.speak) return;
             components.push({ phase: part?.phase || (index === 0 ? "summary" : "details"), delayMs: output.speechDelayMs,
-                play: () => speakSemanticAndWait(audio, text, { ...output, ...options, ...(part?.options || {}) }, () => !audioCanceled && (!guard || guard() !== false)) });
+                play: async () => {
+                    if(index===0&&songName===null&&speechStart.anchor==='start')await waitForAnnouncementDelay(Math.max(0,Number(speechStart.paddingMs)||0));
+                    return speakSemanticAndWait(audio, text, { ...output, ...options, ...(part?.options || {}) }, () => !audioCanceled && (!guard || guard() !== false));
+                } });
         });
         return components;
     }
@@ -22046,7 +22098,7 @@
 
         return runSemanticAnnouncement(
             "trip-started",
-            announcementComponents(audio, "trip-started", chime.perform, parts, output, speechGuard),
+            announcementComponents(audio, announcementSongName("trip-started"), chime.perform, parts, output, speechGuard),
             {
                 exclusive:
                     announcementSpeechIgnoresMaster(
@@ -22894,6 +22946,7 @@
     let layoutSettingsLoad = 0;
     function onConnected(event) {
         populateProfile(event.detail?.user);
+        syncConnectionUI(clockTimer.connected);
         void globalThis.SpeechMenu?.setRecognitionAuthenticated?.(true);
         const account=globalThis.WMOFAccountSettings,owner=Number(event.detail?.user?.id);
         if(account&&owner&&(!account.loaded||account.owner!==owner)){
@@ -22932,6 +22985,7 @@
     }
 
     function onDisconnected(event) {
+        syncConnectionUI(clockTimer.connected);
         if (event.detail?.source === "disconnect") {
             void globalThis.SpeechMenu?.setRecognitionAuthenticated?.(false);
             if (speechTrainingActive) {
@@ -26100,6 +26154,7 @@
                         result.user
                     );
                     loginConfirmedThisLoad = true;
+                    tripRecoverySyncBlocked = undefined;
 
                     for (
                         let index =
@@ -26983,7 +27038,7 @@
                     if (numberPadState) {
                         numberPadState
                             .persistence =
-                            "offline";
+                            normalizedConnectionStatus();
 
                         refreshNumberPad();
                     }

@@ -6,12 +6,13 @@ const window = new Window({url: 'https://clock.example/'});
 Object.assign(globalThis, {document: window.document, location: window.location, CustomEvent: window.CustomEvent, EventTarget: window.EventTarget, Event: window.Event});
 const tick = () => new Promise(setImmediate);
 class WorkerStub extends EventTarget {
-    values = new Map(); messages = []; fail = false;
+    values = new Map(); messages = []; fail = false; failEntries = false;
     postMessage(data) {
         this.messages.push(data);
         setImmediate(() => {
             let result, error;
-            if (data.operation === 'entries') result = [...this.values];
+            if (data.operation === 'entries' && this.failEntries) error = 'Database open failed: disk full';
+            else if (data.operation === 'entries') result = [...this.values];
             else if (data.operation === 'check') result = {accepted: !this.fail, reason: 'Storage check rejected'};
             else if (this.fail) error = 'Disk write failed';
             else if (data.operation === 'batch') for (const [key, value] of data.value) this.values.set(key, structuredClone(value));
@@ -117,4 +118,19 @@ worker.fail=false;
 assert.equal(await store.setRecoveryItem('completed-trips',store.peek('completed-trips')),true,'recovery can checkpoint once storage returns');
 assert.deepEqual(worker.values.get('completed-trips'),[{id:1}]);
 console.log('PASS recovery checkpoint memory fallback and later durable retry without transaction rollback');
+const openingWorker=new WorkerStub();openingWorker.failEntries=true;openingWorker.values.set('existing-trip',{id:17});
+const reopeningStore=new AsyncPersistence({worker:openingWorker});
+await assert.rejects(reopeningStore.ready,/disk full/);
+await assert.rejects(reopeningStore.getItem('existing-trip'),/disk full/);
+openingWorker.failEntries=false;
+assert.deepEqual(await reopeningStore.getItem('existing-trip'),{id:17},'database initialization retries and recovers existing data');
+await reopeningStore.setItem('later-trip',{id:18});assert.deepEqual(openingWorker.values.get('later-trip'),{id:18});
+console.log('PASS failed database opening retries without reload and retains previously saved records');
+const legacyWorker=new WorkerStub();legacyWorker.values.set('saved-recovery',[{id:19}]);
+const legacyStore=new AsyncPersistence({worker:legacyWorker});await legacyStore.ready;legacyWorker.fail=true;
+const legacySource={length:1,key:()=> 'wmof.legacy',getItem:()=> 'retained',removeItem(){}};
+await assert.rejects(legacyStore.initializeLegacy(legacySource));
+assert.deepEqual(await legacyStore.getItem('saved-recovery'),[{id:19}],'failed preference migration cannot block an already-readable recovery queue');
+legacyWorker.fail=false;await legacyStore.ready;assert.equal(legacyWorker.values.get('wmof.legacy'),'retained','legacy migration retries once storage returns');
+console.log('PASS failed legacy migration does not poison recovery reads and retries without losing legacy data');
 await window.happyDOM.close();

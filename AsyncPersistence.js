@@ -5,7 +5,7 @@
     workerURL.search = new URL(scriptURL).search;
     class AsyncPersistence extends EventTarget {
         #worker; #requests = new Map(); #nextId = 0; #cache = new Map(); #queue = Promise.resolve();
-        #ready; #legacyReady; #failure;
+        #ready; #legacyReady; #legacyStorage; #failure; #initializationFailed = false;
         constructor({worker = new Worker(workerURL)} = {}) {
             super(); this.#worker = worker;
             worker.addEventListener("message", ({data}) => {
@@ -22,11 +22,17 @@
                 for (const request of this.#requests.values()) {globalThis.WMOFCoordinator?.endEvent(request.event, "failed", this.#failure);request.reject(this.#failure);}
                 this.#requests.clear();
             });
-            this.#ready = this.#request("entries").then(entries => {
-                for (const [key, value] of entries) this.#cache.set(key, value);
-            });
-            this.#ready.catch(() => {});
+            this.#loadEntries();
         }
+        #loadEntries() {
+            this.#initializationFailed = false;
+            this.#ready = this.#request("entries").then(entries => {
+                for (const [key, value] of entries) if (!this.#cache.has(key)) this.#cache.set(key, value);
+            }).catch(error => {this.#initializationFailed = true; throw error;});
+            this.#ready.catch(() => {});
+            return this.#ready;
+        }
+        #ensureReady() {return this.#initializationFailed ? this.#loadEntries() : this.#ready;}
         #request(operation, key, value) {
             if (this.#failure) return Promise.reject(this.#failure);
             const id = ++this.#nextId;
@@ -38,10 +44,10 @@
                 catch (error) {this.#requests.delete(id); coordinator?.endEvent(event, "failed", error); reject(error);}
             });
         }
-        get ready() {return this.#legacyReady || this.#ready;}
+        get ready() {return this.#ensureReady().then(() => this.#legacyReady || (this.#legacyStorage ? this.initializeLegacy(this.#legacyStorage) : undefined));}
         // This is an in-memory view; it never reads persistent storage.
         peek(key) {return this.#cache.get(key) ?? null;}
-        async getItem(key) {await this.ready; return this.peek(key);}
+        async getItem(key) {await this.#ensureReady();if(!this.#cache.has(key))await this.ready;return this.peek(key);}
         setItem(key, value) {
             const previous = this.peek(key);
             const undo = () => previous === null ? this.#cache.delete(key) : this.#cache.set(key, previous);
@@ -58,7 +64,7 @@
             const snapshot = structuredClone(value);
             const work = this.#queue.then(async () => {
                 let persisted = false;
-                try {await this.#ready; await this.#request("batch", undefined, [[key, snapshot]]); persisted = true;}
+                try {await this.#ensureReady(); await this.#request("batch", undefined, [[key, snapshot]]); persisted = true;}
                 catch {}
                 this.#cache.set(key, snapshot);
                 return persisted;
@@ -69,7 +75,7 @@
         commit(entries, signal) {
 
             const work = this.#queue.then(async () => {
-                await this.#ready;
+                await this.#ensureReady();
                 if (signal?.aborted) throw new DOMException("The state change was cancelled.", "AbortError");
                 const persist = () => this.#request("batch", undefined, entries);
                 if (globalThis.WMOFStateTransactions?.active) await globalThis.WMOFStateTransactions.retry(persist, {signal});
@@ -82,15 +88,20 @@
         }
         async removeItem(key) {
             const work = this.#queue.then(async () => {
-                await this.#ready; await this.#request("delete", key); this.#cache.delete(key);
+                await this.#ensureReady(); await this.#request("delete", key); this.#cache.delete(key);
             });
             this.#queue = work.catch(() => {}); return work;
         }
         initializeLegacy(storage) {
-            return this.#legacyReady ??= this.#importLegacy(storage);
+            this.#legacyStorage = storage;
+            if (!this.#legacyReady) {
+                const work = this.#legacyReady = this.#importLegacy(storage);
+                work.catch(() => {if (this.#legacyReady === work) this.#legacyReady = undefined;});
+            }
+            return this.#legacyReady;
         }
         async #importLegacy(storage) {
-            await this.#ready;
+            await this.#ensureReady();
             const pause = () => new Promise(resolve => setTimeout(resolve, 0));
             // Legacy Web Storage can only be read on the window thread. Import it
             // once, between tasks, before interactive command handling starts.

@@ -49,3 +49,23 @@ for(const bpm of [60,80,120,200]){
  assert.equal(f.token.bpm,undefined,'Down approval remains positional');assert.equal(f.sources.length,6);
 }
 console.log('PASS score-aware tap tempo, automatic complete phrase, no duplicates/loops, close/theme cancellation and Down exception');
+{
+ const f=setup();let confirmed=0;f.token.autoConfirm=true;
+ f.token.onFinalNote=()=>{confirmed++;f.token.finishing=true;f.api.stopSequence(f.token);};
+ for(const t of [0,.1875,.375])await f.press(t);await f.drain();
+ assert.equal(f.sources.length,score.reduce((n,e)=>n+e.notes.length,0)+5,'new trips add exactly five following woodwind notes');
+ assert.deepEqual(windows.windows.numberpad.controls.press.sequence.tripEnding.events,read('docs/christmas-keypad-score.json').tripEnding.events.map(e=>e.notes));
+ const finalTime=(8-.5)*.75,callback=[...f.timers.values()].find(t=>Math.abs(t.ms-(finalTime-.375)*1000)<.01);
+ assert(callback,'final note schedules one confirmation');assert.equal(confirmed,0);
+ f.context.currentTime=finalTime;callback.fn();assert.equal(confirmed,1);
+ assert.equal(f.sources.at(-1).stops.length,1,'automatic close preserves the final note natural release');
+ callback.fn();assert.equal(confirmed,1,'final note confirms at most once');
+}
+{
+ const f=setup();f.token.autoConfirm=true;f.token.onFinalNote=()=>{throw Error('Canceled sequence must not confirm');};
+ for(const t of [0,.1875,.375])await f.press(t);await f.drain();
+ const finalTime=(8-.5)*.75,callback=[...f.timers.values()].find(t=>Math.abs(t.ms-(finalTime-.375)*1000)<.01);
+ f.api.stopSequence(f.token);f.context.currentTime=finalTime;callback.fn();
+ assert(![...f.timers.values()].includes(callback),'Clear/Reset cancellation removes the pending finish timer');
+}
+console.log('PASS five-note new-trip ending, one final-note confirmation, natural tail and cancellation');

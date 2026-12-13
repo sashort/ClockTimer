@@ -35,7 +35,7 @@
         if(context){
             const urls=new Set(),mix=d.touchtones;
             for(const [row,notes] of mix.rows.entries())for(const [column,note]of notes.entries())for(const layer of mix.layers||[])urls.add(layerVoice(d,layer,note,row,column).sample.url);
-            for(const chord of mix.sequence?.events||[])for(const note of chord)for(const layer of mix.sequence.layers||[])urls.add(layerVoice(d,layer,note,0,0).sample.url);
+            for(const chord of [...(mix.sequence?.events||[]),...(mix.sequence?.tripEnding?.events||[])])for(const note of chord)for(const layer of mix.sequence.layers||[])urls.add(layerVoice(d,layer,note,0,0).sample.url);
             await Promise.all([...urls].map(url=>sampleBuffer(context,url)));
         }
         return d;
@@ -44,7 +44,8 @@
     function resetSequence(){if(lastState){lastState.index=0;lastState.releasedAt=-Infinity;}}
     function stopSequence(session){
         if(!session)return;session.closed=true;
-        for(const entry of sequenceSessions.get(session)?.voices||[])entry.releaseAudioNodes?.('pad-closed');
+        clearTimeout(sequenceSessions.get(session)?.finishTimer);
+        for(const entry of sequenceSessions.get(session)?.voices||[])if(!(session.finishing&&entry.finalSequenceNote))entry.releaseAudioNodes?.('pad-closed');
         sequenceOwners.delete(session);
     }
     // Tap intervals correspond to the score's unequal beat spacing, rather
@@ -67,7 +68,12 @@
         const owner=generation,d=await data();if(owner!==generation||d.theme!==currentTheme())return;
         if(keypadSession?.closed)return;
         const s=state(context),mix={...d.touchtones,releaseSeconds:d.instruments[d.touchtones.instrument].envelope.release};
-        const sequence=mix.sequence&&!mix.sequence.excludedSources?.includes(source)?mix.sequence:null;
+        let sequence=mix.sequence&&!mix.sequence.excludedSources?.includes(source)?mix.sequence:null;
+        if(sequence?.tripEnding&&keypadSession?.autoConfirm){
+            const ending=sequence.tripEnding;
+            const durations=sequence.beats.map((b,i)=>(sequence.beats[i+1]??sequence.endBeat)-b).concat(ending.beats.map((b,i)=>(ending.beats[i+1]??ending.endBeat)-b));
+            sequence={...sequence,events:[...sequence.events,...ending.events],beats:[...sequence.beats,...ending.beats],durations,endBeat:ending.endBeat};
+        }
         if(sequence&&control&&!sequence.controls.includes(control))return;
         const row=[697,770,852,941].indexOf(frequencies[0]),column=[1209,1336,1477].indexOf(frequencies[1]);
         if(row<0||column<0)throw Error('Unknown keypad position');
@@ -95,7 +101,7 @@
                             const autoEntry={nodes:new Set()};cursor.voices.add(autoEntry);
                             await touchtones(context,destination,frequencies,volume,autoEntry,{source,keypadSession,control,
                                 playback:{index:i,at:anchor+shift+(sequence.beats[i]-sequence.beats[anchorIndex])*seconds,
-                                    duration:Math.max(.06,((sequence.beats[i+1]??sequence.endBeat)-sequence.beats[i])*seconds*.85)}});
+                                    duration:Math.max(.06,(sequence.durations?.[i]??((sequence.beats[i+1]??sequence.endBeat)-sequence.beats[i]))*seconds*.85)}});
                         }
                     }).catch(error=>{stopSequence(keypadSession);console.error('Keypad melody failed:',error);});
                 }
@@ -145,6 +151,17 @@
             s.releasedAt=context.currentTime;forget();
         };
         if(playback){
+            if(playback.index===sequence.events.length-1 && keypadSession?.onFinalNote){
+                entry.finalSequenceNote=true;
+                const cursor=sequenceSessions.get(keypadSession);
+                const finish=()=>{
+                    if(keypadSession.closed||owner!==generation||cursor.finalNotified)return;
+                    const remaining=(at-context.currentTime)*1000;
+                    if(remaining>4){cursor.finishTimer=setTimeout(finish,remaining);return;}
+                    cursor.finalNotified=true;keypadSession.onFinalNote();
+                };
+                cursor.finishTimer=setTimeout(finish,Math.max(0,at-context.currentTime)*1000);
+            }
             const releaseAt=at+playback.duration,end=releaseAt+mix.releaseSeconds;
             output.gain.setValueAtTime(Math.max(0,Math.min(1,volume))*(mix.gain??1),releaseAt);
             output.gain.linearRampToValueAtTime(0,end);

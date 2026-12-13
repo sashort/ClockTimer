@@ -30,8 +30,7 @@ arrangements render to immutable WAVs at 0.8×, 1× and 1.2×. Their runtime pro
 window phases and language-independent event references live in
 `api/audio/themes/christmas/`. Omitted window/button phases remain silent.
 
-- Trip Start (including Early/Late): three recorded sleigh-bell shakes.
-  Speech starts with the third shake; the recording tails finish naturally.
+- Trip Start (including Early/Late): no separate chime. The keypad ending supplies the musical transition for automatic starts; speech begins 250 ms afterward, plus the ordinary speech margin. The three-shake recording remains available for numberpad openings.
 - Resume (including Early/Automatic): approved three-note tubular phrase; the
   final bell's dominant resonance is tuned about 35 cents to align with a strong
   ringing overtone of the first bell. Speech starts with the final main note.
@@ -108,8 +107,7 @@ The active sleigh team drifts gently sideways and vertically; staggered reindeer
 bounds and a slower sleigh float preserve independent entry/exit transitions.
 Reduced motion suppresses flight and limb animation.
 
-The approved warm ensemble recording opens Christmas Standard Time and Scheduled
-Start numberpads, including their Trip Editor fields. It preserves
+The approved warm ensemble recording opens Christmas trip Standard Time numberpads, including new-trip duration entry and Trip Editor fields. Scheduled Start uses the three-shake opening. It preserves
 its medium held ending, prominent muted brass and woodblock triplets, reduced
 upper woodwinds, stronger lower strings/bass, and light room ambience. It is a
 fixed authored WAV; key presses remain dynamic sampled glockenspiel. Down Time
@@ -121,8 +119,10 @@ natural tails after close. The approved audio hash and sample provenance are in
 
 ## Numberpad opening and key updates
 
-Standard Time and Scheduled Start numberpads use the approved ensemble, configured by `openingBySource`, including new-trip entry and existing-trip edits. All other Christmas numberpads use the three-shake cue. Window audio retains the editor source during a theme change.
+Trip Standard Time numberpads use the approved ensemble, configured by `openingBySource`, including new-trip entry and existing-trip edits. Scheduled Start uses three short sleigh-bell shakes. All other Christmas numberpads use the three-shake cue. Window audio retains the editor source during a theme change.
 
-Christmas numberpads play the approved 20-event Sugar Plum opening sequence from `controls.press.sequence`, including complete celesta chords. The first three to five accepted numeric or AM/PM presses establish the tempo by matching the score's unequal beat spacing. Stable taps start automatic playback after three presses; less consistent taps use up to five and a median estimate bounded to 40–240 BPM. The remaining events are scheduled on the Web Audio clock, complete once, and do not loop. Further input does not duplicate notes or restart the phrase. A new pad starts a new sequence. OK, Cancel, closing, switching to voice, or changing themes releases/cancels remaining voices. Clear/Reset stays silent and does not interrupt the phrase. These remain dynamic sampled glockenspiel voices, with chord gain divided by the square root of its note count and no sleigh layer. Down Time approval pads retain the positional glockenspiel/sleigh mapping through `excludedSources`.
+Christmas numberpads play the approved 20-event Sugar Plum opening sequence from `controls.press.sequence`, including complete celesta chords. The first three to five accepted numeric or AM/PM presses establish the tempo by matching the score's unequal beat spacing. Stable taps start automatic playback after three presses; less consistent taps use up to five and a median estimate bounded to 40–240 BPM. The remaining events are scheduled on the Web Audio clock, complete once, and do not loop. Further input does not duplicate notes or restart the phrase. A new pad starts a new sequence. OK, Cancel, closing, switching to voice, or changing themes releases/cancels remaining voices. Clear/Reset stays silent. During new-trip duration entry it cancels the old audio and finish callback, then rearms a fresh sequence from the first tap; other fields retain their previous sequence behavior. These remain dynamic sampled glockenspiel voices, with chord gain divided by the square root of its note count and no sleigh layer. Down Time approval pads retain the positional glockenspiel/sleigh mapping through `excludedSources`.
 
 `docs/christmas-keypad-score.json` records the engraved/MusicXML/MIDI cross-check, including the corrected F-natural in bar 6. All 20 chord groups and their score onsets agree with the independent MIDI after the celesta octave offset. Those onsets are mirrored in the theme's `sequence.beats`, with `endBeat` defining the final release. Tempo/session state is transient and needs no browser storage. `tests/christmas-keypad-tempo.mjs` verifies timing, cancellation and exceptions; the browser cue test renders the full automatic phrase with real glockenspiel samples.
+
+For new-trip duration entry only, `tripEnding` appends the next woodwind's first five notes (bass clarinet, bars 8–9, E3–D3–C3–B2–Bb2 concert pitch). The existing 20 celesta chord events retain their full releases. On the final added note, a valid value uses the existing confirmation action, starts the trip locally and closes the pad. Preparation/upload runs in the background so slow network requests cannot delay this musical handoff. Invalid values and disabled early-Down starts leave the pad open. Old callbacks cannot confirm after Clear/Reset, Cancel, voice switching or a theme change. The final note rings out naturally beneath the running-trip UI.

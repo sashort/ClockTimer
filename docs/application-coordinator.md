@@ -145,3 +145,13 @@ The app regression delays the stop response, verifies visible disabled controls,
 attempts duplicate input, dismisses the completed summary, and cancels a speech
 operation after the server acknowledges its trip end. Both CI and the Lightsail
 deployment gate run these checks alongside storage/clock and Vosk regressions.
+
+## Connection and local storage recovery
+
+`ClockTimer.networkStatus` describes API reachability, separately from `connected` (an authenticated session) and `authenticationRequired`. A local database error, HTTP 401, invalid CSRF token or reachable server rejection must not display an offline cloud. Failed transport and unresponsive API requests mark the API offline; requests have a 15-second deadline.
+
+After a signed-in tab loses contact, Order Filler retries every 15 seconds even with no pending trips. The browser online event and a manual cloud press can also retry. Overlapping session probes coalesce. A surviving cookie session obtains a current CSRF token and syncs queued work. A confirmed 401 pauses for login; invalid CSRF alone refreshes the cookie session without prompting. Explicit logout/account changes invalidate stale requests, so late replies cannot reconnect the old identity. Interaction locks delay background work rather than terminating recovery.
+
+Permanent command rejections pause automatic resubmission, retain the queue and show the server error with an explicit Retry control. Storage initialization and legacy migration can retry after failure without reloading. Failure to read a recovery queue does not prevent online actions, and the unread queue is never overwritten; it is merged and uploaded when reading succeeds. Queue ownership and idempotency tokens continue to isolate accounts and prevent duplicate uploads. Memory-only warnings describe durability rather than network status.
+
+Focused checks: `tests/automatic-reconnect-browser.cjs`, `tests/storage-open-failure-browser.cjs`, `tests/async-persistence.mjs`, `tests/offline-trip-buffer.mjs` and the existing offline handoff/recovery browser tests.

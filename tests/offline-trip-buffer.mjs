@@ -176,6 +176,9 @@ assert.equal(c.status,'ready');assert.equal(c.hasTemporaryTripChanges,true);
 await c.prepareTrip();await c.start({standardTimeMilliseconds:1800000});
 assert.equal(c.temporaryTripAction.previousTripUnsaved,true);
 const countsBeforeRecovery={trips:trips.size,events:events.size};
+storage.fail=false;assert.equal(await c.resumeConnection(),false);
+assert.equal((await storage.getItem(storageKey)).length,1,'free disk space checkpoints completed work even while the network stays offline');
+storage.fail=true;
 offline=false;await c.connect('test','test');
 assert.equal(c.hasTemporaryTripChanges,false,'server acknowledgements remove the warning even while the disk remains full');
 assert.equal(trips.size,countsBeforeRecovery.trips+1,'the next trip gets a separate server identity');
@@ -183,4 +186,48 @@ assert.equal(events.size,countsBeforeRecovery.events+2,'old stop and new start u
 await c.retryTemporaryTripChanges();assert.equal(events.size,countsBeforeRecovery.events+2);
 storage.fail=false;
 console.log('PASS memory-only completion, immediate next trip, upload despite full disk, distinct identities and idempotent retry');
+offline=true;window.__testTime+=60000;await c.stop();await c.resetCompletedTrip();
+const unreadQueue=await storage.getItem(storageKey);assert.equal(unreadQueue.length,1);
+c.remove();let readBlocked=true;const readStorage=storage.getItem.bind(storage);
+storage.getItem=async key=>{if(readBlocked)throw Object.assign(new Error('Full disk opening database'),{name:'QuotaExceededError'});return readStorage(key);};
+storage.fail=true;offline=false;c=clock();await c.connect('test','test');
+assert.equal(c.networkStatus,'online');assert.equal(c.hasUnreadTripRecovery,true);
+await c.start({standardTimeMilliseconds:1200000});window.__testTime+=60000;await c.stop();await c.resetCompletedTrip();
+assert.deepEqual(storage.peek(storageKey),unreadQueue,'online actions never overwrite an unreadable pre-existing recovery queue');
+const beforeUnreadRecovery=trips.size;readBlocked=false;storage.fail=false;
+await c.retryTemporaryTripChanges();assert.equal(c.hasUnreadTripRecovery,false);
+assert.equal(trips.size,beforeUnreadRecovery,'the saved trip keeps its original server identity');
+assert.equal((await readStorage(storageKey)).length,0,'recovered queue is uploaded and removed once');
+console.log('PASS unreadable recovery queue cannot prevent online login/start/end or be overwritten, and recovers without reload');
+offline=true;try{await c.calculateTripTotals('2026-09-18T00:00:00Z','2026-09-19T00:00:00Z');}catch{}
+offline=false;let releaseSession,sessionCalls=0;const originalFetch=window.fetch;
+window.fetch=async(url,options={})=>{
+ if(new URL(url,'https://clock.example').pathname.endsWith('/users/')&&(!options.method||options.method==='GET')){sessionCalls++;await new Promise(resolve=>releaseSession=resolve);}
+ return originalFetch(url,options);
+};
+const pendingResume=c.resumeConnection({sync:false}),sameResume=c.resumeConnection({sync:false});
+await new Promise(setImmediate);assert.equal(sessionCalls,1,'concurrent reconnects share one session probe');
+await c.disconnect();releaseSession();assert.deepEqual(await Promise.all([pendingResume,sameResume]),[false,false]);
+assert.equal(c.connected,false,'a late session response cannot undo explicit logout');
+window.fetch=originalFetch;await c.connect('test','test');assert.equal(c.networkStatus,'online');
+console.log('PASS overlapping reconnects coalesce and stale session replies cannot relogin after logout');
+offline=true;try{await c.calculateTripTotals('2026-09-18T00:00:00Z','2026-09-19T00:00:00Z');}catch{}
+offline=false;const normalTimeout=window.setTimeout;
+window.setTimeout=(fn,ms,...args)=>normalTimeout.call(window,fn,ms===15000?20:ms,...args);
+window.fetch=(url,options={})=>new URL(url,'https://clock.example').pathname.endsWith('/users/')
+ ? new Promise((resolve,reject)=>options.signal.addEventListener('abort',()=>reject(options.signal.reason),{once:true}))
+ : originalFetch(url,options);
+assert.equal(await c.resumeConnection(),false,'unresponsive session probe has a deadline');
+assert.equal(c.networkStatus,'offline');assert.equal(c.authenticationRequired,false,'timeout is not evidence of expired credentials');
+window.fetch=originalFetch;window.setTimeout=normalTimeout;
+assert.equal(await c.resumeConnection(),true,'a timed-out attempt does not poison the next retry');
+console.log('PASS bounded session probes time out without asking for login and can retry successfully');
+offline=true;try{await c.calculateTripTotals('2026-09-18T00:00:00Z','2026-09-19T00:00:00Z');}catch{}
+offline=false;userId=999;assert.equal(await c.resumeConnection(),false,'a different cookie identity cannot silently take over the old account');
+assert.equal(c.networkStatus,'online');assert.equal(c.authenticationRequired,true);
+userId=2;await c.connect('test','test');assert.equal(c.authenticationRequired,false);
+console.log('PASS automatic session recovery rejects an account identity change while retaining connectivity');
+window.fetch=async()=>{throw Object.assign(new Error('Local storage quota exceeded'),{name:'QuotaExceededError'});};
+await assert.rejects(c.calculateTripTotals('2026-09-18T00:00:00Z','2026-09-19T00:00:00Z'),{name:'QuotaExceededError'});
+assert.equal(c.networkStatus,'online','a local resource exception cannot become a transport outage');window.fetch=originalFetch;
 window.happyDOM.abort();

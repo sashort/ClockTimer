@@ -163,6 +163,7 @@
         #completedTripsRestored = false;
         #completedTripSyncPromise;
         #completedTripsReady = Promise.resolve();
+        #completedTripsReadPending = false;
         #tripEditorBatch = false;
         #stateTransactionSignal;
         #stateTransaction;
@@ -175,6 +176,11 @@
 
         #csrfToken;
         #authenticationRequired = false;
+        #apiReachable = true;
+        #resumeConnectionPromise;
+        #sessionGeneration = 0;
+        #resumeController;
+        #deferMutationSync = false;
 
         #apiBase =
             "api";
@@ -3181,11 +3187,13 @@
         }
 
         #setConnected(csrfToken, detail = {}) {
-            this.#authenticationRequired = false;
+            const neededAuthentication = this.#authenticationRequired;
             this.#tripStorageVersion = Number(detail.tripStorageVersion) === 2 ? 2 : 1;
             if (detail.user?.id !== undefined) this.#syncUserId = detail.user.id;
             const previousNetworkStatus =
                 this.networkStatus;
+            this.#authenticationRequired = false;
+            this.#apiReachable = true;
 
             const wasConnected =
                 this.#connectionState ===
@@ -3219,6 +3227,13 @@
                     detail
                 );
             }
+            if (neededAuthentication) this.#emitClockTimerEvent("authenticationRequiredChanged", {required:false});
+        }
+
+        #setAPIReachable(reachable, detail = {}) {
+            const previousValue = this.networkStatus;
+            this.#apiReachable = reachable;
+            if (previousValue !== this.networkStatus) this.#emitClockTimerEvent("networkStatusChanged", {...detail,previousValue,value:this.networkStatus});
         }
 
         #connectionFailed(source, error) {
@@ -3235,10 +3250,13 @@
         }
 
         #setOffline(detail = {}) {
+            const neededAuthentication = this.#authenticationRequired;
             if (detail.reason === "unauthorized") this.#authenticationRequired = true;
             if (this.#pendingTripEvents.some(event => !event.synced)) this.#temporaryTripChangesPending = true;
             const previousNetworkStatus =
                 this.networkStatus;
+            if (detail.reason === "unavailable") this.#apiReachable = false;
+            else if (["unauthorized", "invalid-csrf"].includes(detail.reason)) this.#apiReachable = true;
 
             const wasConnected =
                 this.#connectionState ===
@@ -3280,6 +3298,7 @@
                     detail
                 );
             }
+            if (neededAuthentication !== this.#authenticationRequired) this.#emitClockTimerEvent("authenticationRequiredChanged", {required:this.#authenticationRequired});
         }
 
         #apiURL(endpoint, query) {
@@ -3313,14 +3332,19 @@
         }
 
         async #fetchRequest(url, options = {}) {
-            return fetch(url, options)
+            const controller = new AbortController();
+            const abort = () => controller.abort(options.signal?.reason);
+            options.signal?.addEventListener("abort", abort, {once:true});
+            if (options.signal?.aborted) abort();
+            const timeout = setTimeout(() => controller.abort(new DOMException("The API request timed out.", "TimeoutError")), 15000);
+            return Promise.resolve().then(() => fetch(url, {...options, signal:controller.signal}))
                 .then(
                     async response => ({
                         response,
                         body:
                             await response
                                 .json()
-                                .catch(() => ({}))
+                                .catch(error => {if (controller.signal.aborted) throw controller.signal.reason || error; return {};})
                     })
                 )
                 .catch(
@@ -3328,17 +3352,17 @@
                         response: undefined,
                         body: {
                             error:
-                                cause?.name === "AbortError"
+                                options.signal?.aborted
                                     ? "aborted"
                                     : "fetch_failed",
                             message:
-                                cause?.name === "AbortError"
+                                options.signal?.aborted
                                     ? "The request was aborted."
                                     : "The API is unavailable."
                         },
                         cause
                     })
-                );
+                ).finally(() => {clearTimeout(timeout);options.signal?.removeEventListener("abort", abort);});
         }
 
         #offsetStorageCommand(endpoint, input) {
@@ -3375,6 +3399,7 @@
         }
 
         async #apiRequest(endpoint, { method = "GET", body, csrf = false, query, signal } = {}) {
+            const sessionGeneration = this.#sessionGeneration;
             if (this.#observerOnly) throw new Error("An observer timer cannot access persistence.");
             if(endpoint==="trips" && method==="GET") query={...query,includePendingDownTime:String(this.#includePendingDownTime)};
             if (this.#tripStorageVersion === 2 && body && ["trips","trip-events"].includes(endpoint) && !/^(GET|HEAD|DELETE)$/i.test(method)) body=this.#offsetStorageCommand(endpoint,body);
@@ -3392,7 +3417,7 @@
                     throw error;
                 }
             }
-            if (signal?.aborted) throw new DOMException("The state change was cancelled.", "AbortError");
+            if (signal?.aborted || sessionGeneration !== this.#sessionGeneration) throw new DOMException("The state change was cancelled.", "AbortError");
             const headers = { "Accept": "application/json" };
             const multipart=typeof FormData!=="undefined"&&body instanceof FormData;
             if (body !== undefined&&!multipart) {
@@ -3430,11 +3455,13 @@
 
             const response =
                 result.response;
+            if (sessionGeneration !== this.#sessionGeneration) throw new DOMException("The account changed.", "AbortError");
 
             const data =
                 result.body || {};
 
             if (!response) {
+                if (["QuotaExceededError", "SecurityError", "DataCloneError"].includes(result.cause?.name)) throw result.cause;
                 if (data.error === "aborted") {
                     throw result.cause ??
                         new DOMException(
@@ -3468,6 +3495,8 @@
                 const error = new Error(
                     data.message || `API request failed (${response.status}).`
                 );
+                error.status = response.status;
+                error.clockTimerSyncRejected = (mutation || endpoint === "command-check") && response.status>=400 && response.status<500 && ![401,408,425,429].includes(response.status) && data.error!=="invalid_csrf";
                 if (response.status === 401 || data.error === "invalid_csrf") {
                     this.#setOffline({
                         source: "api",
@@ -3478,8 +3507,10 @@
                     });
                     error.clockTimerOffline = true;
                 }
+                else this.#setAPIReachable(true, {source:"api"});
                 throw error;
             }
+            this.#setAPIReachable(true, {source:"api"});
             if (mutation) {
                 coordinator?.finishWrite(write, "acknowledged");
                 coordinator?.acknowledge(transaction, {endpoint, method, event: body?.event, tripId: body?.tripId});
@@ -3488,10 +3519,12 @@
         }
 
         async #resumeSession() {
+            const generation = this.#sessionGeneration;
+            const controller = this.#resumeController = new AbortController();
             try {
                 const data =
                     await this.#apiRequest(
-                        "users"
+                        "users", {signal:controller.signal}
                     );
 
                 if (
@@ -3501,6 +3534,12 @@
                     throw new Error(
                         "The API did not return a CSRF token."
                     );
+                }
+
+                if(this.#syncUserId!==undefined&&data.user?.id!==undefined&&String(data.user.id)!==String(this.#syncUserId)){
+                    this.#setOffline({source:"resume",reason:"unauthorized"});
+                    this.#connectionFailed("resume",new Error("The server session belongs to a different account. Sign in to the original account to sync its trip."));
+                    return false;
                 }
 
                 this.#setConnected(
@@ -3515,6 +3554,7 @@
                 return true;
             }
             catch (error) {
+                if (generation !== this.#sessionGeneration) return false;
                 this.#setOffline({
                     source: "resume",
                     reason: "failed"
@@ -3527,6 +3567,7 @@
 
                 return false;
             }
+            finally {if (this.#resumeController === controller) this.#resumeController = undefined;}
         }
 
         async #ensureConnected() {
@@ -3851,11 +3892,19 @@
             if (!key) return;
             const store = globalThis.WMOFPersistence;
             if (!store) throw new Error("Asynchronous storage is unavailable.");
-            const saved = await store.getItem(key);
+            let saved;
+            try {saved = await store.getItem(key);}
+            catch(error) {
+                this.#completedTripsReadPending = true;
+                this.#emitClockTimerEvent("persistenceFailed", {source:"storage",error}, {uiState:false});
+                return false;
+            }
+            this.#completedTripsReadPending = false;
             const trips = typeof saved === "string" ? JSON.parse(saved || "[]") : saved;
             if (Array.isArray(trips)) this.#completedTripQueue = [...new Map([...trips, ...this.#completedTripQueue]
                 .filter(trip => trip?.payload?.clientToken && Array.isArray(trip.events))
                 .map(trip => [trip.payload.clientToken, trip])).values()];
+            return true;
         }
 
         async #saveCompletedTrips() {
@@ -3865,6 +3914,9 @@
             await this.#completedTripsReady;
             let persisted = false;
             try {
+                // Never replace an unreadable existing recovery queue with an
+                // incomplete in-memory queue. Merge it first when disk returns.
+                if (this.#completedTripsReadPending && !(await this.#restoreCompletedTrips())) throw new Error("The recovery queue cannot be read yet.");
                 const store = globalThis.WMOFPersistence;
                 if (store?.setRecoveryItem) persisted = await store.setRecoveryItem(key, this.#completedTripQueue);
                 else if (store) {await store.setItem(key, this.#completedTripQueue); persisted = true;}
@@ -3884,6 +3936,8 @@
             return this.#pendingTripEvents.some(event => !event.synced) || this.#completedTripQueue.some(trip =>
                 trip.userId === undefined || trip.userId === this.#syncUserId);
         }
+
+        get hasUnreadTripRecovery() {return this.#completedTripsReadPending;}
 
         get temporaryTripAction() {
             const queued = this.#pendingTripEvents.filter(event => !event.synced);
@@ -4167,6 +4221,7 @@
         }
 
         async #protectedSync(action) {
+            if (this.#deferMutationSync) return false;
             if (!(await this.#ensureConnected())) {
                 return false;
             }
@@ -5016,13 +5071,25 @@
             };
         }
 
-        async resumeConnection() {
-            const connected =
-                await this.#ensureConnected();
+        resumeConnection({sync = true} = {}) {
+            if (this.#resumeConnectionPromise) return this.#resumeConnectionPromise;
+            const work = this.#resumeConnectionAndSync(sync);
+            this.#resumeConnectionPromise = work;
+            return work.finally(() => {if (this.#resumeConnectionPromise === work) this.#resumeConnectionPromise = undefined;});
+        }
+
+        async #resumeConnectionAndSync(sync) {
+            // Local checkpoint recovery and session recovery are independent.
+            // Freeing disk space must protect queued work even while offline.
+            const [connected] = await Promise.all([
+                this.#ensureConnected(),
+                sync && this.#completedTripsMemoryOnly ? this.#saveCompletedTrips() : true
+            ]);
 
             if (!connected) {
                 return false;
             }
+            if (!sync) return true;
 
             try {
                 await this.#syncCompletedTrips();
@@ -5053,6 +5120,8 @@
             }
 
             if (credentialType === "pin" && (!/^[0-9]{4}$/.test(username) || !/^[0-9]{4}$/.test(password))) throw new TypeError("User ID and PIN must each have four digits.");
+            const generation = ++this.#sessionGeneration;
+            this.#resumeController?.abort();
             let data;
 
             try {
@@ -5071,6 +5140,7 @@
                 }
             }
             catch (error) {
+                if (generation !== this.#sessionGeneration) throw error;
                 this.#setOffline({
                     source: "connect",
                     reason: "failed"
@@ -5082,6 +5152,11 @@
                 );
 
                 throw error;
+            }
+
+            if(this.#syncUserId!==undefined&&data.user?.id!==undefined&&String(data.user.id)!==String(this.#syncUserId)&&this.#hasStartProperties()){
+                this.#setOffline({source:"connect",reason:"unauthorized"});
+                throw new Error("The active trip belongs to another account. Sign back in to that account before syncing it.");
             }
 
             this.#setConnected(
@@ -5148,6 +5223,8 @@
         }
 
         async disconnect() {
+            this.#sessionGeneration++;
+            this.#resumeController?.abort();
             const wasConnected =
                 this.#connectionState === "connected" &&
                 Boolean(this.#csrfToken);
@@ -5182,7 +5259,7 @@
             };
         }
 
-        async prepareTrip({ timeout = 5000, at } = {}) {
+        async prepareTrip({ timeout = 5000, at, deferSync = false } = {}) {
             this.#assertTripRecovered();
             const timeoutMilliseconds = Number(timeout);
             if (!Number.isFinite(timeoutMilliseconds) || timeoutMilliseconds <= 0) {
@@ -5222,13 +5299,13 @@
                 tripId: undefined,
                 persisted: false,
                 pending: true,
-                reason: this.#connectionState === "connected" ? "pending" : "offline"
+                reason: this.networkStatus === "offline" ? "offline" : "pending"
             };
 
             this.#preparedTrip = prepared;
             if (this.#eventsReady) this.#emitUIState("prepared");
 
-            if (this.#connectionState !== "connected") {
+            if (deferSync || this.#connectionState !== "connected") {
                 return { ...prepared };
             }
 
@@ -5269,7 +5346,7 @@
                 };
             }
             catch (error) {
-                const reason = error?.name === "AbortError" ? "timeout" : "offline";
+                const reason = error?.name === "AbortError" ? "timeout" : this.networkStatus === "offline" ? "offline" : "pending";
                 if (this.#preparedTrip?.clientToken === clientToken) {
                     this.#preparedTrip.persisted = false;
                     this.#preparedTrip.reason = reason;
@@ -6233,7 +6310,7 @@
                     : undefined;
 
             const prepared = this.#preparedTrip;
-            const { tripId: ignoredTripId, ...localOptions } = options;
+            const { tripId: ignoredTripId, deferSync = false, ...localOptions } = options;
 
             let transactionTime;
 
@@ -6365,11 +6442,13 @@
             // Queue Down at the exact actual-start instant before yielding to
             // persistence, so no productive time is counted before Resume.
             if (options.startInDownTime === true && !this.#breakOnly) {
-                await this.startInterval("down", undefined, undefined, undefined, undefined, new Date(startEventTime));
+                this.#deferMutationSync = deferSync;
+                try {await this.startInterval("down", undefined, undefined, undefined, undefined, new Date(startEventTime));}
+                finally {this.#deferMutationSync = false;}
             }
 
             let synced = false;
-            if (this.#connectionState === "connected") {
+            if (!deferSync && this.#connectionState === "connected") {
                 try {
                     await this.#ensureTripPersisted();
                     await this.#syncTripEvents();
@@ -6395,7 +6474,7 @@
 
                 try {
                     if (
-                        tripTotalsWindow &&
+                        !deferSync && tripTotalsWindow &&
                         this.#connectionState === "connected"
                     ) {
                         try {
@@ -6457,6 +6536,11 @@
                         : "tripStarted",
                 startedDetail
             );
+
+            if (deferSync) {
+                this.#temporaryTripChangesPending = true;
+                this.#emitClockTimerEvent("tripRecoveryStatusChanged", {}, {uiState:false});
+            }
 
             return result;
         }
@@ -7654,7 +7738,7 @@
         }
 
         get networkStatus() {
-            return this.#connectionState === "connected"
+            return (this.#apiReachable ?? this.#connectionState === "connected")
                 ? "online"
                 : "offline";
         }
@@ -7664,7 +7748,7 @@
         }
 
         get connected() {
-            return this.networkStatus === "online";
+            return this.#connectionState === "connected";
         }
 
         #upgradeProperty(name) {

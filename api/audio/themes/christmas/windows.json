@@ -200,7 +200,35 @@
               6.75,
               7.0
             ],
-            "endBeat": 8
+            "endBeat": 8,
+            "tripEnding": {
+              "source": "Bass Clarinet, bars 8-9, first five notes, concert pitch (written pitches transposed down a major ninth)",
+              "events": [
+                [
+                  "E3"
+                ],
+                [
+                  "D3"
+                ],
+                [
+                  "C3"
+                ],
+                [
+                  "B2"
+                ],
+                [
+                  "Bb2"
+                ]
+              ],
+              "beats": [
+                7.5,
+                7.625,
+                7.75,
+                7.875,
+                8
+              ],
+              "endBeat": 9
+            }
           }
         }
       },
@@ -213,15 +241,7 @@
           "cue": "keypad-open",
           "finishOnClose": true
         },
-        "scheduled-start": {
-          "cue": "keypad-open",
-          "finishOnClose": true
-        },
         "Standard Time": {
-          "cue": "keypad-open",
-          "finishOnClose": true
-        },
-        "Scheduled start": {
           "cue": "keypad-open",
           "finishOnClose": true
         }

@@ -5,6 +5,12 @@ export function installAsyncStorage(window) {
         async initializeLegacy() {},
         peek(key) {return cache.get(key) ?? null;},
         async getItem(key) {await new Promise(setImmediate); return structuredClone(this.peek(key));},
+        async setRecoveryItem(key, value) {
+            await new Promise(setImmediate);
+            const snapshot=structuredClone(value);cache.set(key,snapshot);
+            if(this.fail)return false;
+            values.set(key,structuredClone(snapshot));return true;
+        },
         setItem(key, value) {
             const previous = this.peek(key);
             const undo = () => previous === null ? cache.delete(key) : cache.set(key, previous);

@@ -61,7 +61,7 @@
     for(const section of ['orderFiller']){const changes=Object.fromEntries(entries.filter(([key])=>namespace(key)===section));if(Object.keys(changes).length)await account.write(section,changes);}return true;
    };
    return {
-    ready:local.ready,initializeLegacy:storage=>local.initializeLegacy(storage),
+    get ready(){return local.ready;},initializeLegacy:storage=>local.initializeLegacy(storage),
     peek:key=>isSetting(key)?account.peek(namespace(key),key):local.peek(key),
     getItem:key=>key==='wmof.clock.completedTrips'?recoveryRead(key):isSetting(key)?Promise.resolve(account.peek(namespace(key),key)):local.getItem(key),
     setItem:(key,value)=>isSetting(key)?write([[key,value]]):local.setItem(key,value),

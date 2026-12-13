@@ -8742,6 +8742,8 @@ html[data-seasonal-theme="halloween"] #syncCustomDates input {background:#382717
 .trip-recovery-warning > div {min-width:0;}
 .trip-recovery-warning strong {display:block;font-size:13px;color:#ffe09a;overflow-wrap:anywhere;}
 .trip-recovery-warning span {display:block;font-size:11px;color:#fff1c9;}
+.trip-recovery-warning .trip-recovery-retry {width:auto;min-height:32px;margin-top:5px;padding:4px 12px;border:1px solid currentColor;border-radius:5px;background:transparent;color:inherit;font:inherit;cursor:pointer;}
+.trip-recovery-warning .trip-recovery-retry[hidden] {display:none;}
 .app[data-trip-recovery][data-interval-state="down"] .app-header {filter:none;position:relative;z-index:3002;}
 
 /* Brief confirmation for an explicit cloud reconnect; never blocks controls. */

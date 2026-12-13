@@ -2,37 +2,37 @@
   "version": 1,
   "events": {
     "trip-started": {
-      "sound": "trip-started",
+      "sound": null,
       "speech": {
         "summary": "announcements.trip-started.summary",
         "inProgress": "announcements.trip-started.inProgress",
         "details": "announcements.trip-started.details"
       },
       "speechStart": {
-        "anchor": "cue",
-        "paddingMs": 0
+        "anchor": "start",
+        "paddingMs": 250
       }
     },
     "trip-started-early": {
-      "sound": "trip-started-early",
+      "sound": null,
       "speech": {
         "summary": "announcements.trip-started-early.summary",
         "details": "announcements.trip-started-early.details"
       },
       "speechStart": {
-        "anchor": "cue",
-        "paddingMs": 0
+        "anchor": "start",
+        "paddingMs": 250
       }
     },
     "trip-started-late": {
-      "sound": "trip-started-late",
+      "sound": null,
       "speech": {
         "summary": "announcements.trip-started-late.summary",
         "details": "announcements.trip-started-late.details"
       },
       "speechStart": {
-        "anchor": "cue",
-        "paddingMs": 0
+        "anchor": "start",
+        "paddingMs": 250
       }
     },
     "break-started": {

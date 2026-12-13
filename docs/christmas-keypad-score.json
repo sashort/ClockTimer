@@ -322,5 +322,55 @@
     }
   ],
   "engravedSource": "https://static1.squarespace.com/static/60b2f519aa5e4d17e5c6941a/t/68af8bccf4ce6764a5df7a4c/1756335052287/Audition%2B-%2BKeyboard.pdf#page=3",
-  "independentMidiSource": "https://github.com/gmlewis/dance-of-the-sugar-plum-fairy/blob/master/DanceOfTheSugarPlumFairy-Celesta.json"
+  "independentMidiSource": "https://github.com/gmlewis/dance-of-the-sugar-plum-fairy/blob/master/DanceOfTheSugarPlumFairy-Celesta.json",
+  "tripEnding": {
+    "part": "Bass Clarinet",
+    "bars": "8-9",
+    "writtenNotes": [
+      "F#4",
+      "E4",
+      "D4",
+      "C#4",
+      "C4"
+    ],
+    "transposeSemitones": -14,
+    "events": [
+      {
+        "beat": 7.5,
+        "notes": [
+          "E3"
+        ],
+        "duration": 0.125
+      },
+      {
+        "beat": 7.625,
+        "notes": [
+          "D3"
+        ],
+        "duration": 0.125
+      },
+      {
+        "beat": 7.75,
+        "notes": [
+          "C3"
+        ],
+        "duration": 0.125
+      },
+      {
+        "beat": 7.875,
+        "notes": [
+          "B2"
+        ],
+        "duration": 0.125
+      },
+      {
+        "beat": 8,
+        "notes": [
+          "Bb2"
+        ],
+        "duration": 1
+      }
+    ],
+    "endBeat": 9
+  }
 }
