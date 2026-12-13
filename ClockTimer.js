@@ -10335,7 +10335,8 @@
             startTime,
             endTime,
             rangeLength,
-            otherAttributes
+            otherAttributes,
+            timelineStart
         } = {}) {
             if (
                 typeof type !==
@@ -10371,7 +10372,13 @@
             let startDate;
 
             try {
-                startDate =
+                const anchor = this.#getJSONCreationDate();
+                // Internal schedules already have an exact timeline offset.
+                // Converting through a clock string discards its date at midnight.
+                if (timelineStart !== undefined) {
+                    if (!anchor || !Number.isFinite(timelineStart)) return;
+                    startDate = new Date(anchor.getTime() + timelineStart);
+                } else startDate =
                     startTime ===
                         undefined
                         ? new Date()
@@ -14556,10 +14563,7 @@
                 const startBufferElement =
                     this.#insert({
                         type: "buffer",
-                        startTime:
-                            this.#formatTimelineTime(
-                                cursor
-                            ),
+                        timelineStart: cursor,
                         rangeLength:
                             startBufferDuration,
                         otherAttributes: {}
@@ -14587,10 +14591,7 @@
                 this.#insert({
                     type:
                         intervalType,
-                    startTime:
-                        this.#formatTimelineTime(
-                            cursor
-                        ),
+                    timelineStart: cursor,
                     rangeLength,
                     otherAttributes:
                         normalizedAttributes
@@ -14621,10 +14622,7 @@
                 const endBufferElement =
                     this.#insert({
                         type: "buffer",
-                        startTime:
-                            this.#formatTimelineTime(
-                                explicitEnd
-                            ),
+                        timelineStart: explicitEnd,
                         rangeLength:
                             endBufferDuration,
                         otherAttributes: {}

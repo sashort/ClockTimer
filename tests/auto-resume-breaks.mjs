@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {Window} from 'happy-dom';
-const window=new Window({url:'https://clock.example/'}),epoch=Date.parse('2026-10-30T12:00:00Z');
-window.__testTime=epoch;
+const window=new Window({url:'https://clock.example/'}),epochs=[Date.parse('2026-10-30T12:00:00Z'),new Date(2026,9,30,23,59).getTime()];
+window.__testTime=epochs[0];
 window.eval(`const RealTestDate=Date;window.Date=class extends RealTestDate {constructor(...args){super(...(args.length?args:[window.__testTime]));}static now(){return window.__testTime;}};`);
 const css=window.CSS;css.registerProperty=()=>{};Object.defineProperty(window,'CSS',{value:css});
 Object.defineProperty(window,'AbortController',{value:globalThis.AbortController});Object.defineProperty(window,'AbortSignal',{value:globalThis.AbortSignal});
@@ -14,7 +14,7 @@ window.fetch=async url=>{const path=new URL(url,'https://clock.example/').pathna
 window.structuredClone=structuredClone;
 const timers=[];
 try {
- for(const kind of ['break','short-break'])for(const delayed of [0,45000]) {
+ for(const epoch of epochs)for(const kind of ['break','short-break'])for(const delayed of [0,45000]) {
   window.__testTime=epoch;
   const c=window.document.createElement('clock-timer');window.document.body.append(c);timers.push(c);
   c.autoResumeBreaks=true;await c.connect('test','test');await c.start({standardTime:'0:30:00'});
@@ -33,5 +33,5 @@ try {
   assert.equal(Date.parse(resume.actualEndTime),epoch+90000);
   window.__testTime+=30000;c.testTick();assert.equal(automatic,1,'later ticks do not repeat resume');
  }
- console.log('PASS automatic Break/Short Break resume, exact boundary, delayed ticks, historical policy override, no latency and one notification');
+ console.log('PASS automatic Break/Short Break resume, exact boundary, delayed ticks, historical policy override, midnight-crossing buffers, no latency and one notification');
 } finally {for(const c of timers)c.remove();await window.happyDOM.close();}
