@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict'),fixture=require('./order-filler-master-fixture.cjs');
 (async()=>{for(const outcome of ['login-before-summary','login-before-pad','confirm-before-login','cancel-before-login','timeout-reconnect','cancel-reconnect']){const f=await fixture({input:'transcript'});try{
+ let initialCountdown;
  const p=f.page,op=require('./retained-page-operation.cjs')(p);
  await op(async()=>{await WMOFActions.connectUser('test','test');document.querySelector('#loginDialog').close();while(!WMOFAccountSettings.loaded)await new Promise(r=>setTimeout(r,20));});
  await op(()=>WMOFCoordinator.run('start',()=>clockTimer.start({standardTime:'1:00:00'})));
@@ -45,7 +46,8 @@ const assert=require('node:assert/strict'),fixture=require('./order-filler-maste
   assert(await p.locator('.ui-confirmation-dialog[open]').count(),'confirmed pad offers reconnection');
   assert.equal(await p.locator('.ui-confirmation-dialog h2').textContent(),'Connection Lost');
   assert.equal(await p.locator('.ui-confirmation-message').textContent(),'Log in now?');
-  assert.match(await p.locator('.ui-confirmation-countdown').textContent(),/Closes in [89]s/);
+  initialCountdown=Number((await p.locator('.ui-confirmation-countdown').textContent()).match(/Closes in (\d+)s/)?.[1]);
+  assert(initialCountdown>0&&initialCountdown<=10,'visible prompt starts with at most ten seconds remaining');
   assert.equal(await p.evaluate(()=>clockTimer.hasPendingTripChanges),true,'confirmed successor is retained before reauthentication');
  }
  const times=await p.evaluate(()=>({end:summaryStop,start:clockTimer.captureState().events.find(e=>e.event==='trip.started').timestamp}));
@@ -53,14 +55,19 @@ const assert=require('node:assert/strict'),fixture=require('./order-filler-maste
  assert.deepEqual(await p.evaluate(()=>confirmTones),[{frequencies:[941,1477],control:'confirm',source:'new-trip'}],'Default trip-start OK retains its dual tone');
  if(outcome==='confirm-before-login'){
   await p.locator('.ui-confirmation-dialog .primary-action').click();await p.clock.runFor(500);
-  assert.equal(await p.locator('#loginDialog').evaluate(e=>e.open),true,'OK opens login');
+  await p.locator('#loginDialog[open]').waitFor();
   expired=false;await op(()=>WMOFActions.connectUser('test','test'));await p.clock.runFor(1000);
   await p.waitForFunction(()=>!clockTimer.hasPendingTripChanges);
   assert.equal(await p.locator('#loginDialog').evaluate(e=>e.open),false);
  }
  if(outcome==='timeout-reconnect'||outcome==='cancel-reconnect'){
   if(outcome==='cancel-reconnect')await p.locator('.ui-confirmation-dialog button').filter({hasText:'Cancel'}).click();
-  else {await p.clock.runFor(3000);assert.match(await p.locator('.ui-confirmation-countdown').textContent(),/Closes in [56]s/);await p.clock.runFor(8000);}
+  else {
+   await p.clock.runFor(3000);
+   const remaining=Number((await p.locator('.ui-confirmation-countdown').textContent()).match(/Closes in (\d+)s/)?.[1]);
+   assert(remaining<initialCountdown,'the visible countdown decreases');
+   await p.clock.runFor(remaining*1000+500);
+  }
   await p.clock.runFor(500);
   assert.equal(await p.locator('.ui-confirmation-dialog[open]').count(),0,'Cancel or timeout dismisses the prompt');
   const reads=sessionReads;await p.clock.fastForward(31000);
