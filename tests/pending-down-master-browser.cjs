@@ -1,5 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),fixture=require('./order-filler-master-fixture.cjs');
-(async()=>{const f=await fixture({input:'transcript'});try{const p=f.page,op=require('./retained-page-operation.cjs')(p);
+// This test targets the active Day range. Keep its ten-minute-old mock trip
+// inside that day even when CI happens to run just after Eastern midnight.
+(async()=>{const f=await fixture({input:'transcript',clockTime:'2026-12-13T17:00:00Z',timezoneId:'America/New_York'});try{const p=f.page,op=require('./retained-page-operation.cjs')(p);
 await p.route('**/api/trips/**',r=>{if(new URL(r.request().url()).searchParams.get('result')==='list')return r.fulfill({json:{trips:[],verbose:true}});const empty={tripCount:0,standardTimeMilliseconds:0,actualTimeMilliseconds:0,countedTimeMilliseconds:0};return r.fulfill({json:{tripId:41,...empty,aggregateBreakdown:{production:empty,nonProduction:{trips:[]}}}});});
 await p.route('**/api/settings/',async r=>r.fulfill({json:{userId:2,settings:{version:1}}}));
 await op(async()=>{await clockTimer.connect('test','test');document.querySelector('#loginDialog').close();while(!WMOFAccountSettings.loaded)await new Promise(r=>setTimeout(r,20));const d=new Date(Date.now()-600000),time=[d.getHours(),String(d.getMinutes()).padStart(2,'0'),String(d.getSeconds()).padStart(2,'0')].join(':');await clockTimer.start({standardTime:'0:30:00',creationTime:time,startTime:time,scheduledStart:time});await clockTimer.startInterval('down',undefined,{},undefined,undefined,new Date(Date.now()-120000));});
@@ -13,7 +15,11 @@ const after=await p.evaluate(()=>clockTimer.getSummarySnapshot().trip.productive
 const afterView=await p.evaluate(()=>{const d=new Date(policyCheckNow),state=clockTimer.getUIState(d);return{percent:clockTimer.getGoalBarSnapshot(d).nodes.find(n=>n.current).percent,time:state.time_component.value};});assert(afterView.percent<beforeView.percent,'goal-bar percentage updates when Pending counts as work');assert.notEqual(afterView.time,beforeView.time,'main clock readout updates with pending policy');assert.equal(await p.evaluate(()=>clockTimer.getActiveIntervalState().intervalType),'down');
 await p.evaluate(()=>document.querySelector('#includePendingDownTimeButton').click());await p.waitForFunction(()=>clockTimer.includePendingDownTime===true);
 }
-await setMode('mixed');await op(()=>WMOFSeasonalTheme.setPreference('christmas',{persist:false}));await op(()=>WMOFActions.openTripLog('pointer'));await op(()=>document.querySelector('#tripLogSettingsButton').click());await op(()=>{const input=document.querySelector('[data-include-current]');if(!input.checked)input.click();});await op(()=>document.querySelector('#tripLogDownButton').click());await p.waitForSelector('[data-down-filter=deduct]',{state:'visible'});
+await setMode('mixed');await op(()=>WMOFSeasonalTheme.setPreference('christmas',{persist:false}));await op(()=>WMOFActions.openTripLog('pointer'));await op(()=>document.querySelector('#tripLogSettingsButton').click());await op(()=>{const input=document.querySelector('[data-include-current]');if(!input.checked)input.click();});
+// Including the active trip refreshes the data asynchronously. A hidden Down
+// button cannot be pressed by a user, and its summary is not populated yet.
+await p.locator('#tripLogDownButton').waitFor({state:'visible'});
+await op(()=>document.querySelector('#tripLogDownButton').click());await p.waitForSelector('[data-down-filter=deduct]',{state:'visible'});
 await op(()=>document.querySelector('[data-down-filter=deduct]').click());await p.waitForFunction(()=>clockTimer.includePendingDownTime===false);
 await p.clock.setFixedTime(new Date(await p.evaluate(()=>Date.now())));await p.clock.runFor(100);await p.evaluate(()=>window.policyCheckNow=Date.now());
 const snapshot=()=>p.evaluate(()=>{const d=new Date(policyCheckNow);return{ui:clockTimer.getUIState(d),bar:clockTimer.getGoalBarSnapshot(d),ranges:[...clockTimer.querySelectorAll('time-range')].map(e=>Object.fromEntries([...e.attributes].filter(a=>a.name!=='style').map(a=>[a.name,a.value])))};});const filterBefore=await snapshot();await op(()=>document.querySelector('[data-down-filter=only]').click());assert.deepEqual(await snapshot(),filterBefore,'Down-only filtering never changes Clock Timer, goal bar, or ranges');
