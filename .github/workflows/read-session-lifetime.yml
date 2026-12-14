@@ -1,0 +1,32 @@
+name: Read session lifetime
+on:
+  push:
+    branches: [diagnostics/session-lifetime-20261213]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read server session settings
+        env:
+          LAMP_HOST: ${{ secrets.LAMP_HOST }}
+          LAMP_USER: ${{ secrets.LAMP_USER }}
+          LAMP_SSH_KEY: ${{ secrets.LAMP_SSH_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          printf '%s\n' "$LAMP_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$LAMP_HOST" >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_ed25519 "$LAMP_USER@$LAMP_HOST" 'bash -s' <<'REMOTE'
+          set -eu
+          /opt/bitnami/php/bin/php -r 'foreach (["session.gc_maxlifetime","session.cookie_lifetime","session.gc_probability","session.gc_divisor","session.save_handler","session.lazy_write"] as $key) { echo $key,"=",ini_get($key),PHP_EOL; }'
+          for path in /opt/bitnami/php/etc /opt/bitnami/apache2/conf /opt/bitnami/apache/conf; do
+            if [ -d "$path" ]; then
+              grep -RInE '^[[:space:]]*[^;#].*(session\.(gc_maxlifetime|cookie_lifetime|gc_probability|gc_divisor|save_handler)|session_gc|sessionclean)' "$path" 2>/dev/null || true
+            fi
+          done
+          find /opt/bitnami/apache2/htdocs -maxdepth 3 -name .user.ini -exec grep -HnE 'session\.(gc_maxlifetime|cookie_lifetime|gc_probability|gc_divisor)' {} \; 2>/dev/null || true
+          REMOTE
