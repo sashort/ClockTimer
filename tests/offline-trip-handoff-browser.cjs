@@ -17,6 +17,9 @@ const fixture=require('./order-filler-master-fixture.cjs');
  let offline=true,unauthorized=false,sessionReads=0;
  await p.route('**/api/**',route=>{const url=new URL(route.request().url());if(/\.js$/.test(url.pathname)||/^\/api\/audio\/.*\.json$/.test(url.pathname))return route.fallback();if(url.pathname.endsWith('/users/')){sessionReads++;if(unauthorized)return route.fulfill({status:401,contentType:'application/json',body:JSON.stringify({error:'unauthorized'})});}return offline?route.abort('internetdisconnected'):route.fallback();});
  assert(await operation(()=>WMOFActions.endTrip()));
+ await p.waitForFunction(()=>document.querySelector('#tripTransitionOverlay').open&&!document.querySelector('#tripTransitionSummaryOk').disabled);
+ assert(await p.locator('#tripSummaryRetry').isVisible());assert(await p.locator('#tripSummaryLogin').isVisible());
+ await operation(()=>WMOFActions.confirmTripSummary());
  await p.waitForFunction(()=>document.querySelector('#numberPadDialog').open);
  const ended=await p.evaluate(()=>globalThis.handoffStop);
  assert(ended,'ended trip is retained');
@@ -24,7 +27,7 @@ const fixture=require('./order-filler-master-fixture.cjs');
  else {
   assert.equal(await p.locator('.trip-recovery-warning').getAttribute('data-storage'),'device');
   assert.match(await p.locator('.trip-recovery-warning').innerText(),/Saved on this device/);
-  assert.match(await p.locator('.trip-recovery-warning').innerText(),/Next upload attempt in \d+s/);
+  await p.waitForFunction(()=>/Next upload attempt in \d+s/.test(document.querySelector('.trip-recovery-warning')?.innerText));
   assert(!/Keep this page open/.test(await p.locator('.trip-recovery-warning').innerText()));
  }
 
@@ -36,6 +39,24 @@ const fixture=require('./order-filler-master-fixture.cjs');
  await p.waitForFunction(()=>clockTimer.uiState.trip_active);
  const next=await p.evaluate(()=>clockTimer.captureState().events.find(e=>e.event==='trip.started').timestamp);
  assert.equal(Date.parse(next),Date.parse(ended),'next start matches exact previous end, not later confirmation');
+ if(process.env.RECONNECT_AUTOMATIC){
+  await p.clock.runFor(2000);
+  assert(await p.locator('.ui-confirmation-dialog[open]').count(),'offline successor offers optional reconnection');
+  if(process.env.RECONNECT_PREVIEW)await p.screenshot({path:process.env.RECONNECT_PREVIEW});
+  await p.clock.runFor(11000);
+  assert.equal(await p.locator('.ui-confirmation-dialog[open]').count(),0,'ignored prompt dismisses after ten seconds');
+  assert.equal(await p.locator('#loginDialog').evaluate(e=>e.open),false);
+  assert.equal(await p.evaluate(()=>clockTimer.uiState.trip_active),true,'successor keeps running offline');
+  const before=sessionReads;offline=false;await p.clock.fastForward(16000);
+  await p.waitForFunction(()=>clockTimer.connected&&!clockTimer.hasPendingTripChanges);
+  assert(sessionReads>before,'signal recovery reconnects without any button press');
+  assert.equal(await p.locator('#loginDialog').evaluate(e=>e.open),false);
+  assert.equal(await p.locator('.ui-confirmation-dialog[open]').count(),0);
+  assert.equal(await p.evaluate(()=>clockTimer.captureState().events.find(e=>e.event==='trip.started').timestamp),next);
+  assert.deepEqual(f.errors,[]);
+  console.log('PASS signal loss before End, offline summary OK, successor input, ignored ten-second prompt, running trip and automatic reconnect/sync');return;
+ }
+ if(await p.locator('.ui-confirmation-dialog[open]').count())await p.locator('.ui-confirmation-dialog button').filter({hasText:'Cancel'}).click();
  // A confirmed expired session still permits explicit cloud reauthentication.
  await p.clock.runFor(1000);offline=false;
  await p.locator('#scopeConnectionButton').dispatchEvent('click');

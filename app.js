@@ -760,20 +760,47 @@
         if (document.documentElement.dataset.clocktimerAppReady !== "true" || settingsOnlyPage || deliberatelyLoggedOut || !loginConfirmedThisLoad || tripRecoveryRetrying || globalThis.WMOFCoordinator?.lockCount) return;
         if (clockTimer.authenticationRequired) {
             if (!loginIsOpen()) showConnectionRetryLoginDialog();
-            return;
         }
+        else if (nextTripReconnectPromptPending && !loginIsOpen()) showConnectionRetryLoginDialog();
         if (clockTimer.connected && ((!clockTimer.hasPendingTripChanges && !clockTimer.hasUnreadTripRecovery) || tripRecoverySyncBlocked)) return;
         tripRecoveryRetrying = true;
         refreshTripRecoveryWarning();
         try {
             await clockTimer.resumeConnection({sync:!tripRecoverySyncBlocked});
+            if (clockTimer.connected && tripSummaryReconnectAttempt?.mode === "login")
+                await finishTripSummaryReconnect(tripSummaryReconnectAttempt);
             if (clockTimer.authenticationRequired && !loginIsOpen()) showConnectionRetryLoginDialog();
         } catch(error) {
             if (error?.clockTimerCommandRejected || error?.clockTimerSyncRejected) tripRecoverySyncBlocked = error;
         }
         finally {tripRecoveryRetrying = false; tripRecoveryNextAttempt=Date.now()+15000; refreshTripRecoveryWarning();}
     }
+    const SESSION_HEARTBEAT_INTERVAL = 5 * 60 * 1000;
+    let sessionHeartbeatNextAttempt = Date.now() + SESSION_HEARTBEAT_INTERVAL;
+    let sessionHeartbeatRunning = false;
+    let sessionHeartbeatRetryPending = false;
+    async function maintainAuthenticatedSession() {
+        if (Date.now() < sessionHeartbeatNextAttempt || sessionHeartbeatRunning ||
+            document.documentElement.dataset.clocktimerAppReady !== "true" || settingsOnlyPage ||
+            deliberatelyLoggedOut || !loginConfirmedThisLoad || !clockTimer.connected ||
+            clockTimer.authenticationRequired || tripRecoveryRetrying || globalThis.WMOFCoordinator?.lockCount) return;
+        sessionHeartbeatRunning = true;
+        sessionHeartbeatNextAttempt = Date.now() + SESSION_HEARTBEAT_INTERVAL;
+        try {
+            sessionHeartbeatRetryPending = !(await clockTimer.keepSessionAlive());
+            if (sessionHeartbeatRetryPending) sessionHeartbeatNextAttempt = Date.now() + 15000;
+        }
+        finally { sessionHeartbeatRunning = false; }
+    }
+    clockTimer.addEventListener("connected", () => {
+        sessionHeartbeatNextAttempt = sessionHeartbeatRetryPending ? Date.now() : Date.now() + SESSION_HEARTBEAT_INTERVAL;
+    });
+    window.addEventListener("pageshow", () => void maintainAuthenticatedSession());
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) void maintainAuthenticatedSession();
+    });
     setInterval(() => {
+        void maintainAuthenticatedSession();
         if (Date.now() >= tripRecoveryNextAttempt) {
             tripRecoveryNextAttempt=Date.now()+15000;
             void retryTemporaryTripChanges();
@@ -813,6 +840,14 @@
     const loginDialog = $("#loginDialog");
     const legacyLoginDialog = $("#legacyLoginDialog");
     const loginIsOpen = () => loginDialog.open || legacyLoginDialog.open;
+    let nextTripReconnectPromptPending = false;
+    let nextTripReconnectDeferred = false;
+    let nextTripReconnectPromptController;
+    clockTimer.addEventListener("connected", () => {
+        nextTripReconnectPromptPending = false;
+        nextTripReconnectDeferred = false;
+        nextTripReconnectPromptController?.abort();
+    });
     const activeLoginDialog = () => legacyLoginDialog.open ? legacyLoginDialog : loginDialog;
     const profileDialog = $("#profileDialog");
     let signedInProfile;
@@ -3033,6 +3068,71 @@
     const tripTransitionOverlay = $("#tripTransitionOverlay");
     const tripTransitionOverlayTitle = $("#tripTransitionOverlayTitle");
     const tripTransitionOverlayDetails = $("#tripTransitionOverlayDetails");
+    const tripSummaryConnectionActions = document.createElement("div");
+    tripSummaryConnectionActions.className = "dialog-actions trip-summary-connection-actions";
+    tripSummaryConnectionActions.hidden = true;
+    const tripSummaryRetry = document.createElement("button");
+    tripSummaryRetry.id = "tripSummaryRetry";
+    tripSummaryRetry.type = "button";
+    tripSummaryRetry.textContent = "Retry";
+    const tripSummaryLogin = document.createElement("button");
+    tripSummaryLogin.id = "tripSummaryLogin";
+    tripSummaryLogin.type = "button";
+    tripSummaryLogin.textContent = "Login";
+    tripSummaryConnectionActions.append(tripSummaryRetry, tripSummaryLogin);
+    $("#tripTransitionSummaryActions").before(tripSummaryConnectionActions);
+    const tripSummaryConnectionError = document.createElement("p");
+    tripSummaryConnectionError.id = "tripSummaryConnectionError";
+    tripSummaryConnectionError.setAttribute("role", "alert");
+    tripSummaryConnectionError.textContent = "Unable to reconnect.";
+    tripSummaryConnectionError.hidden = true;
+    tripSummaryConnectionActions.before(tripSummaryConnectionError);
+    let tripSummaryReconnectAttempt;
+    let tripSummaryReadPromise;
+    function syncTripSummaryConnectionActions() {
+        tripSummaryConnectionActions.hidden = !completedTripSummary || (clockTimer.connected && !completedTripSummary.connectionUnavailable && tripSummaryConnectionError.hidden);
+    }
+    for (const name of ["connected", "disconnected", "networkStatusChanged", "authenticationRequiredChanged"])
+        clockTimer.addEventListener(name, syncTripSummaryConnectionActions);
+    function failTripSummaryReconnect(attempt) {
+        if (tripSummaryReconnectAttempt !== attempt) return;
+        tripSummaryReconnectAttempt = undefined;
+        tripSummaryConnectionError.hidden = false;
+        syncTripSummaryConnectionActions();
+    }
+    async function finishTripSummaryReconnect(attempt) {
+        if (tripSummaryReconnectAttempt !== attempt || attempt.finishing || !completedTripSummary) return;
+        attempt.finishing = true;
+        try {
+            await syncNetworkStatusUI();
+            if (tripSummaryReconnectAttempt !== attempt || !completedTripSummary) return;
+            showTripSummary({invocation:attempt.invocation});
+            await tripSummaryReadPromise;
+            if (tripSummaryReconnectAttempt !== attempt || !completedTripSummary) return;
+            if (completedTripSummary.error || completedTripSummary.connectionUnavailable) return failTripSummaryReconnect(attempt);
+            tripSummaryReconnectAttempt = undefined;
+            tripSummaryConnectionError.hidden = true;
+            await confirmCompletedTripSummary();
+        } catch { failTripSummaryReconnect(attempt); }
+    }
+    tripSummaryRetry.addEventListener("click", async () => {
+        if (!completedTripSummary || tripSummaryReconnectAttempt) return;
+        const attempt = tripSummaryReconnectAttempt = {mode:"retry", invocation:completedTripSummary.invocation};
+        tripSummaryConnectionError.hidden = true;
+        tripSummaryRetry.disabled = tripSummaryLogin.disabled = true;
+        try {
+            await clockTimer.resumeConnection();
+            if (clockTimer.connected) await finishTripSummaryReconnect(attempt);
+            else failTripSummaryReconnect(attempt);
+        } catch { failTripSummaryReconnect(attempt); }
+        finally { tripSummaryRetry.disabled = tripSummaryLogin.disabled = false; syncTripSummaryConnectionActions(); }
+    });
+    tripSummaryLogin.addEventListener("click", () => {
+        if (!completedTripSummary || tripSummaryReconnectAttempt) return;
+        tripSummaryReconnectAttempt = {mode:"login", invocation:completedTripSummary.invocation};
+        tripSummaryConnectionError.hidden = true;
+        showConnectionRetryLoginDialog({manual:true});
+    });
     const scheduledStartDialog = $("#scheduledStartDialog");
     const scheduledStartCountdownLabel = $("#scheduledStartCountdownLabel");
     const scheduledStartCountdown = $("#scheduledStartCountdown");
@@ -8651,7 +8751,7 @@
 
         if (
             loginDialogFullyOpen ||
-            !showConnectionRetryLoginDialog()
+            !showConnectionRetryLoginDialog({manual:true})
         ) {
             settleConnectionCloudPresentation(
                 status,
@@ -9010,11 +9110,47 @@
         }
     });
 
-    function showConnectionRetryLoginDialog() {
+    function showConnectionRetryLoginDialog({manual = false} = {}) {
         clearTimeout(loginPromptTimeout);
         loginPromptTimeout = undefined;
 
         if (speechEditorPreview) {
+            return false;
+        }
+
+        if (!manual && nextTripReconnectDeferred) return false;
+        // Authentication must not interrupt collecting the successor trip.
+        // Keep the requirement pending through touch/voice/settings navigation;
+        // the recovery loop presents it after confirmation or cancellation.
+        if ((!manual && completedTripSummary?.invocation?.reason === "trip-ended") ||
+            numberPadState?.workflow === "new-trip" ||
+            (newTripWorkflowLocked && tripDraft)) {
+            nextTripReconnectPromptPending = true;
+            return false;
+        }
+
+        if (manual) {
+            nextTripReconnectPromptPending = false;
+            nextTripReconnectDeferred = false;
+            nextTripReconnectPromptController?.abort();
+        } else if (nextTripReconnectPromptPending) {
+            if (globalThis.WMOFDialogs.active || nextTripReconnectPromptController) return false;
+            nextTripReconnectPromptPending = false;
+            nextTripReconnectDeferred = true;
+            const controller = nextTripReconnectPromptController = new AbortController();
+            void globalThis.WMOFDialogs.confirm("Log in now?", {
+                title:"Connection Lost", confirmText:"OK", cancelText:"Cancel",
+                timeoutMilliseconds:10000, signal:controller.signal
+            }).then(accepted => {
+                if (accepted && !controller.signal.aborted && !deliberatelyLoggedOut)
+                    void resumeConnectionFromCloud();
+            }).catch(error => {
+                console.warn("Reconnect prompt could not open.", error);
+                nextTripReconnectDeferred = false;
+                nextTripReconnectPromptPending = true;
+            }).finally(() => {
+                if (nextTripReconnectPromptController === controller) nextTripReconnectPromptController = undefined;
+            });
             return false;
         }
 
@@ -16870,7 +17006,10 @@
 
     function resetNumberPad() {
         globalThis.WMOFHalloweenAudio?.stopSequence?.(numberPadState?.audioSequenceSession);
+        if (numberPadState?.workflow === "new-trip" && loginConfirmedThisLoad && !clockTimer.connected && !nextTripReconnectDeferred)
+            nextTripReconnectPromptPending = true;
         numberPadState = undefined;
+        if (clockTimer.authenticationRequired || nextTripReconnectPromptPending) tripRecoveryNextAttempt = Date.now();
         // A closed voicepad is the projected duration collector for Ready.
         // Active clock/percent editors install their own context when opened.
         installVoiceEntrySpeechCommands();
@@ -19972,18 +20111,12 @@
         if (signal?.aborted || clockTimer.status !== "stopped") return false;
         await clockTimer.resetCompletedTrip();
         renderTripActionState();
-        if (clockTimer.networkStatus === "offline") {
-            // The completed trip is retained locally; summary reads must not
-            // block entering its successor or move the successor's start time.
-            dismissCompletedTripSummary();
-            return beginNewTripWorkflow({initialValue:"", tripMoment:effectiveTime,
-                inputMode:globalThis.SpeechMenu?.executionContext && voicePadAvailable()?"voice":"touch",
-                endStartTransition:true, signal});
-        }
         return true;
     }
 
     function dismissCompletedTripSummary() {
+        tripSummaryReconnectAttempt = undefined;
+        tripSummaryConnectionError.hidden = true;
         tripSummaryRequestSequence++;
         tripSummaryRequestController?.abort();
         tripSummaryRequestController = undefined;
@@ -20525,6 +20658,7 @@
     clockTimer.addEventListener("authenticationRequiredChanged", () => {
         tripRecoveryNextAttempt=Date.now();
         if (clockTimer.authenticationRequired) queueMicrotask(() => void retryTemporaryTripChanges());
+        else void syncNetworkStatusUI();
     });
 
     clockTimer.addEventListener("tripLoaded", () => setTripControlState(!["ready","stopped"].includes(clockTimer.status)));
@@ -21774,6 +21908,7 @@
         }
         tripTransitionOverlayTitle.textContent = item.title;
         $("#tripTransitionSummaryActions").hidden = !item.awaitConfirmation;
+        syncTripSummaryConnectionActions();
         if (tripTransitionOverlay.open) tripTransitionOverlay.close();
         tripTransitionOverlay.hidden = false;
         if (item.awaitConfirmation) tripTransitionOverlay.showModal();
@@ -21986,7 +22121,9 @@
         try {const value = safeStorageGet("wmof.tripLogCache"); cached = typeof value === "string" ? JSON.parse(value) : value;} catch {}
         let trips = cached?.userId === signedInProfile?.id ? cached.trips || [] : [];
         let assignedTrip;
-        if (!deliberatelyLoggedOut && clockTimer.networkStatus !== "offline") {
+        let connectionUnavailable = !clockTimer.connected;
+        if (!deliberatelyLoggedOut && clockTimer.connected && clockTimer.networkStatus !== "offline") {
+          try {
             const url = new URL("api/trips/", API_BASE);
             url.search = new URLSearchParams({result: "list", minDateTime: rangeWindow.startTime, maxDateTime: rangeWindow.endTime,
                 nonProductionFilter: "all", productionFilter: "all", includePendingDownTime:String(clockTimer.includePendingDownTime),limit: "1000"});
@@ -21996,18 +22133,25 @@
                 url.searchParams.set("offset", String(loaded.length));
                 const response = await fetch(url, {signal, credentials: "same-origin", headers: {Accept: "application/json"}});
                 page = await response.json();
-                if (!response.ok) throw new Error(page.message || tripSummaryText("loadFailed"));
+                if (!response.ok) throw Object.assign(new Error(page.message || tripSummaryText("loadFailed")), {summarySessionUnavailable:response.status===401});
                 loaded.push(...(page.trips || []));
                 if(applicationMode.serverTripAssignment && Object.hasOwn(page,"activeTrip"))assignedTrip=page.activeTrip;
             } while (page.trips?.length === 1000);
             trips = loaded;
+          } catch (error) {
+              // End can discover signal loss while this independent read is in
+              // flight. Retain the local completed result instead of replacing
+              // it with a failed-read screen.
+              if (signal.aborted) throw error;
+              connectionUnavailable = true;
+          }
         }
         if (signal.aborted || completedTripSummary?.requestId !== request.requestId || request.range !== tripSummaryRange()) return;
-        const allTrips=TripSummary.mergeTrips(trips,localTrips);
+        const allTrips=TripSummary.mergeTrips(trips,TripSummary.mergeTrips(localTrips,clockTimer.getLocalTripLog()));
         const activeTrip=activeTripSummaryProjection() || assignedTrip;
         const summary = TripAggregates.calculate({trips:allTrips,rangeWindow,
             currentTripId:activeTrip?.id ?? request.currentTripId,includeActiveTrip:false,goalPercent:request.goalPercent});
-        renderCalculatedTripSummary(summary,request,allTrips,assignedTrip);
+        renderCalculatedTripSummary(summary,{...request,connectionUnavailable},allTrips,assignedTrip);
     }
 
     function showTripSummary({automatic = false, invocation} = {}) {
@@ -22028,7 +22172,7 @@
         // Lookup is a cancellable read, independent of UI/command completion.
         // It performs no remote writes and never holds Applying on screen.
         const lookup = () => loadTripSummary(request, localTrips, signal);
-        void (globalThis.WMOFCoordinator
+        tripSummaryReadPromise = (globalThis.WMOFCoordinator
             ? globalThis.WMOFCoordinator.effect("summary-read", lookup, {source: "network", signal})
             : lookup()).catch(error => {
             if (signal.aborted || completedTripSummary?.requestId !== request.requestId) return;
@@ -26190,7 +26334,17 @@
                     // the login surface has completed its owned close transition.
                     if (await syncNetworkStatusUI() === false) return false;
 
+                    if (tripSummaryReconnectAttempt?.mode === "login")
+                        await finishTripSummaryReconnect(tripSummaryReconnectAttempt);
+
                     return result;
+                }
+                catch (error) {
+                    if (tripSummaryReconnectAttempt?.mode === "login") {
+                        failTripSummaryReconnect(tripSummaryReconnectAttempt);
+                        await closeDialogWithReturn(activeLoginDialog(), {reason:"summary-login-failed", immediate:true});
+                    }
+                    throw error;
                 }
                 finally {
                     loginPending =

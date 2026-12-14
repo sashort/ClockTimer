@@ -3952,6 +3952,23 @@
                 breakType: event?.record?.otherAttributes?.breakType || start?.value?.attributes?.breakType};
         }
 
+        async keepSessionAlive() {
+            if (this.#observerOnly || !this.connected || this.#authenticationRequired) return false;
+            try {
+                const data = await this.#apiRequest("session");
+                if (!Number.isSafeInteger(data.userId) || data.userId < 1) return false;
+                if (this.#syncUserId !== undefined && String(data.userId) !== String(this.#syncUserId)) {
+                    this.#setOffline({source:"heartbeat", reason:"unauthorized"});
+                    return false;
+                }
+                return true;
+            } catch {
+                // HTTP 401 and transport failures already enter their respective
+                // authentication/reconnect paths. Storage is never involved.
+                return false;
+            }
+        }
+
         async retryTemporaryTripChanges() {
             // Retry outside user transactions so a full disk cannot lock controls.
             if (this.#stateTransaction || this.#observerOnly || this.#tripEventSyncPromise || this.#completedTripSyncPromise) return false;

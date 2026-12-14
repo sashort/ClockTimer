@@ -36,8 +36,8 @@ const assert=require('node:assert/strict'),fixture=require('./order-filler-maste
  expired=true;await probe();await p.waitForFunction(()=>document.querySelector('#loginDialog').open);
  assert.equal(await p.evaluate(()=>clockTimer.networkStatus),'online','confirmed 401 keeps network reachable');
  assert.equal(await p.evaluate(()=>clockTimer.authenticationRequired),true);
- const pausedReads=reads;await p.clock.fastForward(45000);assert.equal(reads,pausedReads,'confirmed expired session pauses retries for login');
- expired=false;await op(()=>WMOFActions.connectUser('test','test'));await p.clock.runFor(600);
+ const expiredReads=reads;await p.clock.fastForward(45000);assert(reads>expiredReads,'confirmed expired session keeps checking silently for a usable session');
+ expired=false;await p.clock.fastForward(16000);await p.waitForFunction(()=>clockTimer.connected);await p.clock.runFor(1200);
  assert.equal(await p.evaluate(()=>clockTimer.authenticationRequired),false);assert.equal(await p.locator('#loginDialog').evaluate(e=>e.open),false);
  offline=true;await op(()=>WMOFCoordinator.run('resume-while-offline',()=>clockTimer.endInterval()));
  offline=false;rejectCommand=true;await p.clock.fastForward(16000);await p.waitForFunction(()=>document.querySelector('.trip-recovery-warning')?.textContent.includes('Rejected operation'));

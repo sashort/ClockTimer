@@ -344,8 +344,12 @@ jobs:
       - run: node scripts/ci-browser-resume.cjs node tests/trip-storage-recovery-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/storage-open-failure-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/automatic-reconnect-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/session-heartbeat-browser.cjs
+      - run: php -l api/session/index.php
       - run: node scripts/ci-browser-resume.cjs node tests/offline-trip-handoff-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/summary-login-handoff-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/summary-reconnect-browser.cjs
+      - run: RECONNECT_AUTOMATIC=1 RECONNECT_FULL_STORAGE=1 node tests/offline-trip-handoff-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/touch-break-picker-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/trip-log-splitter-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/trip-log-downtime-browser.cjs
