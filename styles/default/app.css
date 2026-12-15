@@ -8871,7 +8871,7 @@ html body #tripTransitionOverlay{background:transparent!important;}
     --grid-surface:color-mix(in srgb,var(--wm-blue) 75%,var(--wm-gray) 25%);
     --grid-header:var(--ui-charcoal-gradient,linear-gradient(#3c4a56,#2a3743));
     --grid-border:color-mix(in srgb,var(--wm-white) 48%,var(--wm-blue) 52%);
-    --grid-selected:color-mix(in srgb,var(--wm-blue) 68%,var(--wm-blue-light) 32%);
+    --grid-selected:color-mix(in srgb,var(--wm-blue-dark) 70%,var(--wm-blue-light) 30%);
     grid-row:3;grid-column:1;display:flex;flex-direction:column;gap:9px;min-width:0;margin:12px 4px 4px;
     color:var(--wm-white);font:600 clamp(14px,4.2vw,18px)/1.2 Arial,sans-serif;font-variant-numeric:tabular-nums;
 }

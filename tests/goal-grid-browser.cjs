@@ -49,6 +49,14 @@ const assert=require('node:assert/strict'),fixture=require('./order-filler-maste
  for(const theme of ['default','halloween','christmas']){
    await op(theme=>WMOFSeasonalTheme.setPreference(theme,{persist:false}),theme);await p.clock.runFor(700);
    assert.equal(await p.locator('#endTripButton').evaluate(e=>getComputedStyle(e).color),'rgb(17, 17, 17)');
+   const contrast=await p.locator('.goal-grid-row[data-selected=true]').evaluate(row=>{
+     const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const context=canvas.getContext('2d');
+     const rgb=value=>{context.fillStyle=value;context.fillRect(0,0,1,1);return [...context.getImageData(0,0,1,1).data].slice(0,3);};
+     const luminance=values=>values.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+     const bg=luminance(rgb(getComputedStyle(row).backgroundColor)),fg=luminance(rgb(getComputedStyle(row.querySelector('.goal-grid-label')).color));
+     return (Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05);
+   });assert(contrast>=4.5,theme+' selected-row text contrast '+contrast);
+
    for(const size of [{width:390,height:844},{width:360,height:640}]){
      await p.setViewportSize(size);await p.clock.runFor(800);
      const boxes=await p.evaluate(()=>{const r=q=>document.querySelector(q).getBoundingClientRect().toJSON();return {grid:r('#goalGrid'),actions:r('#tripActionControls'),clock:r('#clockTimer'),mic:r('#speechMicBar')};});
