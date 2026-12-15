@@ -10,6 +10,8 @@ html[data-seasonal-theme="halloween"] {
     --wm-blue-sky: #f1a240 !important;
     --wm-gray: #aaa297 !important;
     --wm-red: #e9782b !important;
+    --connection-lost-flash: #ed972d;
+    --connection-restored-flash: #b89acb;
     --ui-navy-gradient: linear-gradient(#302319,#17110c) !important;
     --ui-blue-gradient: linear-gradient(#9b5516,#6d350b) !important;
     --ui-yellow-gradient: linear-gradient(#ffdb67,#f4ab23) !important;

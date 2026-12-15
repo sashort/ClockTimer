@@ -24,21 +24,33 @@ overdue heartbeat, and overlapping checks are suppressed. Browser suspension can
 prevent timers from running, so this cannot preserve a session indefinitely while
 Chrome is suspended or closed.
 
-Required login does not cover an automatic completed-trip summary or the
-successor trip's input workflow. After the user confirms or cancels the
-numberpad/voicepad, a themed confirmation offers **Connection Lost / Log in now?**
-with **OK** and **Cancel**. A visible **Closes in 10s** countdown dismisses it after
-ten seconds. Only OK opens login. Cancel or timeout leaves the main UI visible
-and suppresses repeated prompts; silent reconnect checks continue. The cloud
-control remains an explicit way to reconnect/login. Confirmation retains queued
-data and preserves the previous trip end as the next trip start.
+When the automatic end-trip summary cannot connect, it is skipped and the
+successor numberpad opens directly. Its start remains the exact previous trip
+end. Reconnect attempts run on a one-second cadence outside action transactions,
+with only one attempt in flight. Stalled summary reads time out after 15 seconds.
+Switching between touch/voice input or editing nested trip settings does not end
+the input workflow.
 
-Offline Trip Summary keeps the completed trip's local Standard, Actual, and
-Percent, plus cached aggregates when available. A read that discovers an outage
-also falls back to these local results. Retry and Login remain alongside OK.
-OK enters the successor offline. A successful explicit Retry/Login syncs data,
-reloads the results, and advances to the successor numberpad. Failure retains
-the summary and its controls with an error message.
+Confirming or canceling successor input then shows the completed-trip summary.
+It retains that trip's local results and polls each second without replaying
+speech or rebuilding unchanged rows. The successor is excluded from this
+completed-trip presentation. Restoring the connection does not reopen input.
+
+Unresolved status reads **Attempting to reconnect…**, adding **Login required.**
+when the server requires authentication. Only then is Retry shown; it opens
+login. There is no countdown prompt or Cancel in this summary. OK carries a
+themed warning triangle while unresolved. It closes the summary; the reconnect
+message moves to the main recovery banner, with Retry if login is needed.
+Background reconnect continues while the closed summary stops fetching trip
+results. Its warning clears once the session recovers and queued changes sync.
+
+Disconnects and reconnects use the existing cloud rotation plus one color flash
+per state change. Default uses gold/light blue, Halloween orange/purple, and
+Christmas red/green. Normal one-second polls do not repeatedly flash. The cloud
+settling animation reads the latest state so a second outage is not hidden by
+an earlier reconnect's delayed callback.
+
+Healthy end-trip summaries keep the existing summary → OK → numberpad flow.
 
 Regression checks:
 

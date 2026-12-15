@@ -1,5 +1,6 @@
 /* Christmas owns appearance only; geometry and behavior stay shared. */
 html[data-seasonal-theme="christmas"] {
+ --connection-lost-flash:#e5a49b;--connection-restored-flash:#c0dfcf;
  color-scheme:dark;--wm-blue:#103d32!important;--wm-blue-dark:#081e1a!important;--wm-blue-mid:#184d3e!important;--wm-blue-light:#c0dfcf!important;--wm-blue-sky:#68ac92!important;--wm-yellow:#efcf83!important;--wm-white:#fff8e9!important;--wm-red:#bf4b59!important;--wm-gray:#aab6ad!important;
  --ui-navy-gradient:linear-gradient(#24463d,#102e26)!important;--ui-blue-gradient:linear-gradient(#28634c,#153e31)!important;--ui-yellow-gradient:linear-gradient(#f4d993,#d7ae58)!important;accent-color:#e6c477;
 }

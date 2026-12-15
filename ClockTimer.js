@@ -1973,6 +1973,34 @@
                 inferred_percent:bounding?bounding.effectiveTripGoal*100:Number.isFinite(inferred)&&inferred>0?inferred:null});
         }
 
+        getGoalGridSnapshot(now = new Date()) {
+            const summary=this.#buildSummarySnapshot(now),state=this.getUIState(now,{summary});
+            const live=this.#started&&!this.#breakOnly,trip=summary.trip,total=summary.total;
+            const requirements=live?this.#getGoalCandidates({allowMissed:true}):{};
+            const mode=this.#renderedTimeMode,productive=Number(trip?.productiveTimeMilliseconds);
+            const rows=['standard','trip','total'].map(id=>{
+                const candidate=requirements[id]?.requirements;
+                const target=candidate?.tripGoal;
+                const remaining=live&&Number.isFinite(candidate?.adjustedTimeElapsed)&&Number.isFinite(productive)
+                    ?candidate.adjustedTimeElapsed-productive:id==='total'&&total?.available?total.remainingTimeMilliseconds:null;
+                let display=mode==='calculated-end'?'—':null;
+                if(mode==='elapsed') {
+                    const elapsed=id==='total'?total?.countedTimeElapsedMilliseconds:live?trip?.countedTimeBalanceMilliseconds:null;
+                    if(Number.isFinite(elapsed))display=this.#formatElapsedRenderedDuration(elapsed);
+                } else if(mode==='calculated-end'&&live&&Number.isFinite(candidate?.adjustedEndTime)) {
+                    display=this.#formatSummaryEndTime(new Date(Math.max(now.getTime(),candidate.adjustedEndTime)));
+                }
+                return Object.freeze({id,standard:live?trip.standardTimeMilliseconds:null,
+                    actual:id==='total'?Number.isFinite(total?.countedPercent)?total.countedPercent*100:null:live&&Number.isFinite(trip.countedPercent)?trip.countedPercent*100:null,
+                    goal:id==='standard'?100:id==='trip'?(live&&Number.isFinite(target)?target*100:this.#getUserTripGoal()*100):this.#getUserTotalGoal()*100,
+                    remaining:Number.isFinite(remaining)?remaining:null,display,
+                    bank:!live&&id==='total'&&Number.isFinite(remaining)&&mode==='remaining',
+                    rawTarget:candidate?.bounding?.rawTripGoal*100,effectiveTarget:target*100,bounded:Boolean(candidate?.bounding?.adjusted)});
+            });
+            return Object.freeze({rows:Object.freeze(rows),active:live,breakOnly:this.#breakOnly,mode,
+                selected:state.effective_goal_type,locked:this.#percentMode==='auto'&&this.#autoGoalOverride!==null});
+        }
+
         getGoalBarSnapshot(now = new Date(), {summary = this.#buildSummarySnapshot(now)} = {}) {
             const standard = Number(summary.trip?.standardTimeMilliseconds);
             const counted = Number(summary.trip?.countedTimeBalanceMilliseconds ?? summary.trip?.countedTimeElapsedMilliseconds);

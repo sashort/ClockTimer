@@ -694,6 +694,13 @@
         PERMISSION_DEVELOPER;
 
     const app = $("#app");
+    let goalGrid;
+    if(globalThis.WMOFGoalGrid){
+        const choice=document.createElement('button');choice.id='percentageDisplayGrid';choice.type='button';choice.dataset.percentageDisplay='grid';choice.dataset.menuIcon='settings';choice.setAttribute('role','radio');choice.setAttribute('aria-checked','false');
+        const caption=document.createElement('span');caption.textContent=WMOFLanguagePack.text(WMOFGoalGrid.ids.grid);caption.dataset.languageId=WMOFGoalGrid.ids.grid;
+        const miniature=document.createElement('span');miniature.className='percentage-grid-miniature';miniature.setAttribute('aria-hidden','true');miniature.textContent='▦';choice.append(caption,miniature);
+        document.querySelector('#percentageDisplayBar')?.after(choice);
+    }
     const tripRecoveryWarning = document.createElement("div");
     tripRecoveryWarning.className = "trip-recovery-warning";
     tripRecoveryWarning.hidden = true;
@@ -706,21 +713,26 @@
     const tripRecoveryRetryButton=document.createElement("button");
     tripRecoveryRetryButton.type="button";tripRecoveryRetryButton.className="trip-recovery-retry";tripRecoveryRetryButton.hidden=true;
     tripRecoveryRetryButton.textContent=globalThis.WMOFLanguagePack.text("c9107f95-ae81-5a17-91d2-ae6608165c71");
-    tripRecoveryRetryButton.addEventListener("click",()=>{tripRecoverySyncBlocked=undefined;tripRecoveryNextAttempt=Date.now();void retryTemporaryTripChanges();});
+    tripRecoveryRetryButton.addEventListener("click",()=>{
+        if (failedTripHandoff?.phase === "main" && clockTimer.authenticationRequired) return showConnectionRetryLoginDialog({manual:true});
+        tripRecoverySyncBlocked=undefined;tripRecoveryNextAttempt=Date.now();void retryTemporaryTripChanges();
+    });
     tripRecoveryWarning.querySelector("div").append(tripRecoveryRetryButton);
     let tripRecoveryNextAttempt = Date.now() + 15000;
     function refreshTripRecoveryWarning() {
+        const mainReconnect = failedTripHandoff?.phase === "main";
         if(!clockTimer.hasPendingTripChanges)tripRecoverySyncBlocked=undefined;
-        if(tripRecoveryRetryButton.hidden!==!tripRecoverySyncBlocked)tripRecoveryRetryButton.hidden=!tripRecoverySyncBlocked;
+        const canRetry = Boolean(tripRecoverySyncBlocked || (mainReconnect && clockTimer.authenticationRequired));
+        if(tripRecoveryRetryButton.hidden!==!canRetry)tripRecoveryRetryButton.hidden=!canRetry;
         const memoryOnly = Boolean(clockTimer.hasTemporaryTripChanges);
-        const visible = memoryOnly || Boolean(clockTimer.hasPendingTripChanges && (tripRecoverySyncBlocked || clockTimer.networkStatus === "offline" || !tripRecoveryWarning.hidden));
+        const visible = mainReconnect || memoryOnly || Boolean(clockTimer.hasPendingTripChanges && (tripRecoverySyncBlocked || clockTimer.networkStatus === "offline" || !tripRecoveryWarning.hidden));
         if (visible && tripRecoveryWarning.hidden) {
             app.style.setProperty("--trip-recovery-header-height", app.querySelector(".app-header").getBoundingClientRect().height + "px");
         }
         if (tripRecoveryWarning.hidden === visible) tripRecoveryWarning.hidden = !visible;
         if (app.hasAttribute("data-trip-recovery") !== visible) app.toggleAttribute("data-trip-recovery", visible);
         if (!visible) return;
-        const action = clockTimer.temporaryTripAction, end = action.event === "interval.ended";
+        const action = clockTimer.temporaryTripAction || {}, end = action.event === "interval.ended";
         const caption = action.event === "trip.started" ? (action.previousTripUnsaved ? 14 : 1) : action.event === "trip.stopped" ? 2 :
             action.event === "interval.deleted" && action.type === "down" ? 11 :
             ["interval.started", "interval.ended"].includes(action.event) ?
@@ -734,9 +746,13 @@
                 ? '<path d="M12 3 2 21h20Z"/><path d="M12 9v5"/><circle cx="12" cy="17" r=".7"/>'
                 : '<path d="M7 18a5 5 0 0 1-1-10 7 7 0 0 1 13-1 5.5 5.5 0 0 1 0 11"/><path d="M12 11v10m-3-3 3 3 3-3"/>';
         }
-        const text = memoryOnly ? tripRecoveryText(caption) : tripRecoveryText(16);
+        const text = mainReconnect && !clockTimer.hasPendingTripChanges
+            ? (clockTimer.authenticationRequired ? "Login required." : "Connection lost.")
+            : memoryOnly ? tripRecoveryText(caption) : tripRecoveryText(16);
         if (title.textContent !== text) title.textContent = text;
-        const reminderText = tripRecoverySyncBlocked ? tripRecoverySyncBlocked.message : tripRecoveryRetrying || tripRecoveryManualRetrying
+        const reminderText = mainReconnect
+            ? ((clockTimer.authenticationRequired && clockTimer.hasPendingTripChanges ? "Login required. " : "") + "Attempting to reconnect…" + (memoryOnly ? " Keep this page open." : ""))
+            : tripRecoverySyncBlocked ? tripRecoverySyncBlocked.message : tripRecoveryRetrying || tripRecoveryManualRetrying
             ? tripRecoveryText(memoryOnly ? 13 : 18)
             : globalThis.WMOFLanguagePack.text("d8b00001-0000-4000-8000-" + (memoryOnly ? 15 : 17).toString(16).padStart(12,"0"), {seconds:Math.max(0,Math.ceil((tripRecoveryNextAttempt-Date.now())/1000))});
         if (reminder.textContent !== reminderText) reminder.textContent = reminderText;
@@ -756,12 +772,13 @@
     clockTimer.addEventListener("tripRecoveryStatusChanged", () => {
         if(clockTimer.hasTemporaryTripChanges)tripRecoveryNextAttempt=Date.now();
     });
+    let failedTripHandoff;
     async function retryTemporaryTripChanges() {
+        if (failedTripHandoff) return pollFailedTripHandoff();
         if (document.documentElement.dataset.clocktimerAppReady !== "true" || settingsOnlyPage || deliberatelyLoggedOut || !loginConfirmedThisLoad || tripRecoveryRetrying || globalThis.WMOFCoordinator?.lockCount) return;
         if (clockTimer.authenticationRequired) {
             if (!loginIsOpen()) showConnectionRetryLoginDialog();
         }
-        else if (nextTripReconnectPromptPending && !loginIsOpen()) showConnectionRetryLoginDialog();
         if (clockTimer.connected && ((!clockTimer.hasPendingTripChanges && !clockTimer.hasUnreadTripRecovery) || tripRecoverySyncBlocked)) return;
         tripRecoveryRetrying = true;
         refreshTripRecoveryWarning();
@@ -800,6 +817,11 @@
         if (!document.hidden) void maintainAuthenticatedSession();
     });
     setInterval(() => {
+        if (failedTripHandoff) {
+            void pollFailedTripHandoff();
+            if (!tripRecoveryWarning.hidden) refreshTripRecoveryWarning();
+            return;
+        }
         void maintainAuthenticatedSession();
         if (Date.now() >= tripRecoveryNextAttempt) {
             tripRecoveryNextAttempt=Date.now()+15000;
@@ -840,13 +862,17 @@
     const loginDialog = $("#loginDialog");
     const legacyLoginDialog = $("#legacyLoginDialog");
     const loginIsOpen = () => loginDialog.open || legacyLoginDialog.open;
-    let nextTripReconnectPromptPending = false;
-    let nextTripReconnectDeferred = false;
-    let nextTripReconnectPromptController;
+    let recoveryLoginDeferred = false;
+    let hasConnectedOnce = false;
     clockTimer.addEventListener("connected", () => {
-        nextTripReconnectPromptPending = false;
-        nextTripReconnectDeferred = false;
-        nextTripReconnectPromptController?.abort();
+        recoveryLoginDeferred = false;
+        if (hasConnectedOnce && connectionCloudPhase === "settled")
+            settleConnectionCloudPresentation("online",getConnectionNumberPadState()?.connectionStatusToken);
+        if (hasConnectedOnce) flashConnectionClouds("restored");
+        hasConnectedOnce = true;
+    });
+    clockTimer.addEventListener("disconnected", event => {
+        if (hasConnectedOnce && event.detail?.source !== "disconnect") flashConnectionClouds("lost");
     });
     const activeLoginDialog = () => legacyLoginDialog.open ? legacyLoginDialog : loginDialog;
     const profileDialog = $("#profileDialog");
@@ -3091,6 +3117,29 @@
     let tripSummaryReadPromise;
     function syncTripSummaryConnectionActions() {
         tripSummaryConnectionActions.hidden = !completedTripSummary || (clockTimer.connected && !completedTripSummary.connectionUnavailable && tripSummaryConnectionError.hidden);
+        if (failedTripHandoff?.phase === "summary") {
+            const unresolved = !clockTimer.connected || completedTripSummary?.connectionUnavailable || completedTripSummary?.error;
+            const message = clockTimer.authenticationRequired
+                ? "Login required. Attempting to reconnect…" : "Attempting to reconnect…";
+            if (tripSummaryConnectionError.textContent !== message) tripSummaryConnectionError.textContent = message;
+            tripSummaryConnectionError.hidden = !unresolved;
+            tripSummaryConnectionActions.hidden = !clockTimer.authenticationRequired;
+            tripSummaryLogin.hidden = true;
+            $("#tripTransitionSummaryCancel").hidden = true;
+            const ok = $("#tripTransitionSummaryOk");
+            ok.classList.toggle("needs-reconnect", Boolean(unresolved));
+            let icon = ok.querySelector(".trip-summary-reconnect-icon");
+            if (unresolved && !icon) {
+                icon = document.createElementNS("http://www.w3.org/2000/svg","svg");
+                icon.setAttribute("class","trip-summary-reconnect-icon");icon.setAttribute("viewBox","0 0 24 24");icon.setAttribute("aria-hidden","true");
+                icon.innerHTML='<path d="M12 3 2 21h20Z"/><path d="M12 9v5"/><circle cx="12" cy="17" r=".7"/>';
+                ok.prepend(icon);
+            } else if (!unresolved) icon?.remove();
+        } else {
+            tripSummaryLogin.hidden = false;
+            $("#tripTransitionSummaryOk").classList.remove("needs-reconnect");
+            $("#tripTransitionSummaryOk .trip-summary-reconnect-icon")?.remove();
+        }
     }
     for (const name of ["connected", "disconnected", "networkStatusChanged", "authenticationRequiredChanged"])
         clockTimer.addEventListener(name, syncTripSummaryConnectionActions);
@@ -3106,6 +3155,11 @@
         try {
             await syncNetworkStatusUI();
             if (tripSummaryReconnectAttempt !== attempt || !completedTripSummary) return;
+            if (failedTripHandoff?.phase === "summary") {
+                await refreshFailedTripSummary(failedTripHandoff);
+                tripSummaryReconnectAttempt = undefined;
+                return;
+            }
             showTripSummary({invocation:attempt.invocation});
             await tripSummaryReadPromise;
             if (tripSummaryReconnectAttempt !== attempt || !completedTripSummary) return;
@@ -3116,6 +3170,13 @@
         } catch { failTripSummaryReconnect(attempt); }
     }
     tripSummaryRetry.addEventListener("click", async () => {
+        if (failedTripHandoff?.phase === "summary") {
+            if (clockTimer.authenticationRequired) {
+                tripSummaryReconnectAttempt = {mode:"login",invocation:completedTripSummary.invocation};
+                return showConnectionRetryLoginDialog({manual:true});
+            }
+            return pollFailedTripHandoff();
+        }
         if (!completedTripSummary || tripSummaryReconnectAttempt) return;
         const attempt = tripSummaryReconnectAttempt = {mode:"retry", invocation:completedTripSummary.invocation};
         tripSummaryConnectionError.hidden = true;
@@ -7293,23 +7354,46 @@
 
     function applyPercentageDisplay(mode = safeStorageGet(STORAGE.percentageDisplay), {persist = false, animate = true} = {}) {
         if(persist&&animate&&globalThis.WMOFLayoutMotion)return WMOFLayoutMotion.change(app,()=>applyPercentageDisplay(mode,{persist,animate:false}));
-        const value = mode === "bar" ? "bar" : "classic";
+        const value = ["bar","grid"].includes(mode) ? mode : "classic";
         if (persist) safeStorageSet(STORAGE.percentageDisplay, value);
         app.dataset.percentageDisplay = value;
         clockTimer?.toggleAttribute("goal-bar", value === "bar");
         globalThis.WMOFTimerSummaryView?.setMode(document, value);
+        applyActionDisplay(undefined,{animate:false});
         for (const button of document.querySelectorAll("[data-percentage-display]"))
             button.setAttribute("aria-checked", String(button.dataset.percentageDisplay === value));
         if (clockTimer) renderClockTimerUIState(clockTimer.getUIState());
+    }
+
+    function renderGoalGrid(state) {
+        if(!globalThis.WMOFGoalGrid)return;
+        if(app.dataset.percentageDisplay!=="grid"){if(goalGrid)goalGrid.element.hidden=true;return;}
+        if(!goalGrid)goalGrid=new WMOFGoalGrid.GoalGrid(app,{
+            edit:scope=>WMOFActions.openGoalEditor({scope}),
+            sync:()=>WMOFActions.toggleSyncButton(),
+            toggleTime:()=>WMOFActions.toggleRenderedTime(),
+            aggregate:scope=>{
+                if(scope==='custom')return editAutoCustomRange({start:tripLogStartDate.value,end:tripLogEndDate.value},dates=>{
+                    if(!dates)return;
+                    tripLogStartDate.value=dates.start;tripLogEndDate.value=dates.end;
+                    safeStorageSet(STORAGE.customTripLogDates,JSON.stringify(dates));setTripLogRange('custom');
+                });
+                setTripLogRange(scope);
+            }
+        });
+        const wasHidden=goalGrid.element.hidden;goalGrid.element.hidden=false;
+        goalGrid.render(clockTimer.getGoalGridSnapshot(),{aggregate:getTripLogRange(),scopes:aggregateScopes.map(id=>({id,label:aggregateScopeLabel(id)})),selected:state.effective_goal_type,sync:getSyncGoalsState(),auto:clockTimer.percentMode==='auto'});
+        if(wasHidden)requestAnimationFrame(()=>clockTimer.refreshLayout?.());
     }
 
     function applyActionDisplay(mode = safeStorageGet(STORAGE.actionDisplay), {persist = false, animate = true} = {}) {
         if(persist&&animate&&globalThis.WMOFLayoutMotion)return WMOFLayoutMotion.change(app,()=>applyActionDisplay(mode,{persist,animate:false}));
         const value = mode === "compact" ? "compact" : "full";
         if (persist) safeStorageSet(STORAGE.actionDisplay, value);
-        app.dataset.actionDisplay = value;
+        app.dataset.actionDisplay = app.dataset.percentageDisplay === "grid" ? "full" : value;
         for (const button of document.querySelectorAll("button[data-action-display]"))
-            button.setAttribute("aria-checked", String(button.dataset.actionDisplay === value));
+            button.setAttribute("aria-checked", String(button.dataset.actionDisplay === app.dataset.actionDisplay));
+        for (const button of document.querySelectorAll("button[data-action-display]")) button.disabled = app.dataset.percentageDisplay === "grid" && button.dataset.actionDisplay === "compact";
         renderCompactActions();
         requestAnimationFrame(() => clockTimer?.refreshLayout?.());
     }
@@ -8158,10 +8242,28 @@
         ) {
             return "pending";
         }
+        if (clockTimer.authenticationRequired) return "offline";
 
         return status === "pending"
             ? "pending"
             : normalizedConnectionStatus(status);
+    }
+
+    const cloudFeedbackAnimations = new WeakMap();
+    function flashConnectionClouds(kind) {
+        const color = kind === "restored" ? "var(--connection-restored-flash,var(--wm-blue-light))" : "var(--connection-lost-flash,var(--wm-yellow))";
+        syncTripSettingsCloud();syncScopeConnectionCloud();
+        for (const element of [scopeConnectionButton,tripSettingsCloud,...document.querySelectorAll('.number-pad-persistence-badge')]) {
+            if (!element || element.hidden || !element.getClientRects().length) continue;
+            cloudFeedbackAnimations.get(element)?.cancel();
+            const base = getComputedStyle(element).boxShadow;
+            const animation = element.animate([
+                {boxShadow:base},
+                {boxShadow:`0 0 0 4px ${color},0 0 16px 3px ${color}`,offset:.35},
+                {boxShadow:base}
+            ],{duration:750,easing:"ease-out"});
+            cloudFeedbackAnimations.set(element,animation);
+        }
     }
 
     function setCloudIconVisualState(element, getState, applyState, nextState, { animate = true } = {}) {
@@ -8414,7 +8516,7 @@
             () => scopeConnectionButton.dataset.cloudState,
             value => { scopeConnectionButton.dataset.cloudState = value; },
             normalized,
-            { animate: Boolean(scopeConnectionButton.dataset.cloudState) }
+            { animate: hasConnectedOnce || Boolean(scopeConnectionButton.dataset.cloudState) }
         );
 
         const busy =
@@ -8598,6 +8700,7 @@
 
                     connectionCloudPhase =
                         "settled";
+                    const settledStatus = normalizedConnectionStatus();
 
                     const state =
                         getConnectionNumberPadState();
@@ -8609,13 +8712,13 @@
                     ) {
                         updateNumberPadConnectionStatus(
                             token,
-                            normalized,
+                            settledStatus,
                             { presentation: "settled" }
                         );
                     }
 
-                    syncTripSettingsCloud(normalized);
-                    syncScopeConnectionCloud(normalized);
+                    syncTripSettingsCloud(settledStatus);
+                    syncScopeConnectionCloud(settledStatus);
                 },
                 CONNECTION_UI_TRANSITION_DURATION
             );
@@ -9118,41 +9221,16 @@
             return false;
         }
 
-        if (!manual && nextTripReconnectDeferred) return false;
+        if (!manual && (failedTripHandoff || recoveryLoginDeferred)) return false;
         // Authentication must not interrupt collecting the successor trip.
         // Keep the requirement pending through touch/voice/settings navigation;
         // the recovery loop presents it after confirmation or cancellation.
         if ((!manual && completedTripSummary?.invocation?.reason === "trip-ended") ||
             numberPadState?.workflow === "new-trip" ||
             (newTripWorkflowLocked && tripDraft)) {
-            nextTripReconnectPromptPending = true;
             return false;
         }
-
-        if (manual) {
-            nextTripReconnectPromptPending = false;
-            nextTripReconnectDeferred = false;
-            nextTripReconnectPromptController?.abort();
-        } else if (nextTripReconnectPromptPending) {
-            if (globalThis.WMOFDialogs.active || nextTripReconnectPromptController) return false;
-            nextTripReconnectPromptPending = false;
-            nextTripReconnectDeferred = true;
-            const controller = nextTripReconnectPromptController = new AbortController();
-            void globalThis.WMOFDialogs.confirm("Log in now?", {
-                title:"Connection Lost", confirmText:"OK", cancelText:"Cancel",
-                timeoutMilliseconds:10000, signal:controller.signal
-            }).then(accepted => {
-                if (accepted && !controller.signal.aborted && !deliberatelyLoggedOut)
-                    void resumeConnectionFromCloud();
-            }).catch(error => {
-                console.warn("Reconnect prompt could not open.", error);
-                nextTripReconnectDeferred = false;
-                nextTripReconnectPromptPending = true;
-            }).finally(() => {
-                if (nextTripReconnectPromptController === controller) nextTripReconnectPromptController = undefined;
-            });
-            return false;
-        }
+        if (manual) recoveryLoginDeferred = false;
 
         if (loginIsOpen()) return true;
 
@@ -9669,6 +9747,7 @@
         }
         renderEndTimeGoalLock();
         renderSyncGoalsState(state);
+        renderGoalGrid(state);
         if (tripStateChanged) {
             requestAnimationFrame(() => app.classList.remove("trip-state-snap"));
         }
@@ -12683,7 +12762,7 @@
         {button.addEventListener("click", () => applyPercentageDisplay(button.dataset.percentageDisplay, {persist:true}));
         button.addEventListener("keydown", event => {if (!["ArrowLeft","ArrowRight","Home","End"].includes(event.key)) return;
             event.preventDefault();const choices=[...document.querySelectorAll("[data-percentage-display]")];
-            const next=event.key === "Home" ? choices[0] : event.key === "End" ? choices.at(-1) : choices.find(choice=>choice!==button);
+            const next=event.key === "Home" ? choices[0] : event.key === "End" ? choices.at(-1) : choices[(choices.indexOf(button)+(event.key==="ArrowLeft"?-1:1)+choices.length)%choices.length];
             next.focus();next.click();});}
     for (const button of document.querySelectorAll("button[data-action-display]")) {
         button.addEventListener("click", () => applyActionDisplay(button.dataset.actionDisplay, {persist:true}));
@@ -14913,7 +14992,7 @@
         );
         numberPadSettingsArea.dataset.persistence = numberPadState.persistence || normalizedConnectionStatus();
         if (settingsVisible) {
-            const status = numberPadState.persistence || normalizedConnectionStatus();
+            const status = getConnectionVisualStatus(numberPadState.persistence || normalizedConnectionStatus());
             const phase =
                 numberPadState.connectionPresentation || "settled";
             const connectionBusy =
@@ -17006,10 +17085,8 @@
 
     function resetNumberPad() {
         globalThis.WMOFHalloweenAudio?.stopSequence?.(numberPadState?.audioSequenceSession);
-        if (numberPadState?.workflow === "new-trip" && loginConfirmedThisLoad && !clockTimer.connected && !nextTripReconnectDeferred)
-            nextTripReconnectPromptPending = true;
         numberPadState = undefined;
-        if (clockTimer.authenticationRequired || nextTripReconnectPromptPending) tripRecoveryNextAttempt = Date.now();
+        if (clockTimer.authenticationRequired) tripRecoveryNextAttempt = Date.now();
         // A closed voicepad is the projected duration collector for Ready.
         // Active clock/percent editors install their own context when opened.
         installVoiceEntrySpeechCommands();
@@ -17087,6 +17164,8 @@
                 resetTripSettingsNavigation();
                 clockTimer.discardPreparedTrip?.().catch?.(() => {});
             }
+            if (failedTripHandoff?.phase === "numberpad" && state.workflow === "new-trip")
+                failedTripHandoff.phase = "opening-summary";
         }
         return true;
     }
@@ -18371,7 +18450,7 @@
 
     async function startTripDraft() {
         const draft = tripDraft;
-        const deferSync = Boolean(numberPadState?.audioSequenceSession?.finishing);
+        const deferSync = Boolean(numberPadState?.audioSequenceSession?.finishing || failedTripHandoff?.phase === "numberpad");
         if (draft?.deferred) return false;
 
         if (
@@ -20115,6 +20194,11 @@
     }
 
     function dismissCompletedTripSummary() {
+        if (failedTripHandoff?.phase === "summary") {
+            if (!clockTimer.connected || clockTimer.hasPendingTripChanges || completedTripSummary?.connectionUnavailable || completedTripSummary?.error)
+                failedTripHandoff.phase = "main";
+            else failedTripHandoff = undefined;
+        }
         tripSummaryReconnectAttempt = undefined;
         tripSummaryConnectionError.hidden = true;
         tripSummaryRequestSequence++;
@@ -20130,13 +20214,102 @@
         tripTransitionOverlay.hidden = true;
         resetTripTransitionEditorLayout();
         renderTripActionState();
+        refreshTripRecoveryWarning();
         return true;
     }
 
     let completedTripEndMoment;
 
+    function skipUnavailableCompletedSummary(request, localTrips) {
+        if (request.invocation?.reason !== "trip-ended" || request.failedHandoff) return false;
+        const flow = {phase:"opening-numberpad", request, busy:false,
+            stopMoment:new Date(completedTripEndMoment),
+            anchorDate:getTripLogAnchorDate(),
+            customDates:{start:tripLogStartDate.value,end:tripLogEndDate.value},
+            localTrips:TripSummary.mergeTrips(localTrips,clockTimer.getLocalTripLog())};
+        dismissCompletedTripSummary();
+        failedTripHandoff = flow;
+        recoveryLoginDeferred = true;
+        tripRecoveryNextAttempt = Date.now();
+        void pollFailedTripHandoff();
+        return true;
+    }
+
+    async function refreshFailedTripSummary(flow) {
+        if (failedTripHandoff !== flow || flow.phase !== "summary" || !tripTransitionOverlay.open) return;
+        tripSummaryRequestController?.abort();
+        const controller = tripSummaryRequestController = new AbortController();
+        const request = Object.freeze({...flow.request, requestId:++tripSummaryRequestSequence,
+            failedHandoff:true, poll:true, loading:false});
+        completedTripSummary = Object.freeze({...completedTripSummary,...request});
+        try { await loadTripSummary(request,flow.localTrips,controller.signal); }
+        catch (error) {
+            if (failedTripHandoff !== flow || controller.signal.aborted || completedTripSummary?.requestId !== request.requestId) return;
+            completedTripSummary = Object.freeze({...completedTripSummary,loading:false,error:true});
+            syncTripSummaryConnectionActions();
+        }
+    }
+
+    async function pollFailedTripHandoff() {
+        const flow = failedTripHandoff;
+        if (!flow || deliberatelyLoggedOut || settingsOnlyPage) return;
+        if (flow.phase === "opening-numberpad") {
+            if (globalThis.WMOFCoordinator?.lockCount || flow.busy) return;
+            if (tripIsLive()) {flow.phase = "opening-summary";return;}
+            flow.busy = true;
+            flow.phase = "numberpad";
+            try {
+                const opened = await beginNewTripWorkflow({initialValue:"",inputMode:"touch",tripMoment:flow.stopMoment});
+                flow.inputOpened = opened;
+                if (!opened && failedTripHandoff === flow) flow.phase = "opening-numberpad";
+            } catch (error) {
+                if (failedTripHandoff === flow) flow.phase = "opening-numberpad";
+                console.warn("The successor input could not open yet.",error);
+            }
+            finally { flow.busy = false; }
+            return;
+        }
+        if (flow.phase === "numberpad" && flow.inputOpened && !numberPadDialog?.open && !voiceEntryState &&
+            !tripSettingsDialog.open && !scheduledStartDialog.open && !newTripWorkflowLocked && (!tripDraft || tripDraft.deferred))
+            flow.phase = "opening-summary";
+        if (flow.phase === "opening-summary") {
+            if (numberPadDialog?.open || voiceEntryState || globalThis.WMOFCoordinator?.lockCount) return;
+            flow.phase = "summary";
+            showTripSummary({invocation:flow.request.invocation, failedHandoff:true});
+            return;
+        }
+        if (flow.busy || tripRecoveryRetrying || sessionHeartbeatRunning || globalThis.WMOFCoordinator?.lockCount) return;
+        flow.busy = true;
+        tripRecoveryRetrying = true;
+        const phase = flow.phase;
+        syncTripSummaryConnectionActions();
+        refreshTripRecoveryWarning();
+        try {
+            const wasConnected = clockTimer.connected;
+            let healthy = wasConnected;
+            // Probe the network independently of a full local backing store.
+            if (!healthy) healthy = await clockTimer.resumeConnection({sync:false});
+            if (healthy && (clockTimer.hasPendingTripChanges || clockTimer.hasUnreadTripRecovery) && !tripRecoverySyncBlocked)
+                healthy = await clockTimer.resumeConnection();
+            else if (healthy && wasConnected) healthy = await clockTimer.keepSessionAlive();
+            if (failedTripHandoff === flow && phase === "summary" && flow.phase === "summary" && !loginIsOpen())
+                await refreshFailedTripSummary(flow);
+            if (failedTripHandoff === flow && phase === "main" && healthy && clockTimer.connected && !clockTimer.hasPendingTripChanges)
+                failedTripHandoff = undefined;
+        } catch (error) {
+            if (error?.clockTimerCommandRejected || error?.clockTimerSyncRejected) tripRecoverySyncBlocked = error;
+        } finally {
+            flow.busy = false;
+            tripRecoveryRetrying = false;
+            tripRecoveryNextAttempt = Date.now() + (failedTripHandoff === flow ? 1000 : 15000);
+            syncTripSummaryConnectionActions();
+            refreshTripRecoveryWarning();
+        }
+    }
+
     async function confirmCompletedTripSummary() {
         if (!completedTripSummary || completedTripSummary.loading) return false;
+        if (failedTripHandoff?.phase === "summary") return dismissCompletedTripSummary();
         // A failed summary read (including an expired session) must not consume
         // the completed trip's continuation into the next trip's numberpad.
         if ((completedTripSummary.error && completedTripSummary.invocation?.reason !== "trip-ended") ||
@@ -22101,28 +22274,41 @@
     }
 
     function renderCalculatedTripSummary(summary, request, trips, assignedTrip) {
+        const previous = completedTripSummary;
         const presentation=TripSummary.build({totals:summary,trips,
-            activeTrip:activeTripSummaryProjection() || assignedTrip || null,
+            activeTrip:request.failedHandoff ? null : activeTripSummaryProjection() || assignedTrip || null,
             scope:request.scope.toLocaleLowerCase(),scopeLabel:request.scope,text:tripSummaryText,duration:TripLog.duration,percent:(_value,formatted)=>formatted+"%",
             spokenDuration:formatGoalFailureDuration,spokenPercent:(_value,formatted)=>announcementText("messages.speech.percent",{value:formatted})});
         completedTripSummary=Object.freeze({...request,calculation:Object.freeze({...summary,presentation}),loading:false});
-        renderTripTransitionOverlayItem({title:tripSummaryText('title'),rows:[],awaitConfirmation:true,presentation});
+        if (!request.poll || !tripTransitionOverlay.open || JSON.stringify(previous?.calculation?.presentation?.rows)!==JSON.stringify(presentation.rows))
+            renderTripTransitionOverlayItem({title:tripSummaryText('title'),rows:[],awaitConfirmation:true,presentation});
+        syncTripSummaryConnectionActions();
+        renderTripActionState();
         const guard=()=>completedTripSummary?.requestId===request.requestId;
         const output=audioAnnouncementOutput(request.invocation.reason==='trip-ended'?'trip-ended':'range-change');
-        if(presentation.speech)void runSemanticAnnouncement('trip-summary',announcementComponents(globalThis.WMOFAudio,undefined,false,
+        if(presentation.speech && !request.poll)void runSemanticAnnouncement('trip-summary',announcementComponents(globalThis.WMOFAudio,undefined,false,
             [{phase:'summary',text:presentation.speech}],output,guard)).catch(console.error);
     }
 
-    async function loadTripSummary(request, localTrips, signal) {
-        const calendar = await resolveTripLogCalendar(request.range);
+    async function loadTripSummary(request, localTrips, signal, {localOnly = false} = {}) {
+        const flow = request.failedHandoff ? failedTripHandoff : undefined;
+        const calendar = flow
+            ? request.range === "custom"
+                ? CalendarRange.custom(flow.customDates.start,flow.customDates.end,calendarRanges.getTimezone())
+                : await calendarRanges.resolve({range:request.range,at:flow.stopMoment,date:flow.anchorDate})
+            : await resolveTripLogCalendar(request.range);
         if (signal.aborted || completedTripSummary?.requestId !== request.requestId) return;
         const rangeWindow = CalendarRange.tripWindow(calendar);
         let cached;
         try {const value = safeStorageGet("wmof.tripLogCache"); cached = typeof value === "string" ? JSON.parse(value) : value;} catch {}
         let trips = cached?.userId === signedInProfile?.id ? cached.trips || [] : [];
         let assignedTrip;
-        let connectionUnavailable = !clockTimer.connected;
-        if (!deliberatelyLoggedOut && clockTimer.connected && clockTimer.networkStatus !== "offline") {
+        let connectionUnavailable = localOnly || !clockTimer.connected;
+        if (!localOnly && !deliberatelyLoggedOut && clockTimer.connected && clockTimer.networkStatus !== "offline") {
+          const readController = new AbortController();
+          const cancelRead = () => readController.abort();
+          signal.addEventListener("abort",cancelRead,{once:true});
+          const readTimeout = setTimeout(cancelRead,15000);
           try {
             const url = new URL("api/trips/", API_BASE);
             url.search = new URLSearchParams({result: "list", minDateTime: rangeWindow.startTime, maxDateTime: rangeWindow.endTime,
@@ -22131,7 +22317,7 @@
             let page;
             do {
                 url.searchParams.set("offset", String(loaded.length));
-                const response = await fetch(url, {signal, credentials: "same-origin", headers: {Accept: "application/json"}});
+                const response = await fetch(url, {signal:readController.signal, credentials: "same-origin", headers: {Accept: "application/json"}});
                 page = await response.json();
                 if (!response.ok) throw Object.assign(new Error(page.message || tripSummaryText("loadFailed")), {summarySessionUnavailable:response.status===401});
                 loaded.push(...(page.trips || []));
@@ -22143,10 +22329,15 @@
               // flight. Retain the local completed result instead of replacing
               // it with a failed-read screen.
               if (signal.aborted) throw error;
+              if (error.summarySessionUnavailable) await clockTimer.keepSessionAlive();
               connectionUnavailable = true;
+          } finally {
+              clearTimeout(readTimeout);
+              signal.removeEventListener("abort",cancelRead);
           }
         }
-        if (signal.aborted || completedTripSummary?.requestId !== request.requestId || request.range !== tripSummaryRange()) return;
+        if (signal.aborted || completedTripSummary?.requestId !== request.requestId || (!request.failedHandoff && request.range !== tripSummaryRange())) return;
+        if (connectionUnavailable && skipUnavailableCompletedSummary(request,localTrips)) return;
         const allTrips=TripSummary.mergeTrips(trips,TripSummary.mergeTrips(localTrips,clockTimer.getLocalTripLog()));
         const activeTrip=activeTripSummaryProjection() || assignedTrip;
         const summary = TripAggregates.calculate({trips:allTrips,rangeWindow,
@@ -22154,28 +22345,30 @@
         renderCalculatedTripSummary(summary,{...request,connectionUnavailable},allTrips,assignedTrip);
     }
 
-    function showTripSummary({automatic = false, invocation} = {}) {
+    function showTripSummary({automatic = false, invocation, failedHandoff = failedTripHandoff?.phase === "summary"} = {}) {
         tripSummaryRequestController?.abort();
         tripSummaryRequestController = new AbortController();
         const signal = tripSummaryRequestController.signal;
-        const request = Object.freeze({invocation: invocation || Object.freeze({
+        const request = Object.freeze({failedHandoff, invocation: invocation || Object.freeze({
             reason: automatic ? "trip-ended" : "requested",
             method: automatic ? "system" : globalThis.SpeechMenu?.executionContext ? "voice" : "pointer"
         }), requestId: ++tripSummaryRequestSequence,
             range: tripSummaryRange(), scope: aggregateScopeLabel(tripSummaryRange()),
             currentTripId: tripIsLive() ? clockTimer.currentTripId ?? null : null,
             goalPercent: clockTimer.getSummarySnapshot().total?.percentGoal || 1, loading: true});
-        const localTrips = clockTimer.getLocalTripLog().map(trip => ({...trip}));
+        const localTrips = failedHandoff ? failedTripHandoff.localTrips : clockTimer.getLocalTripLog().map(trip => ({...trip}));
         completedTripSummary = request;
+        if (!clockTimer.connected && skipUnavailableCompletedSummary(request,localTrips)) return true;
         tripTransitionOverlayQueue.length = 0;
         enqueueTripTransitionOverlay(tripSummaryText("title"), [{label: "", value: tripSummaryText("loading")}], true);
         // Lookup is a cancellable read, independent of UI/command completion.
         // It performs no remote writes and never holds Applying on screen.
-        const lookup = () => loadTripSummary(request, localTrips, signal);
+        const lookup = () => loadTripSummary(request, localTrips, signal, {localOnly:failedHandoff});
         tripSummaryReadPromise = (globalThis.WMOFCoordinator
             ? globalThis.WMOFCoordinator.effect("summary-read", lookup, {source: "network", signal})
             : lookup()).catch(error => {
             if (signal.aborted || completedTripSummary?.requestId !== request.requestId) return;
+            if (skipUnavailableCompletedSummary(request,localTrips)) return;
             completedTripSummary = Object.freeze({...request, loading: false, error: true});
             renderTripTransitionOverlayItem({title: tripSummaryText("title"), rows: [{label: "", value: tripSummaryText("loadFailed")}], awaitConfirmation: true});
             void globalThis.WMOFAudio?.speak?.(tripSummaryText("loadFailed"));

@@ -14,9 +14,10 @@ const fixture=require('./order-filler-master-fixture.cjs');
   await operation(async()=>{await WMOFActions.connectUser('test','test');document.querySelector('#loginDialog').close();while(!WMOFAccountSettings.loaded)await new Promise(r=>setTimeout(r,20));document.querySelector('#percentageDisplayBar').click();document.querySelector('#actionDisplayCompact').click();});
   await operation(()=>WMOFCoordinator.run('start-first',()=>clockTimer.start({standardTime:'1:00:00'})));
   await p.clock.runFor(10000);
-  let offline=true,queueSettingsWrites=0,holdRecovery=false,releaseRecovery;
+  let offline=true,queueSettingsWrites=0,holdRecovery=false,releaseRecovery,reconnectAttempts=0;
   await p.route('**/api/**',async route=>{
    const request=route.request(),url=new URL(request.url());
+   if(url.pathname.endsWith('/users/')&&request.method()==='GET')reconnectAttempts++;
    if(url.pathname.endsWith('/settings/')&&request.method()==='PATCH'&&Object.hasOwn(request.postDataJSON().changes||{},'wmof.clock.completedTrips'))queueSettingsWrites++;
    if(/\.js$/.test(url.pathname)||/^\/api\/audio\/.*\.json$/.test(url.pathname))return route.fallback();
    if(!offline&&holdRecovery&&url.pathname.endsWith('/trip-events/')&&request.method()==='POST')await new Promise(resolve=>releaseRecovery=resolve);
@@ -31,19 +32,8 @@ const fixture=require('./order-filler-master-fixture.cjs');
   assert(await warning.isVisible());assert.equal(await p.locator('#scopeConnectionButton').evaluate(e=>e.hidden),false);
   await p.waitForFunction(()=>/Next save attempt in \d+s/.test(document.querySelector('.trip-recovery-warning')?.textContent));
   assert.match(await warning.innerText(),/Next save attempt in \d+s/);
-  await p.clock.runFor(1100);
-  await warning.locator('span').filter({hasText:/Next save attempt in (?:[5-9]|1[0-5])s/}).waitFor();
-  const countdownSeconds=text=>Number(text.match(/Next save attempt in (\d+)s/)?.[1]??NaN);
-  const beforeCountdown=countdownSeconds(await warning.locator('span').innerText());
-  let afterCountdown=beforeCountdown;
-  // The first in-flight recovery may settle during the first tick and start
-  // its fresh 15-second wait. Check countdown progress after that settlement.
-  for(let tick=0;tick<3&&!(afterCountdown<beforeCountdown);tick++){
-   await p.clock.runFor(1100);
-   await warning.locator('span').filter({hasText:/Next save attempt in \d+s/}).waitFor();
-   afterCountdown=countdownSeconds(await warning.locator('span').innerText());
-  }
-  assert(afterCountdown<beforeCountdown,'countdown decreases while memory fallback is active: '+JSON.stringify({beforeCountdown,afterCountdown,text:await warning.locator('span').innerText()}));
+  const attemptsBefore=reconnectAttempts;await p.clock.runFor(4200);
+  assert(reconnectAttempts>attemptsBefore,'failed-summary recovery polls without blocking an already-running successor');
   assert.equal(await p.evaluate(()=>clockTimer.uiState.trip_active),true);
   assert.equal(await p.evaluate(()=>WMOFCoordinator.lockCount),0,'storage fallback releases interaction locks');
   assert.equal(await p.locator('#loginDialog').evaluate(e=>e.open),false,'offline recovery does not put a login modal over trip controls');

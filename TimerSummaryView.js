@@ -431,7 +431,7 @@ p.time.textContent=active&&unit.detailed&&unit.id!=='standard'?(unit.time||'—'
   if(option||pad){if(!goalDetailObservers.has(host)){const observer=new ResizeObserver(()=>requestAnimationFrame(()=>fitGoalDetails(host)));observer.observe(host);goalDetailObservers.set(host,observer);}requestAnimationFrame(()=>fitGoalDetails(host));}
  },setMode(root,mode){
   const app=displayApp(root),row=root.querySelector('.percent-summary');if(!app||!row)return;
-  const normalized=mode==='bar'?'bar':'classic';if(row.dataset.percentageDisplay!==normalized)GoalBar.instances.get(row)?.reset();
+  const normalized=['bar','grid'].includes(mode)?mode:'classic';if(row.dataset.percentageDisplay!==normalized)GoalBar.instances.get(row)?.reset();
   app.dataset.percentageDisplay=normalized;row.dataset.percentageDisplay=normalized;const bar=GoalBar.instances.get(row);if(bar?.state)bar.avatar?.update(bar.state,normalized==='bar');
   row.classList.toggle('is-goal-bar',normalized==='bar');PercentSummaryLayout.instances.get(row)?.fit();
  },render(root,state){

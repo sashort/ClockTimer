@@ -300,6 +300,7 @@ jobs:
       - run: node scripts/ci-browser-resume.cjs node tests/early-break-readout-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/goal-bounding-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/goal-bar-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/goal-grid-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/next-goal-countdown-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/end-time-projection-browser.cjs
       - uses: shivammathur/setup-php@v2
