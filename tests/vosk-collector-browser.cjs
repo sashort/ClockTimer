@@ -47,8 +47,9 @@ const root=path.resolve(__dirname,'..');
    }})};
   });
   await page.route('**/api/**',async route=>{
-   if(new URL(route.request().url()).pathname.endsWith('.js'))return route.fallback();
-   return route.fulfill({json:{csrfToken:'a'.repeat(64),user:{id:2,username:'test',permissions:4},calendars:[],trips:[],instruments:[],voices:[],accepted:true,tripId:41,eventId:1,events:[],aggregateBreakdown:{production:{tripCount:1,standardTimeMilliseconds:600000,actualTimeMilliseconds:300000,countedTimeMilliseconds:300000},nonProduction:{trips:[]}}}});
+   const pathname=new URL(route.request().url()).pathname;
+   if(pathname.endsWith('.js')||/^\/api\/audio\/.*\.json$/.test(pathname))return route.fallback();
+   return route.fulfill({json:{csrfToken:'a'.repeat(64),user:{id:2,username:'test',permissions:4},calendars:[{profile:'walmart-us',searchedYear:2026,timezone:'America/New_York',provenance:'manual',rules:{weekStartDay:6,cutoffTime:'00:00:00',payPeriodDays:14,payPeriodAnchorDate:'2026-01-31',payPeriodAnchorBasis:'fiscal-year-start',recurring:true,effectiveFrom:'2026-01-01',effectiveThrough:'2026-12-31'}}],trips:[],instruments:[],voices:[],accepted:true,tripId:41,eventId:1,events:[],aggregateBreakdown:{production:{tripCount:1,standardTimeMilliseconds:600000,actualTimeMilliseconds:300000,countedTimeMilliseconds:300000},nonProduction:{trips:[]}}}});
   });
   await page.route('**/api/audio/AudioEngine.js*',async route=>{
    const response=await route.fetch();
@@ -137,7 +138,10 @@ const root=path.resolve(__dirname,'..');
   await page.waitForFunction(()=>document.querySelector('#breakDialog').open);
   await begin();await speak('cancel');await page.evaluate(()=>SpeechMenu.testVoskFinish());
   await page.waitForFunction(()=>!document.querySelector('#breakDialog').open);
-  await page.evaluate(async()=>{const timer=document.querySelector('#clockTimer');await timer.stop();await timer.clear();});
+  // Test cleanup uses the same atomic completed-trip reset as the app. Clear
+  // performs an additional asynchronous deletion after the automatic handoff.
+  await page.evaluate(()=>WMOFCoordinator.run('collector-reset-trip',async()=>{const timer=document.querySelector('#clockTimer');await timer.stop();if(timer.getSummarySnapshot().trip.available)await timer.resetCompletedTrip();}));
+  await page.evaluate(()=>WMOFActions.cancelTripSummary());
   await begin();await speak('break start');
   assert.equal(await page.locator('#breakDialog').evaluate(e=>e.open),false,'chain opener remains pending');
   await speak('break start lunch');

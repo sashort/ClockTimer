@@ -115,6 +115,13 @@ if(process.argv.includes('--exhaustive-values'))appSource=appSource.replace('   
     document.dispatchEvent(new Event("clocktimer-app-ready"));`);
 if(process.argv.includes('--time-reference-goal') || process.argv.includes('--time-reference-overtime'))
  appSource=appSource.replace('function readTimeAtTone() {','globalThis.testToneReadback=formatToneReadback; function readTimeAtTone() {');
+if(process.argv.includes('--offline-cloud-rollback')) {
+ // This case controls stop/reset/start separately to inspect storage failures.
+ // Automatic summary-to-numberpad handoff is covered in the browser flow test.
+ const handoff='        showTripEndTransitionOverlay(event.detail);';
+ assert(appSource.includes(handoff),'trip-end handoff fixture boundary exists');
+ appSource=appSource.replace(handoff,'        // Automatic handoff suppressed for explicit engine-reset coverage.');
+}
 window.eval(appSource);
 
 const settle=()=>new Promise(resolve=>setTimeout(resolve,150));await settle();
@@ -151,6 +158,8 @@ if(process.argv.includes('--offline-cloud-rollback')) {
  assert(await window.WMOFCoordinator.run('cancel-down-offline',()=>timer.cancelInterval()));
  await settle();assert.match(warning.textContent,/Down time cancellation acknowledged, not saved/);
  window.fetch=fetch;storage.fail=false;storage.setItem=save;await timer.connect('test','test');await settle();
+ // Reconnection now rotates/flashes the cloud before hiding it.
+ for(let attempt=0;attempt<20&&!cloud.hidden;attempt++)await settle();
  assert.equal(cloud.hidden,true,'successful reconnection restores normal cloud visibility');
  assert.equal(warning.hidden,true,'server confirmation clears the temporary-save warning');
  console.log('PASS low-storage trip completion, next start, buffered Break/Down transitions, action captions, offline cloud and reconnect');
