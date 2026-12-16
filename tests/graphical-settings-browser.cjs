@@ -47,8 +47,8 @@ const server=http.createServer((req,res)=>{
    await child.waitForFunction(()=>document.documentElement.dataset.settingsReady==='true');
    await page.waitForTimeout(1500);
    const extracted=await child.evaluate(metrics);
-   const boundary=await page.evaluate(()=>({bottom:document.querySelector('#clockTimerSettingsFrameDialog').getBoundingClientRect().bottom,safe:document.querySelector('#speechMicBar').getSafeTop()}));
-   assert(boundary.bottom<=boundary.safe+1,'embedded settings remain above Mic Bar '+JSON.stringify(boundary));
+   const boundary=await page.evaluate(()=>{const bar=document.querySelector('#speechMicBar'),active=!bar.hidden&&!bar.inert&&bar.dataset.speechActive!=='false';return{bottom:document.querySelector('#clockTimerSettingsFrameDialog').getBoundingClientRect().bottom,safe:active?bar.getSafeTop():innerHeight,active};});
+   assert(boundary.bottom<=boundary.safe+1,'embedded settings fit the viewport and any active Mic Bar '+JSON.stringify(boundary));
    assert(await child.evaluate(()=>{const d=document.querySelector('#graphicalSettingsDialog').getBoundingClientRect();return d.top>=-1&&d.bottom<=innerHeight+1;}),'inner settings dialog fits its constrained iframe');
    for(const selector of Object.keys(original))for(const property of Object.keys(original[selector])) {
     const expected=original[selector][property],actual=extracted[selector][property];
