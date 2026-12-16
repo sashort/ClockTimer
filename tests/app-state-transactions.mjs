@@ -798,7 +798,9 @@ if(process.argv.includes('--account-settings')){
  assert.equal(window.WMOFAccountSettings.owner,2);assert.equal(window.WMOFAccountSettings.loaded,true);
  assert.equal(timer.style.getPropertyValue('--clock-timer-trip-color'),'#123456');assert.equal(timer.percentMode,'auto','login applies saved account mode');
  await window.WMOFUtilities.safeStorageSet('wmof.clock.percentMode','trip');assert.equal(accountBlob.orderFiller['wmof.clock.percentMode'],'trip');
- window.WMOFAccountSettings.clear();assert.equal(window.WMOFUtilities.safeStorageGet('wmof.clock.graphicalSettings'),null);
+ const lastColors=window.WMOFUtilities.safeStorageGet('wmof.clock.graphicalSettings');
+ window.WMOFAccountSettings.clear();assert.equal(window.WMOFUtilities.safeStorageGet('wmof.clock.graphicalSettings'),lastColors,'logout retains the last accepted cosmetic presentation');
+ assert.equal(window.WMOFUtilities.safeStorageGet('wmof.clock.percentMode'),null,'logout still clears account goal settings');
  assert.deepEqual(errors,[]);assert.deepEqual(consoleErrors,[]);window.happyDOM.abort();console.log('PASS main app account login hydration, graphical settings, mode and server-only saves');process.exit(0);
 }
 if(process.argv.includes('--landing-session')) {
