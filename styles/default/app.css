@@ -4655,7 +4655,7 @@ clock-timer[hide-latency] time-range[type="latency"] {
     to { transform: rotate(360deg); }
 }
 
-.goal-sync-button.sync-calculable .sync-offline-arrow {
+:is(.goal-sync-button,.goal-grid-sync-icon).sync-calculable .sync-offline-arrow {
     animation: settings-help-sync-rotation 3s linear infinite;
     transform-origin: center;
 }
@@ -4664,7 +4664,7 @@ clock-timer[hide-latency] time-range[type="latency"] {
     .settings-help-popover:popover-open .settings-help-sync-icon {
         animation: none;
     }
-    .goal-sync-button.sync-calculable .sync-offline-arrow {animation:none;}
+    :is(.goal-sync-button,.goal-grid-sync-icon).sync-calculable .sync-offline-arrow {animation:none;}
 }
 
 /* Trip controls share one status-icon column without shifting button labels. */
@@ -8855,15 +8855,17 @@ html body #tripTransitionOverlay{background:transparent!important;}
     grid-template-rows:var(--app-header-height,52px) var(--grid-actions-height) minmax(0,max-content) 0 minmax(0,1fr) calc(var(--trip-log-row-height) + var(--speech-command-row-height)) var(--speech-mic-row-height)!important;
 }
 .app[data-percentage-display="grid"][data-trip-state="ready"] {--grid-actions-height:112px;}
+.app[data-percentage-display="grid"][data-trip-log-pinned="true"] {--trip-log-row-height:52px;}
+.app[data-percentage-display="grid"] > .trip-log-button:not(.trip-log-floating) {height:52px;font-size:24px;border-width:2px;}
 .app[data-percentage-display="grid"][data-interval-state="down"] {--grid-actions-height:210px;}
 .app[data-percentage-display="grid"] > .trip-summary {display:none!important;}
 .app[data-percentage-display="grid"] > #tripActionControls {grid-row:2;grid-column:1;padding-top:8px;}
 .app[data-percentage-display="grid"] > .summary-spacer {grid-row:4;}
 .app[data-percentage-display="grid"] > .clock-region {grid-row:5;grid-column:1;min-height:0;visibility:visible;place-items:center;padding:6px 0;}
-.app[data-percentage-display="grid"] .clock-region > clock-timer {--home-clock-preferred-size:1000px;width:min(100cqw,100cqh);height:min(100cqw,100cqh);max-width:100%;max-height:100%;transform:none!important;}
-.app[data-percentage-display="grid"] #endTripButton,
+.app[data-percentage-display="grid"] .clock-region > clock-timer {--home-clock-preferred-size:min(78cqw,420px);width:min(var(--home-clock-preferred-size),100cqh);height:min(var(--home-clock-preferred-size),100cqh);max-width:100%;max-height:100%;transform:none!important;}
+.app[data-percentage-display="grid"] #endTripButton:not([data-timer-attention]),
 .app[data-percentage-display="grid"] #newTripButton,
-.app[data-percentage-display="grid"] #endTripButton *,
+.app[data-percentage-display="grid"] #endTripButton:not([data-timer-attention]) *,
 .app[data-percentage-display="grid"] #newTripButton * {color:#111!important;-webkit-text-fill-color:#111!important;text-shadow:none;}
 .app[data-percentage-display="grid"] .trip-action-button {font-size:clamp(19px,5vw,28px);}
 .app[data-percentage-display="grid"] .trip-recovery-warning {margin-bottom:6px;}
@@ -8880,36 +8882,37 @@ html body #tripTransitionOverlay{background:transparent!important;}
 #goalGrid .goal-grid-group[data-empty="true"] {display:none;}
 #goalGrid .goal-grid-enclosure {position:absolute;inset:0;border:1px solid var(--grid-border);border-radius:10px;background:var(--grid-surface);z-index:-1;transform-origin:top;pointer-events:none;}
 #goalGrid .goal-grid-heading {background:var(--grid-header);border:1px solid var(--grid-border);overflow:hidden;}
-#goalGrid .goal-grid-columns {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.7fr) 12px minmax(0,.85fr) minmax(0,1.5fr);align-items:center;gap:0;padding:10px 9px;}
+#goalGrid .goal-grid-columns {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.7fr) 12px minmax(0,.85fr) 30px minmax(0,1.5fr);align-items:center;gap:0;padding:10px 9px;}
 #goalGrid .goal-grid-heading > .goal-grid-columns {font-size:clamp(11px,3vw,13px);color:var(--wm-blue-light);border-bottom:1px solid var(--grid-border);padding-block:8px;}
 #goalGrid .goal-grid-columns > :not(:first-child) {text-align:right;min-width:0;}
 #goalGrid .goal-grid-columns > :first-child {text-align:left;}
 #goalGrid .goal-grid-header-row .goal-grid-row {color:var(--wm-white);background:transparent;border:0;}
-#goalGrid .goal-grid-standard-value {grid-column:2/5;justify-self:center;}
+#goalGrid .goal-grid-standard-value {grid-column:2/5;justify-self:end;}
 #goalGrid .goal-grid-row {position:relative;min-height:50px;border-radius:10px;color:var(--wm-white)!important;background:transparent!important;border:1px solid transparent;}
 #goalGrid .goal-grid-row + .goal-grid-row {border-top-color:color-mix(in srgb,var(--grid-border) 45%,transparent);border-top-left-radius:0;border-top-right-radius:0;}
 #goalGrid .goal-grid-row[data-selected="true"] {background:var(--grid-selected)!important;box-shadow:inset 3px 0 var(--wm-yellow);}
 #goalGrid .goal-grid-header-row .goal-grid-row[data-selected="true"] {background:transparent!important;}
 #goalGrid .goal-grid-row[data-locked="true"] .goal-grid-label {text-decoration:underline;text-decoration-color:var(--wm-yellow);text-underline-offset:5px;}
 #goalGrid .goal-grid-label {min-width:0;width:100%;font:inherit;font-size:clamp(13px,3.7vw,17px);color:var(--wm-white)!important;}
-#goalGrid select.goal-grid-label {background:transparent!important;border:0!important;border-radius:3px;padding:6px 12px 6px 0;cursor:pointer;color-scheme:dark;}
-#goalGrid select.goal-grid-label option {background:var(--wm-blue-dark);color:var(--wm-white);}
 #goalGrid .goal-grid-slash {color:var(--wm-gray);text-align:center!important;}
 #goalGrid button {font:inherit;color:var(--wm-white)!important;-webkit-text-fill-color:var(--wm-white)!important;line-height:1.1;cursor:pointer;}
 #goalGrid .goal-grid-target,#goalGrid .goal-grid-standard-value {justify-self:end;min-height:32px;min-width:48px;padding:5px 6px;border:1px solid var(--wm-blue-light)!important;border-radius:6px;background:var(--wm-blue-dark)!important;color:var(--wm-white)!important;}
-#goalGrid .goal-grid-standard-value {justify-self:center;min-width:64px;}
+#goalGrid .goal-grid-standard-value {min-width:64px;}
 #goalGrid .goal-grid-target[data-bounded="true"]::before {content:'▲';font-size:10px;color:var(--wm-yellow);margin-right:2px;}
 #goalGrid .goal-grid-target-heading {display:flex;justify-content:flex-end;align-items:center;gap:3px;}
-#goalGrid .goal-grid-sync {display:grid;place-items:center;min-height:24px;width:24px;padding:3px;border:1px solid var(--wm-yellow)!important;border-radius:5px;background:var(--wm-blue-dark)!important;}
-#goalGrid .goal-grid-sync svg {width:16px;height:16px;color:var(--wm-yellow);}
-#goalGrid .goal-grid-sync[data-sync="true"] {box-shadow:inset 0 0 0 1px var(--wm-yellow);}
+#goalGrid .goal-grid-sync {grid-column:5;position:relative;display:grid;place-items:center;min-height:30px;width:30px;padding:0;border:0;border-radius:5px;background:transparent!important;}
+#goalGrid .goal-grid-sync[hidden] {display:none;}
+#goalGrid .goal-grid-sync-icon {transform:scale(.85);transform-origin:center;}
 #goalGrid .goal-grid-sync:disabled {opacity:.4;cursor:default;}
 #goalGrid .goal-grid-time-heading {border:0;background:transparent!important;padding:4px 0;font:inherit;color:var(--wm-blue-light)!important;text-decoration:underline;text-underline-offset:3px;}
-#goalGrid .goal-grid-remaining {white-space:nowrap;color:var(--wm-white)!important;font:inherit;}
+#goalGrid .goal-grid-remaining {grid-column:6;white-space:nowrap;color:var(--wm-white)!important;font:inherit;}
+#goalGrid button.goal-grid-remaining {padding:0;border:0;background:transparent!important;border-radius:4px;min-width:0;}
+#goalGrid button.goal-grid-remaining:not(:disabled) {text-decoration:underline;text-underline-offset:4px;cursor:pointer;}
+#goalGrid button.goal-grid-remaining:disabled {opacity:1;filter:none;cursor:default;}
 #goalGrid .goal-grid-remaining[data-caption]:not([data-caption=""])::before {content:attr(data-caption);display:block;font-size:11px;font-weight:400;color:var(--wm-blue-light);margin-bottom:3px;}
 #goalGrid .goal-grid-divider {height:3px;flex:none;background:var(--wm-yellow);border-radius:2px;transform-origin:top;}
 #goalGrid .goal-grid-divider[hidden] {display:none;}
-#goalGrid :is(button,select):focus-visible {outline:2px solid var(--wm-yellow);outline-offset:2px;}
+#goalGrid button:focus-visible {outline:2px solid var(--wm-yellow);outline-offset:2px;}
 @media(max-height:700px) {
     .app[data-percentage-display="grid"] {--grid-actions-height:94px;}
     .app[data-percentage-display="grid"][data-interval-state="down"] {--grid-actions-height:180px;}
@@ -8925,3 +8928,19 @@ html body #tripTransitionOverlay{background:transparent!important;}
 
 #goalGrid {min-height:0;max-height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;}
 @media(max-width:360px) {#goalGrid .goal-grid-target{padding-inline:3px;}#goalGrid .goal-grid-target[data-bounded="true"]::before{font-size:8px;margin-right:1px;}}
+
+/* Keep a successful reconnect visible for a minute, then remove it gently. */
+.scope-connection-button[data-connection-phase="restored-hold"] {opacity:1;}
+.scope-connection-button[data-connection-phase="restored-fade"] {opacity:0;transition:opacity 200ms linear;}
+@media(prefers-reduced-motion:reduce) {.scope-connection-button[data-connection-phase="restored-fade"] {transition:none;}}
+
+/* Standard is an active-trip row, revealed inside the shared heading shell. */
+#goalGrid .goal-grid-header-row {display:grid;grid-template-rows:0fr;transition:grid-template-rows 320ms cubic-bezier(.2,.7,.2,1);}
+#goalGrid[data-trip-active="true"] .goal-grid-header-row {grid-template-rows:1fr;}
+#goalGrid .goal-grid-standard-clip {min-height:0;overflow:hidden;}
+#goalGrid:not([data-trip-active="true"]) .goal-grid-heading > .goal-grid-columns {border-bottom-color:transparent;}
+@media(prefers-reduced-motion:reduce) {#goalGrid .goal-grid-header-row {transition:none;}}
+
+#goalGrid .goal-grid-standard-clip {visibility:hidden;transition:visibility 0s 320ms;}
+#goalGrid[data-trip-active="true"] .goal-grid-standard-clip {visibility:visible;transition-delay:0s;}
+@media(prefers-reduced-motion:reduce) {#goalGrid .goal-grid-standard-clip {transition:none;}}

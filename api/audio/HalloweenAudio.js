@@ -68,7 +68,7 @@
         const owner=generation,d=await data();if(owner!==generation||d.theme!==currentTheme())return;
         if(keypadSession?.closed)return;
         const controlSound=d.controls?.[control];
-        if(controlSound?.kind==='silent'&&(!controlSound.sources||controlSound.sources.includes(source)))return;
+        if(controlSound?.kind==='silent'&&(!controlSound.sources||controlSound.sources.includes(source))&&!controlSound.exceptSources?.includes(source))return;
         const s=state(context),mix={...d.touchtones,releaseSeconds:d.instruments[d.touchtones.instrument].envelope.release};
         let sequence=mix.sequence&&!mix.sequence.excludedSources?.includes(source)?mix.sequence:null;
         if(sequence?.tripEnding&&keypadSession?.autoConfirm){

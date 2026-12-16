@@ -31,44 +31,44 @@
             this.options=options;this.rows=new Map();this.animations=new Map();
             this.element=document.createElement('section');this.element.id='goalGrid';this.element.className='goal-grid';this.element.hidden=true;
             this.element.setAttribute('aria-label',text(ids.grid));
-            this.element.innerHTML='<div class="goal-grid-group goal-grid-heading"><div class="goal-grid-columns" role="row"><span data-column="goal"></span><span data-column="actual"></span><span aria-hidden="true"></span><span class="goal-grid-target-heading"><span data-column="target"></span><button class="goal-grid-sync" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 8A8 8 0 1 0 20 16M20 3v6h-6"/></svg></button></span><span data-column="remaining"></span></div><div class="goal-grid-header-row"></div></div><div class="goal-grid-group goal-grid-negative"><div class="goal-grid-enclosure" aria-hidden="true"></div></div><div class="goal-grid-divider" aria-hidden="true"></div><div class="goal-grid-group goal-grid-nonnegative"><div class="goal-grid-enclosure" aria-hidden="true"></div></div>';
+            this.element.innerHTML='<div class="goal-grid-group goal-grid-heading"><div class="goal-grid-columns" role="row"><span data-column="goal"></span><span data-column="actual"></span><span aria-hidden="true"></span><span class="goal-grid-target-heading"><span data-column="target"></span></span><span aria-hidden="true"></span><span data-column="remaining"></span></div><div class="goal-grid-header-row"></div></div><div class="goal-grid-group goal-grid-negative"><div class="goal-grid-enclosure" aria-hidden="true"></div></div><div class="goal-grid-divider" aria-hidden="true"></div><div class="goal-grid-group goal-grid-nonnegative"><div class="goal-grid-enclosure" aria-hidden="true"></div></div>';
             for(const name of ['goal','actual','target','remaining'])setText(this.element.querySelector('[data-column="'+name+'"]'),text(ids[name]));
             const heading=this.element.querySelector('[data-column="remaining"]');
             this.timeHeading=document.createElement('button');this.timeHeading.type='button';this.timeHeading.className='goal-grid-time-heading';
             heading.replaceChildren(this.timeHeading);this.timeHeading.addEventListener('click',()=>options.toggleTime());
             this.header=this.element.querySelector('.goal-grid-header-row');
+            this.standardClip=document.createElement('div');this.standardClip.className='goal-grid-standard-clip';this.header.append(this.standardClip);
             this.negative=this.element.querySelector('.goal-grid-negative');this.nonnegative=this.element.querySelector('.goal-grid-nonnegative');this.divider=this.element.querySelector('.goal-grid-divider');
-            this.sync=this.element.querySelector('.goal-grid-sync');this.sync.setAttribute('aria-label',text(ids.sync));this.sync.addEventListener('click',()=>options.sync());
+            this.sync=document.createElement('button');this.sync.type='button';this.sync.className='goal-grid-sync';this.sync.innerHTML='<span class="sync-goals-menu-icon goal-grid-sync-icon" aria-hidden="true"></span>';this.syncIcon=this.sync.firstElementChild;this.sync.setAttribute('aria-label',text(ids.sync));this.sync.addEventListener('click',()=>options.sync());
             for(const id of ['standard','trip','total'])this.createRow(id);
             app.querySelector('.clock-region').before(this.element);
         }
         createRow(id) {
             const row=document.createElement('div');row.className='goal-grid-row goal-grid-columns';row.dataset.goal=id;row.setAttribute('role','group');
-            const label=document.createElement(id==='total'?'select':'span');label.className='goal-grid-label';
-            if(id==='total') {label.setAttribute('aria-label',text(ids.aggregate));label.addEventListener('change',()=>this.options.aggregate(label.value));}
-            else label.textContent=text(ids[id]);
+            const label=document.createElement('span');label.className='goal-grid-label';
+            if(id!=='total')label.textContent=text(ids[id]);
             const actual=document.createElement('span');actual.className='goal-grid-actual';
             const slash=document.createElement('span');slash.className='goal-grid-slash';slash.textContent='/';slash.setAttribute('aria-hidden','true');
             const target=document.createElement('button');target.type='button';target.className='goal-grid-target';target.setAttribute('aria-label',text(ids.edit,{goal:id==='total'?text(ids.aggregate):text(ids.trip)}));target.addEventListener('click',()=>this.options.edit(id));
-            const remaining=document.createElement('output');remaining.className='goal-grid-remaining';
+            const remaining=document.createElement(id==='trip'?'button':'output');remaining.className='goal-grid-remaining';
+            if(id==='trip'){remaining.type='button';remaining.disabled=true;remaining.setAttribute('aria-label',text(ids.trip)+' '+text(ids.end));remaining.addEventListener('click',()=>this.options.editEndTime?.());}
             row.append(label,actual,slash,target,remaining);
+            if(id==='trip') target.after(this.sync);
             if(id==='standard') {
                 actual.remove();slash.remove();target.className='goal-grid-standard-value';target.setAttribute('aria-label',text(ids.standardEdit));
             }
             this.rows.set(id,{row,label,actual,slash,target,remaining});
-            (id==='standard'?this.header:this.nonnegative).append(row);
+            (id==='standard'?this.standardClip:this.nonnegative).append(row);
         }
         render(snapshot, {aggregate,scopes,selected,sync,auto}={}) {
             const active=!this.element.hidden;
+            this.element.dataset.tripActive=String(Boolean(snapshot.active));
+            this.standardClip.inert=!snapshot.active;
+            this.standardClip.setAttribute('aria-hidden',String(!snapshot.active));
             const before=new Map([...this.rows.values()].map(({row})=>[row,row.getBoundingClientRect()]));
             const regions=[this.negative,this.nonnegative,this.divider];const previous=new Map(regions.map(e=>[e,e.getBoundingClientRect()]));
             const total=this.rows.get('total');
-            for(const scope of scopes) {
-                let option=[...total.label.options].find(option=>option.value===scope.id);
-                if(!option){option=document.createElement('option');option.value=scope.id;total.label.append(option);}
-                setText(option,scope.label);
-            }
-            if(total.label.value!==aggregate)total.label.value=aggregate;
+            setText(total.label,scopes.find(scope=>scope.id===aggregate)?.label || text(ids.aggregate));
             setText(this.timeHeading,text(ids[snapshot.mode==='elapsed'?'elapsed':snapshot.mode==='calculated-end'?'end':'remaining']));
             this.sync.disabled=auto;this.sync.setAttribute('aria-pressed',String(sync));this.sync.dataset.sync=String(sync);
             for(const value of snapshot.rows) {
@@ -79,6 +79,7 @@
                 setText(view.actual,percent(value.actual));
                 setText(view.remaining,value.bank?duration(Math.abs(value.remaining)):value.display??duration(value.remaining));
                 view.remaining.dataset.caption=value.bank?text(ids[value.remaining<0?'over':'banked']):'';
+                if(value.id==='trip')view.remaining.disabled=!(snapshot.active&&snapshot.mode==='calculated-end'&&Number.isFinite(value.remaining));
                 view.target.disabled=value.id==='standard'&&snapshot.breakOnly;
                 view.target.dataset.bounded=String(Boolean(value.bounded));
                 view.target.title=value.bounded?text(ids.edit,{goal:value.label})+' · '+percent(value.rawTarget)+' → '+percent(value.effectiveTarget):'';

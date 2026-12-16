@@ -69,3 +69,14 @@ console.log('PASS score-aware tap tempo, automatic complete phrase, no duplicate
  assert(![...f.timers.values()].includes(callback),'Clear/Reset cancellation removes the pending finish timer');
 }
 console.log('PASS five-note new-trip ending, one final-note confirmation, natural tail and cancellation');
+
+{
+ const f=setup();
+ for(const at of [0,.1875,.375])await f.press(at,{source:'active-standard-time'});await f.drain();
+ assert.equal(f.token.bpm,undefined,'an active Standard edit never starts the melody');
+ const before=f.sources.length;await f.press(.5,{source:'active-standard-time',control:'confirm'});
+ assert(f.sources.length>before,'OK is audible for an active Standard edit');
+ const after=f.sources.length;await f.press(.75,{source:'new-trip',control:'confirm'});
+ assert.equal(f.sources.length,after,'new-trip OK retains its silent control');
+}
+console.log('PASS active Standard edit uses positional notes and audible OK without song playback');

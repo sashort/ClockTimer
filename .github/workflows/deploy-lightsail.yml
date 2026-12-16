@@ -262,12 +262,14 @@ jobs:
       - run: node scripts/ci-browser-resume.cjs node tests/seasonal-theme-save-race-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/christmas-interval-visuals-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/christmas-resize-effects-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/connection-presentation-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/christmas-avatar-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/menu-spark-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/christmas-embedded-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/christmas-keypad-levels.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/christmas-numberpad-cues-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/christmas-new-trip-keypad-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/christmas-standard-return-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/halloween-keypad-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/halloween-keypad-levels.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/halloween-trip-playback-browser.cjs
@@ -295,12 +297,16 @@ jobs:
       - run: node scripts/ci-browser-resume.cjs node tests/trip-time-bank-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/overtime-break-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/break-buffer-layout-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/break-timer-contrast-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/timer-attention-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/buffer-wing-motion-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/early-break-readout-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/goal-bounding-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/goal-bar-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/goal-grid-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/grid-sync-presentation-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/grid-end-time-editor-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/grid-trip-log-motion-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/next-goal-countdown-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/end-time-projection-browser.cjs
       - uses: shivammathur/setup-php@v2

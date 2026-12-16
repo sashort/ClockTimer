@@ -60,3 +60,11 @@ Regression checks:
 - `RECONNECT_AUTOMATIC=1 RECONNECT_FULL_STORAGE=1 node tests/offline-trip-handoff-browser.cjs`
 - `node tests/automatic-reconnect-browser.cjs`
 - `node tests/storage-open-failure-browser.cjs`
+
+
+After a successful reconnection, the main cloud finishes its existing flip,
+stays fully visible for 60 seconds, then fades over 200 ms. A new loss cancels
+that presentation immediately and retains the normal offline cloud and Retry
+interaction. The hold is visual only and is not an aria-busy operation.
+Christmas frost is a noninteractive top-layer decoration; it never causes the
+mic to promote itself in response to the decoration's own toggle.

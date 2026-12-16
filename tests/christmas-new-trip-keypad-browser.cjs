@@ -3,8 +3,8 @@ const assert=require('node:assert/strict'),fixture=require('./order-filler-maste
  const p=f.page,op=require('./retained-page-operation.cjs')(p);
  await op(async()=>{await WMOFActions.connectUser('test','test');document.querySelector('#loginDialog').close();while(!WMOFAccountSettings.loaded)await new Promise(r=>setTimeout(r,20));await WMOFSeasonalTheme.setPreference('christmas',{persist:false});});
  await p.evaluate(()=>{
-  window.sessions=[];window.startSpeech=[];
-  WMOFAudio.startFrequencies=async(values,options)=>{sessions.push(options.keypadSession);return{stop(){}};};
+  window.sessions=[];window.keypadCalls=[];window.startSpeech=[];
+  WMOFAudio.startFrequencies=async(values,options)=>{sessions.push(options.keypadSession);keypadCalls.push({source:options.source,control:options.control});return{stop(){}};};
   const speak=WMOFAudio.speak;WMOFAudio.speak=(text,options)=>{startSpeech.push({text,at:performance.now()});return speak.call(WMOFAudio,text,options);};
  });
  await op(()=>WMOFActions.openStandardTimeSettings({tripScope:true}));await p.waitForSelector('#numberPadDialog[open]');await p.clock.runFor(500);
@@ -28,7 +28,9 @@ const assert=require('node:assert/strict'),fixture=require('./order-filler-maste
   return route.fallback();
  });
  await p.evaluate(()=>{handoffAudio=[];startSpeech=[];window.finalAt=performance.now();sessions.at(-1).onFinalNote();});
- await p.waitForFunction(()=>clockTimer.uiState.trip_active);await p.clock.runFor(1200);
+ await p.waitForFunction(()=>clockTimer.uiState.trip_active);await p.clock.runFor(80);
+ assert.equal(await p.locator('#numberPadDialog').evaluate(e=>e.open),false,'automatic final-note onset bypasses the ordinary 250 ms close animation');
+ await p.clock.runFor(1120);
  assert.equal(await p.locator('#numberPadDialog').evaluate(e=>e.open),false,'last note returns to main UI without OK');
  assert.equal(await p.evaluate(()=>clockTimer.standardTimeMilliseconds),3600000);
  assert.equal(await p.evaluate(()=>clockTimer.networkStatus),'online');
@@ -38,5 +40,15 @@ const assert=require('node:assert/strict'),fixture=require('./order-filler-maste
  assert(audio.speech.length,'trip start still speaks');assert(audio.speech[0].at-audio.finalAt>=250,'speech follows the final note rather than preceding it');
  let timeout;try{await Promise.race([held,new Promise((_,reject)=>timeout=setTimeout(()=>reject(Error('Background upload never started')),10000))]);}finally{clearTimeout(timeout);}
  releaseUpload();await p.waitForFunction(()=>!clockTimer.hasPendingTripChanges);
+ await p.evaluate(()=>{handoffAudio=[];keypadCalls=[];});
+ await op(()=>WMOFActions.openGoalEditor({scope:'standard'}));await p.clock.runFor(500);
+ assert((await p.evaluate(()=>handoffAudio)).includes('chime:keypad-open-down'),'active Standard edit opens with three sleigh shakes');
+ for(const n of '3500')await digit(n);
+ assert.equal(await p.evaluate(()=>sessions.at(-1).autoConfirm),false);assert.equal(await p.evaluate(()=>sessions.at(-1).autoplay),false);
+ await p.clock.fastForward(10000);assert(await p.locator('#numberPadDialog').isVisible(),'active edits stay open until manual confirmation');
+ const activeId=await p.evaluate(()=>clockTimer.currentTripId);await p.locator('#numberPadConfirm').click();await p.clock.runFor(500);
+ assert.equal(await p.evaluate(()=>clockTimer.standardTimeMilliseconds),35*60000);assert.equal(await p.evaluate(()=>clockTimer.currentTripId),activeId);
+ assert((await p.evaluate(()=>keypadCalls)).some(call=>call.source==='active-standard-time'&&call.control==='confirm'),'active Standard OK uses its audible source exception');
+
  console.log('PASS actual new-trip Clear/Reset cancels and rearms, final note starts trip without OK, no start sleigh cue, speech follows the note');
 }finally{await f.close();}})().catch(error=>{console.error(error);process.exitCode=1;});

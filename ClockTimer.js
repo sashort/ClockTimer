@@ -1644,7 +1644,11 @@
                 this.#renderedTimeMode === "remaining" &&
                 (!this.#started||this.#viewingHistoricalTotals());
 
-            if (totalOutsideTripRemaining) {
+            if (totalOutsideTripRemaining && summary.total?.hasContributingTrips === false) {
+                text = undefined;
+                value = undefined;
+            }
+            else if (totalOutsideTripRemaining) {
                 value =
                     Number(
                         summary.total
@@ -1732,7 +1736,7 @@
                 (this.#started&&!this.#viewingHistoricalTotals()) ||
                 !Number.isFinite(
                     actual.value
-                )
+                ) || summary.total?.hasContributingTrips === false
             ) {
                 return null;
             }
@@ -1982,17 +1986,19 @@
                 const candidate=requirements[id]?.requirements;
                 const target=candidate?.tripGoal;
                 const remaining=live&&Number.isFinite(candidate?.adjustedTimeElapsed)&&Number.isFinite(productive)
-                    ?candidate.adjustedTimeElapsed-productive:id==='total'&&total?.available?total.remainingTimeMilliseconds:null;
+                    ?candidate.adjustedTimeElapsed-productive:id==='total'&&total?.available&&total.hasContributingTrips!==false?total.remainingTimeMilliseconds:null;
                 let display=mode==='calculated-end'?'—':null;
                 if(mode==='elapsed') {
-                    const elapsed=id==='total'?total?.countedTimeElapsedMilliseconds:live?trip?.countedTimeBalanceMilliseconds:null;
+                    const elapsed=id==='total'?(total?.hasContributingTrips!==false?total?.countedTimeElapsedMilliseconds:null):live?trip?.countedTimeBalanceMilliseconds:null;
                     if(Number.isFinite(elapsed))display=this.#formatElapsedRenderedDuration(elapsed);
-                } else if(mode==='calculated-end'&&live&&Number.isFinite(candidate?.adjustedEndTime)) {
-                    display=this.#formatSummaryEndTime(new Date(Math.max(now.getTime(),candidate.adjustedEndTime)));
+                } else if(mode==='calculated-end'&&live&&Number.isFinite(candidate?.adjustedTimeElapsed)) {
+                    const parsedEnd=typeof candidate.adjustedEndTime==='number'?candidate.adjustedEndTime:Date.parse(candidate.adjustedEndTime);
+                    const end=Number.isFinite(parsedEnd)?parsedEnd:now.getTime()+Math.max(0,remaining??0);
+                    display=this.#formatSummaryEndTime(new Date(Math.max(now.getTime(),end)));
                 }
                 return Object.freeze({id,standard:live?trip.standardTimeMilliseconds:null,
                     actual:id==='total'?Number.isFinite(total?.countedPercent)?total.countedPercent*100:null:live&&Number.isFinite(trip.countedPercent)?trip.countedPercent*100:null,
-                    goal:id==='standard'?100:id==='trip'?(live&&Number.isFinite(target)?target*100:this.#getUserTripGoal()*100):this.#getUserTotalGoal()*100,
+                    goal:id==='standard'?100:id==='trip'?(live&&Number.isFinite(target)?target*100:this.#getUserTripGoal()*100):(this.#calculatedGoalSource==='end-time'&&Number.isFinite(this.#calculatedTotalGoal)?this.#calculatedTotalGoal:this.#getUserTotalGoal())*100,
                     remaining:Number.isFinite(remaining)?remaining:null,display,
                     bank:!live&&id==='total'&&Number.isFinite(remaining)&&mode==='remaining',
                     rawTarget:candidate?.bounding?.rawTripGoal*100,effectiveTarget:target*100,bounded:Boolean(candidate?.bounding?.adjusted)});
@@ -33619,10 +33625,14 @@
                     : undefined;
             const completedNetMilliseconds =
                 remainingCountedTimeMilliseconds - (standardTimeMilliseconds+allowanceCreditMilliseconds);
+            const includesCurrentTrip = !this.#breakOnly && this.#hasStartProperties() &&
+                this.#tripAddedToAggregate !== true && this.#tripBelongsToAggregateWindow();
+            const hasContributingTrips = Number(base?.tripCount) > 0 || includesCurrentTrip ||
+                (Number.isFinite(this.#externalStandardTime) && this.#externalStandardTime !== 0) ||
+                (Number.isFinite(this.#externalCountedTime) && this.#externalCountedTime !== 0);
 
             let renderedTime;
-            if (!this.#hasStartProperties() &&
-                standardTimeMilliseconds === 0 && actualTimeMilliseconds === 0 && countedTimeMilliseconds === 0) {
+            if (!hasContributingTrips) {
                 renderedTime = undefined;
             }
             else if (renderedTimeMode === "elapsed") {
@@ -33672,6 +33682,7 @@
                 earnedTimeMilliseconds:standardTimeMilliseconds+allowanceCreditMilliseconds,
                 countedPercent,
                 percentGoal,
+                hasContributingTrips,
                 remainingTimeMilliseconds: activeTrip && Number.isFinite(activeTripRemainingMilliseconds)
                     ? activeTripRemainingMilliseconds
                     : (standardTimeMilliseconds+allowanceCreditMilliseconds) / percentGoal - remainingCountedTimeMilliseconds,

@@ -6,7 +6,18 @@ const assert=require('node:assert/strict'),fixture=require('./order-filler-maste
  assert.equal(await p.locator('#app').getAttribute('data-action-display'),'full');
  assert.equal(await p.locator('#goalGrid .goal-grid-row').count(),3);
  assert.equal(await p.locator('#goalGrid .goal-grid-heading [data-goal=standard]').count(),1);
+ assert.equal(await p.locator('[data-goal=standard]').isVisible(),false,'Standard stays hidden without an active trip');
+ await op(()=>clockTimer.configure({goal_type:'total'}));await p.clock.runFor(400);
+ for(const display of ['Classic','Bar','Grid']){
+   await p.locator('#percentageDisplay'+display).evaluate(e=>e.click());await p.clock.runFor(700);
+   const empty=await p.evaluate(()=>({ui:clockTimer.getUIState(),grid:clockTimer.getGoalGridSnapshot()}));
+   assert.equal(empty.ui.time_component.available,false,'empty aggregate has no bank value in '+display);
+   assert.match(empty.ui.time_component.text,/^[-—]+$/,'empty aggregate displays dashes in '+display);
+   assert.equal(empty.grid.rows.find(row=>row.id==='total').remaining,null);
+ }
+ await op(()=>clockTimer.configure({goal_type:'trip'}));
  await op(()=>WMOFCoordinator.run('grid-start',()=>clockTimer.start({standardTime:'0:30:00'})));
+ await p.clock.runFor(500);assert.equal(await p.locator('[data-goal=standard]').isVisible(),true,'Standard animates into an active trip');
  await p.clock.fastForward(25*60000);await op(()=>clockTimer.configure({trip_goal:'150%',total_goal:'100%'}));await p.clock.runFor(500);
  const read=()=>p.evaluate(()=>clockTimer.getGoalGridSnapshot());
  let s=await read();const trip=s.rows.find(r=>r.id==='trip');assert(trip.remaining<0);assert(s.rows.find(r=>r.id==='total').remaining>0);
@@ -19,7 +30,7 @@ const assert=require('node:assert/strict'),fixture=require('./order-filler-maste
  await p.clock.runFor(1000);assert.equal(await p.locator('[data-goal=trip]').evaluate(e=>e.getAnimations().length),0,'steady ticks do not animate');
  for(const mode of ['elapsed','calculated-end','remaining']){
    await op(mode=>WMOFActions.toggleRenderedTime(mode),mode);await p.clock.runFor(500);
-   assert.equal((await read()).mode,mode);assert.equal(await p.locator('.goal-grid-negative > .goal-grid-row').getAttribute('data-goal'),'trip','sort remains signed remaining even when readout changes');
+   assert.equal((await read()).mode,mode);if(mode==='calculated-end')assert.match(await p.locator('[data-goal=trip] .goal-grid-remaining').innerText(),/\d{1,2}:\d{2}/,'End Time resolves requirement timestamps');assert.equal(await p.locator('.goal-grid-negative > .goal-grid-row').getAttribute('data-goal'),'trip','sort remains signed remaining even when readout changes');
  }
  await p.locator('.goal-grid-time-heading').click();await p.clock.runFor(500);assert.notEqual((await read()).mode,'remaining','header press cycles the readout');
  await op(()=>WMOFActions.toggleRenderedTime('remaining'));
@@ -27,11 +38,10 @@ const assert=require('node:assert/strict'),fixture=require('./order-filler-maste
  await p.locator('#numberPadDialog .number-pad-close').click();await p.clock.runFor(500);
  await p.locator('[data-goal=trip] .goal-grid-target').click();await p.clock.runFor(600);assert(await p.locator('#numberPadDialog').isVisible(),'Trip target opens the goal numberpad');
  await p.locator('#numberPadDialog .number-pad-close').click();await p.clock.runFor(500);
- const modeBefore=await p.evaluate(()=>clockTimer.percentMode);
- await p.locator('select.goal-grid-label').selectOption('week');await p.clock.runFor(1000);
- assert.equal(await p.locator('select.goal-grid-label').inputValue(),'week');assert.equal(await p.evaluate(()=>clockTimer.percentMode),modeBefore,'choosing displayed aggregate preserves active mode');
- assert.match(await p.locator('select.goal-grid-label option:checked').innerText(),/^Week \d+$/);
- await p.locator('select.goal-grid-label').selectOption('day');await p.clock.runFor(700);
+ assert.equal(await p.locator('#goalGrid select').count(),0,'aggregate selection is handled by the top control');
+ await op(()=>WMOFActions.changeGoalMode('week'));await p.clock.runFor(1000);
+ assert.match(await p.locator('[data-goal=total] .goal-grid-label').innerText(),/^Week \d+$/,'plain aggregate label follows the top selection');
+ await op(async()=>{await WMOFActions.changeGoalMode('day');await WMOFActions.changeGoalMode('trip');});await p.clock.runFor(700);
  await op(()=>clockTimer.configure({goal_type:'auto',auto_goal:true,auto_goal_override:'trip'}));await p.clock.runFor(500);
  assert.equal(await p.locator('.goal-grid-sync').isDisabled(),true);assert.equal((await read()).locked,true);assert((await read()).rows.find(row=>row.id==='trip').remaining<0,'Auto ignores Sync and retains configured Trip goal');
  assert.equal(await p.locator('[data-goal=trip]').getAttribute('data-locked'),'true');
@@ -63,11 +73,15 @@ const assert=require('node:assert/strict'),fixture=require('./order-filler-maste
      assert(boxes.actions.bottom<=boxes.grid.top+1,'grid follows Classic actions');assert(boxes.grid.bottom<=boxes.mic.top+1,'grid stays above mic');assert(boxes.clock.bottom<=boxes.mic.top+1,'clock stays above mic');
    }
  }
- await op(()=>WMOFCoordinator.run('grid-stop',async()=>{await clockTimer.stop();clockTimer.resetCompletedTrip();}));await op(()=>WMOFActions.cancelTripSummary());
+ await op(()=>WMOFActions.endTrip());await p.clock.runFor(1000);
+ assert.equal(await p.locator('[data-goal=standard]').isVisible(),false,'Standard collapses when the trip ends');
+ await op(()=>WMOFActions.confirmTripSummary());await p.clock.runFor(700);assert(await p.locator('#numberPadDialog').isVisible());
+ await p.locator('#numberPadDialog .number-pad-close').click();await p.clock.runFor(600);
+ assert.equal((await read()).active,false);assert.equal(await p.locator('[data-goal=standard]').isVisible(),false,'dismissing the successor numberpad leaves Standard hidden');
  await op(()=>clockTimer.configure({external_standard_time:'8:00:00',external_counted_time:'8:15:00'}));await p.clock.runFor(700);
  assert.equal((await read()).active,false);assert.equal(await p.locator('[data-goal=total] .goal-grid-remaining').getAttribute('data-caption'),'Over By');
  assert.equal(await p.locator('[data-goal=trip] .goal-grid-remaining').innerText(),'—');
  await op(()=>clockTimer.configure({external_counted_time:'7:45:00'}));await p.clock.runFor(500);assert.equal(await p.locator('[data-goal=total] .goal-grid-remaining').getAttribute('data-caption'),'Banked');
  await p.locator('#percentageDisplayClassic').evaluate(e=>e.click());await p.clock.runFor(900);assert.equal(await p.locator('#goalGrid').isVisible(),false);
- assert.deepEqual(f.errors,[]);console.log('PASS grid timing, signed order/zero, editing, aggregate selection, Auto/Sync, idle bank, themes and short-screen fit');
+ assert.deepEqual(f.errors,[]);console.log('PASS grid timing, signed order/zero, editing, aggregate label synchronization, Auto/Sync, idle bank, themes and short-screen fit');
  }finally{await f.close();}})().catch(error=>{console.error(error);process.exitCode=1;});

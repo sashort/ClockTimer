@@ -1,0 +1,27 @@
+const assert=require('node:assert/strict'),fixture=require('./order-filler-master-fixture.cjs');
+(async()=>{const f=await fixture({input:'transcript',clockTime:'2026-12-15T17:00:00Z',timezoneId:'America/New_York'});try{
+ const p=f.page,op=require('./retained-page-operation.cjs')(p);
+ await op(async()=>{await WMOFActions.connectUser('test','test');document.querySelector('#loginDialog').close();while(!WMOFAccountSettings.loaded)await new Promise(r=>setTimeout(r,20));await WMOFSeasonalTheme.setPreference('christmas',{persist:false});});
+ await p.evaluate(()=>{globalThis.standardSessions=[];WMOFAudio.startFrequencies=async(values,options)=>{standardSessions.push(options.keypadSession);return{stop(){}};};});
+ const digits=async value=>{for(const n of value)await p.locator('#numberPadGrid [data-number="'+n+'"]').click();};
+ const future=await p.evaluate(()=>new Date(Date.now()+600000).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}));
+ await op(value=>WMOFActions.scheduleStartAt(value),future);await p.locator('#scheduledStartDialog[open]').waitFor();
+ await op(()=>WMOFActions.openScheduledStandardTimeEditor());await p.clock.runFor(400);await digits('3000');
+ assert.equal(await p.evaluate(()=>standardSessions.at(-1).autoConfirm),true,'future Standard entry retains the complete sequence');
+ await p.evaluate(()=>standardSessions.at(-1).onFinalNote());await p.clock.runFor(80);
+ assert.equal(await p.locator('#numberPadDialog').evaluate(e=>e.open),false);assert(await p.locator('#scheduledStartDialog').isVisible());
+ assert.equal(await p.evaluate(()=>clockTimer.getUIState().trip_active),false,'future Scheduled Trip never starts at the last note');
+ await op(()=>WMOFActions.cancelScheduledStart());await p.clock.runFor(400);
+ await op(()=>WMOFActions.openStandardTimeSettings({tripScope:true}));await p.clock.runFor(400);
+ await op(()=>WMOFActions.openNumberPadSettings());await p.locator('#tripSettingsDialog[open]').waitFor();
+ await p.locator('#tripSettingsDialog [data-trip-time-field="scheduled-start"]').click();await p.clock.runFor(400);
+ const futureDigits=await p.evaluate(()=>{const d=new Date(Date.now()+600000);return [d.getHours(),d.getMinutes(),d.getSeconds()].map(v=>String(v).padStart(2,'0')).join('');});
+ await digits(futureDigits);await p.locator('#numberPadConfirm').click();await p.clock.runFor(500);
+ await p.locator('#tripSettingsDialog [data-trip-time-field="standard-time"]').click();await p.clock.runFor(400);await digits('3500');
+ assert.equal(await p.evaluate(()=>standardSessions.at(-1).autoConfirm),true);
+ await p.evaluate(()=>standardSessions.at(-1).onFinalNote());await p.clock.runFor(80);
+ assert.equal(await p.locator('#numberPadDialog').evaluate(e=>e.open),false);assert(await p.locator('#tripSettingsDialog').isVisible());
+ assert.match(await p.locator('#tripStandardTime').innerText(),/35:00/);
+ assert.equal(await p.evaluate(()=>clockTimer.getUIState().trip_active),false,'future Trip Settings retains the draft until its scheduled start');
+ assert.deepEqual(f.errors,[]);console.log('PASS Christmas Standard final-note onset returns to Scheduled Trip or Trip Settings without starting a future trip');
+}finally{await f.close();}})().catch(error=>{console.error(error);process.exitCode=1;});

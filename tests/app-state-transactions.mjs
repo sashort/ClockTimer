@@ -158,9 +158,11 @@ if(process.argv.includes('--offline-cloud-rollback')) {
  assert(await window.WMOFCoordinator.run('cancel-down-offline',()=>timer.cancelInterval()));
  await settle();assert.match(warning.textContent,/Down time cancellation acknowledged, not saved/);
  window.fetch=fetch;storage.fail=false;storage.setItem=save;await timer.connect('test','test');await settle();
- // Reconnection now rotates/flashes the cloud before hiding it.
- for(let attempt=0;attempt<20&&!cloud.hidden;attempt++)await settle();
- assert.equal(cloud.hidden,true,'successful reconnection restores normal cloud visibility');
+ // Reconnection rotates the cloud, then retains it for the presentation hold.
+ for(let attempt=0;attempt<20&&cloud.dataset.connectionPhase!=='restored-hold';attempt++)await settle();
+ assert.equal(cloud.hidden,false,'successful reconnection retains the online cloud for a minute');
+ assert.equal(cloud.dataset.cloudState,'online');
+ assert.equal(cloud.dataset.connectionPhase,'restored-hold');
  assert.equal(warning.hidden,true,'server confirmation clears the temporary-save warning');
  console.log('PASS low-storage trip completion, next start, buffered Break/Down transitions, action captions, offline cloud and reconnect');
  await storage.flush();window.happyDOM.abort();process.exit(0);

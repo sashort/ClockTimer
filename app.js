@@ -872,6 +872,7 @@
         hasConnectedOnce = true;
     });
     clockTimer.addEventListener("disconnected", event => {
+        cancelRestoredCloudPresentation();
         if (hasConnectedOnce && event.detail?.source !== "disconnect") flashConnectionClouds("lost");
     });
     const activeLoginDialog = () => legacyLoginDialog.open ? legacyLoginDialog : loginDialog;
@@ -3583,6 +3584,8 @@
     const CONNECTION_INDICATOR_MINIMUM = 1000;
     const CLOCK_TIMER_DOUBLE_PRESS = 350;
     const CONNECTION_UI_TRANSITION_DURATION = 750;
+    const RECONNECTED_CLOUD_HOLD_DURATION = 60000;
+    const RECONNECTED_CLOUD_FADE_DURATION = 200;
     const BUTTON_PRESS_IN_DURATION = 120;
     const BUTTON_PRESS_OUT_DURATION = 140;
     const TRIP_START_TRANSITION_DURATION = 250;
@@ -6123,7 +6126,7 @@
         const paddingRight = Number.parseFloat(style.paddingRight) || 0;
         const paddingTop = Number.parseFloat(style.paddingTop) || 0;
         const paddingBottom = Number.parseFloat(style.paddingBottom) || 0;
-        const height = tripLogButton?.offsetHeight || 74;
+        const height = tripLogButton?.offsetHeight || (app.dataset.percentageDisplay === "grid" ? 52 : 74);
         const visualViewport =
             globalThis.visualViewport;
         const viewportLeft =
@@ -6298,20 +6301,23 @@
         tripLogButton.style.removeProperty("width");
         tripLogButton.style.removeProperty("height");
         tripLogButton.style.removeProperty("transform");
+        tripLogButton.style.removeProperty("font-size");
+        delete tripLogButton.dataset.launcherFontSize;
     }
 
     async function animateTripLogButton(
         fromTransform,
         toTransform,
-        duration = TRIP_LIST_BUTTON_TRANSITION_DURATION
+        duration = TRIP_LIST_BUTTON_TRANSITION_DURATION,
+        fontSizes
     ) {
         tripListButtonAnimation?.cancel();
 
         const animation = tripListButtonAnimation =
             tripLogButton.animate(
                 [
-                    { transform: fromTransform },
-                    { transform: toTransform }
+                    { transform: fromTransform, ...(fontSizes ? {fontSize:fontSizes[0]} : {}) },
+                    { transform: toTransform, ...(fontSizes ? {fontSize:fontSizes[1]} : {}) }
                 ],
                 {
                     duration,
@@ -6325,6 +6331,7 @@
         }
         catch {}
 
+        if(fontSizes && tripListButtonAnimation===animation)tripLogButton.style.fontSize=fontSizes[1];
         animation.cancel();
         if(tripListButtonAnimation===animation)tripListButtonAnimation = undefined;
     }
@@ -7104,6 +7111,8 @@
 
         const docked = pinned && app.dataset.actionDisplay !== "compact";
         const sourceRect = tripLogButton.getBoundingClientRect();
+        const launcherFontSize=getComputedStyle(tripLogButton).fontSize;
+        tripLogButton.dataset.launcherFontSize=launcherFontSize;
         setFloatingTripLogRect(sourceRect);
         if (tripLogPlaceholder && docked) {
             tripLogPlaceholder.style.height = `${sourceRect.height}px`;
@@ -7111,6 +7120,8 @@
         }
         tripLogDialog.append(tripLogButton);
         if (!tripLogDialog.open) tripLogDialog.showModal();
+        const headerFontSize=getComputedStyle(tripLogButton).fontSize;
+        tripLogButton.style.fontSize=launcherFontSize;
 
         const topRect =
             getTripLogTopRect();
@@ -7134,7 +7145,9 @@
             setFloatingTripLogRect(sourceRect);
             await animateTripLogButton(
                 "translateY(0px)",
-                `translateY(${topRect.top - sourceRect.top}px)`
+                `translateY(${topRect.top - sourceRect.top}px)`,
+                TRIP_LIST_BUTTON_TRANSITION_DURATION,
+                [launcherFontSize,headerFontSize]
             );
         }
         else {
@@ -7142,7 +7155,9 @@
             const distance = topRect.top + topRect.height + 8;
             await animateTripLogButton(
                 `translateY(-${distance}px)`,
-                "translateY(0px)"
+                "translateY(0px)",
+                TRIP_LIST_BUTTON_TRANSITION_DURATION,
+                [launcherFontSize,headerFontSize]
             );
         }
 
@@ -7286,7 +7301,8 @@
             await animateTripLogButton(
                 "translateY(0px)",
                 `translateY(${destination.top - topRect.top}px)`,
-                TRIP_LIST_BUTTON_TRANSITION_DURATION
+                TRIP_LIST_BUTTON_TRANSITION_DURATION,
+                [getComputedStyle(tripLogButton).fontSize,tripLogButton.dataset.launcherFontSize || getComputedStyle(tripLogButton).fontSize]
             );
             if(!current())return true;
             setFloatingTripLogRect(destination);
@@ -7371,18 +7387,19 @@
         if(!goalGrid)goalGrid=new WMOFGoalGrid.GoalGrid(app,{
             edit:scope=>WMOFActions.openGoalEditor({scope}),
             sync:()=>WMOFActions.toggleSyncButton(),
-            toggleTime:()=>WMOFActions.toggleRenderedTime(),
-            aggregate:scope=>{
-                if(scope==='custom')return editAutoCustomRange({start:tripLogStartDate.value,end:tripLogEndDate.value},dates=>{
-                    if(!dates)return;
-                    tripLogStartDate.value=dates.start;tripLogEndDate.value=dates.end;
-                    safeStorageSet(STORAGE.customTripLogDates,JSON.stringify(dates));setTripLogRange('custom');
-                });
-                setTripLogRange(scope);
-            }
+            editEndTime:()=>{
+                const aggregate=goalGrid.rows.get('total');
+                return openEndTimeGoalNumberPad({tripRow:true,adjustAggregate:Boolean(aggregate&&!aggregate.target.disabled&&aggregate.row.checkVisibility())});
+            },
+            toggleTime:()=>WMOFActions.toggleRenderedTime()
         });
         const wasHidden=goalGrid.element.hidden;goalGrid.element.hidden=false;
         goalGrid.render(clockTimer.getGoalGridSnapshot(),{aggregate:getTripLogRange(),scopes:aggregateScopes.map(id=>({id,label:aggregateScopeLabel(id)})),selected:state.effective_goal_type,sync:getSyncGoalsState(),auto:clockTimer.percentMode==='auto'});
+        renderSyncGoalsState(state);
+        if(goalGrid.syncIcon && syncNetworkStatus && !goalGrid.syncIcon.dataset.syncNetworkState && syncNetworkStatus !== "online") {
+            ensureSyncOfflineOverlay(goalGrid.syncIcon);
+            goalGrid.syncIcon.dataset.syncNetworkState="offline";
+        }
         if(wasHidden)requestAnimationFrame(()=>clockTimer.refreshLayout?.());
     }
 
@@ -7658,7 +7675,7 @@
             runtimeState ===
                 "ready";
 
-        for (const element of [toggleSyncGoalButton, syncGoalsMenuIcon]) {
+        for (const element of getSyncVisualElements()) {
             if (!element) continue;
             ensureSyncOfflineOverlay(element);
             element.dataset.syncRuntimeState =
@@ -7674,7 +7691,8 @@
             const button of
                 [
                     toggleSyncMenuButton,
-                    toggleSyncGoalButton
+                    toggleSyncGoalButton,
+                    goalGrid?.sync
                 ]
         ) {
             if (!button) continue;
@@ -7703,12 +7721,12 @@
             }
         }
 
-        if (syncGoalsMenuIcon) {
-            syncGoalsMenuIcon.dataset.syncState =
-                enabled
-                    ? "enabled"
-                    : "disabled";
+        for (const icon of [syncGoalsMenuIcon, goalGrid?.syncIcon]) {
+            if (!icon) continue;
+            icon.dataset.syncState = enabled ? "enabled" : "disabled";
+            icon.classList.toggle("sync-calculable", runtimeState === "active");
         }
+        if (goalGrid) goalGrid.sync.hidden = (state?.goal_type ?? clockTimer.uiState.goal_type) !== "trip";
 
         if (toggleSyncGoalButton) {
             const calculable =
@@ -7784,7 +7802,8 @@
     function getSyncVisualElements() {
         return [
             syncGoalsMenuIcon,
-            toggleSyncGoalButton
+            toggleSyncGoalButton,
+            goalGrid?.syncIcon
         ].filter(Boolean);
     }
 
@@ -7936,13 +7955,7 @@
     }
 
     function animateSyncGoalsIcons() {
-        for (
-            const element of
-                [
-                    syncGoalsMenuIcon,
-                    toggleSyncGoalButton
-                ]
-        ) {
+        for (const element of getSyncVisualElements()) {
             if (!element || element.hidden) continue;
 
             syncIconAnimations.get(
@@ -8464,7 +8477,7 @@
         const normalized = getConnectionVisualStatus(status);
         const busy =
             normalized === "pending" ||
-            connectionCloudPhase !== "settled";
+            ["retry", "awaiting-login", "settling"].includes(connectionCloudPhase);
         setCloudIconVisualState(
             tripSettingsCloud,
             () => tripSettingsCloud.dataset.networkStatus,
@@ -8499,6 +8512,7 @@
         const visible =
             normalized !== "online" ||
             transitionActive;
+        scopeConnectionButton.dataset.connectionPhase = connectionCloudPhase;
 
         scopeConnectionButton.hidden =
             !visible;
@@ -8521,7 +8535,7 @@
 
         const busy =
             normalized === "pending" ||
-            transitionActive;
+            ["retry", "awaiting-login", "settling"].includes(connectionCloudPhase);
 
         scopeConnectionButton.disabled =
             busy ||
@@ -8686,42 +8700,51 @@
         syncScopeConnectionCloud(normalized);
         syncNetworkStatusUI();
 
-        connectionCloudSettleTimer =
-            setTimeout(
-                () => {
-                    if (
-                        sequence !== connectionCloudSequence
-                    ) {
-                        return;
-                    }
+        const finishRotation = () => {
+            if (sequence !== connectionCloudSequence) return;
+            const settledStatus = normalizedConnectionStatus();
+            // A retry can retarget a flip already in flight. Start the minute
+            // only once the last reveal has actually completed.
+            if (settledStatus === "online" && cloudIconTransitions.get(scopeConnectionButton)?.running) {
+                connectionCloudSettleTimer = setTimeout(finishRotation, 32);
+                return;
+            }
+            connectionCloudSettleTimer = undefined;
+            connectionCloudPhase = settledStatus === "online" ? "restored-hold" : "settled";
+            const state = getConnectionNumberPadState();
+            if (state && state.connectionStatusToken === token && state.connectionPresentation === "cloud-fade") {
+                updateNumberPadConnectionStatus(token, settledStatus, {presentation:"settled"});
+            }
+            syncTripSettingsCloud(settledStatus);
+            syncScopeConnectionCloud(settledStatus);
+            if (settledStatus !== "online") return;
+            connectionCloudSettleTimer = setTimeout(() => {
+                if (sequence !== connectionCloudSequence) return;
+                if (normalizedConnectionStatus() !== "online") {
+                    cancelRestoredCloudPresentation();
+                    syncScopeConnectionCloud();
+                    return;
+                }
+                connectionCloudPhase = "restored-fade";
+                syncScopeConnectionCloud("online");
+                connectionCloudSettleTimer = setTimeout(() => {
+                    if (sequence !== connectionCloudSequence) return;
+                    connectionCloudSettleTimer = undefined;
+                    connectionCloudPhase = "settled";
+                    syncScopeConnectionCloud();
+                }, RECONNECTED_CLOUD_FADE_DURATION);
+            }, RECONNECTED_CLOUD_HOLD_DURATION);
+        };
+        connectionCloudSettleTimer = setTimeout(finishRotation, CONNECTION_UI_TRANSITION_DURATION);
+    }
 
-                    connectionCloudSettleTimer =
-                        undefined;
-
-                    connectionCloudPhase =
-                        "settled";
-                    const settledStatus = normalizedConnectionStatus();
-
-                    const state =
-                        getConnectionNumberPadState();
-
-                    if (
-                        state &&
-                        state.connectionStatusToken === token &&
-                        state.connectionPresentation === "cloud-fade"
-                    ) {
-                        updateNumberPadConnectionStatus(
-                            token,
-                            settledStatus,
-                            { presentation: "settled" }
-                        );
-                    }
-
-                    syncTripSettingsCloud(settledStatus);
-                    syncScopeConnectionCloud(settledStatus);
-                },
-                CONNECTION_UI_TRANSITION_DURATION
-            );
+    function cancelRestoredCloudPresentation() {
+        if (!["restored-hold", "restored-fade", "settling"].includes(connectionCloudPhase)) return;
+        connectionCloudSequence += 1;
+        clearTimeout(connectionCloudSettleTimer);
+        connectionCloudSettleTimer = undefined;
+        connectionCloudPhase = "settled";
+        if (scopeConnectionButton) scopeConnectionButton.dataset.connectionPhase = "settled";
     }
 
     let reconnectedPopover, reconnectedPopoverTimer;
@@ -8936,7 +8959,7 @@
             `${transitionDuration}ms`
         );
         dialog.showModal();
-        void globalThis.WMOFWindowAudio?.open(dialog.dataset.audioWindow || dialog.id,{source:dialog===numberPadDialog?numberPadState?.source:undefined});
+        void globalThis.WMOFWindowAudio?.open(dialog.dataset.audioWindow || dialog.id,{source:dialog===numberPadDialog?numberPadAudioSource():undefined});
         // The microphone bar is a separate top-layer popover. Never raise it
         // over a modal when speech recognition is disabled.
         speechMicBar
@@ -9131,8 +9154,12 @@
         "toggle",
         event => {
             if (
+                // Decorative top-layer effects follow the mic; raising the mic
+                // for their own toggle would create a permanent promotion loop.
                 event.target !== speechMicBar &&
-                event.newState === "open"
+                event.newState === "open" &&
+                event.target?.matches?.('dialog,[popover]') &&
+                !event.target.hasAttribute('data-top-layer-decoration')
             ) {
                 queueMicrotask(
                     () =>
@@ -9330,7 +9357,12 @@
             : mode === "total" ? totalScopeLabel() : "Trip";
         if (mode !== "auto" || (state?.trip_active && !state?.break_only)) {
             const scope = mode === "auto" ? target : mode;
-            const percent = scope === "standard" ? 100 : clockTimer.getGoalEditorSnapshot(scope === "total" ? "total" : "trip").actual_percent;
+            const editor = scope === "standard" ? null : clockTimer.getGoalEditorSnapshot(scope === "total" ? "total" : "trip");
+            const deadlineGoal = clockTimer.calculatedGoalSource === "end-time" && editor?.trip_active
+                ? scope === "total" ? clockTimer.calculatedTotalGoal * 100 : editor.inferred_percent : undefined;
+            const percent = scope === "standard" ? 100 : Number.isFinite(deadlineGoal) ? deadlineGoal
+                : mode === "trip" && clockTimer.autoSyncTripGoal && editor.trip_active
+                    ? editor.inferred_percent ?? editor.actual_percent : editor.actual_percent;
             if (Number.isFinite(percent)) label += ` - ${Math.ceil(percent-1e-9)}%`;
         }
         scopeToggle.textContent = label;
@@ -9561,24 +9593,16 @@
         if (
             !Number.isFinite(goals.trip) ||
             goals.trip <= 0 ||
-            !Number.isFinite(goals.total) ||
-            goals.total <= 0
+            (endTimeGoalOverride.adjustAggregate !== false && (!Number.isFinite(goals.total) || goals.total <= 0))
         ) {
             return false;
         }
 
         clockTimer.configure({
-            auto_goal: false,
-            calculated_trip_goal:
-                percentGoalAttribute(
-                    goals.trip
-                ),
-            calculated_total_goal:
-                percentGoalAttribute(
-                    goals.total
-                ),
-            calculated_goal_source:
-                "end-time"
+            ...(!endTimeGoalOverride.tripRow || clockTimer.percentMode === "trip" ? {auto_goal:false} : {}),
+            calculated_trip_goal: percentGoalAttribute(goals.trip),
+            ...(endTimeGoalOverride.adjustAggregate !== false ? {calculated_total_goal:percentGoalAttribute(goals.total)} : {}),
+            calculated_goal_source: "end-time"
         });
 
         queueSummaryRefresh();
@@ -9586,7 +9610,7 @@
         return true;
     }
 
-    function applyEndTimeGoalOverride(target) {
+    function applyEndTimeGoalOverride(target, {tripRow=false,adjustAggregate=true}={}) {
         const deadline =
             target instanceof Date
                 ? new Date(target.getTime())
@@ -9600,9 +9624,8 @@
             return false;
         }
 
-        endTimeGoalOverride = {
-            deadline
-        };
+        const disableTripSync=tripRow&&clockTimer.percentMode === "trip"&&getSyncGoalsState();
+        endTimeGoalOverride = {deadline,tripRow,adjustAggregate};
 
         if (!recalculateEndTimeGoalOverride()) {
             endTimeGoalOverride =
@@ -9611,6 +9634,7 @@
             return false;
         }
 
+        if(disableTripSync)setSyncGoals(false);
         applyRenderedTimeMode(
             "calculated-end"
         );
@@ -9637,9 +9661,11 @@
         return target;
     }
 
-    function openEndTimeGoalNumberPad() {
+    function openEndTimeGoalNumberPad({tripRow=false,adjustAggregate=true}={}) {
         if (!tripIsLive() || clockTimer.renderedTimeMode !== "calculated-end") return false;
-        const target = currentRenderedEndTarget();
+        const trip=tripRow?clockTimer.getGoalGridSnapshot().rows.find(row=>row.id==='trip'):null;
+        const target = tripRow&&Number.isFinite(trip?.remaining)
+            ?new Date(Date.now()+Math.max(0,trip.remaining)):currentRenderedEndTarget();
         if (!target) return false;
         const defaults = getTripMomentDefaults(target);
         void openNumberPad({
@@ -9652,7 +9678,7 @@
             workflow: "edit-trip",
             cancelTarget: "home",
             confirmTarget: "home",
-            onConfirm: value => applyEndTimeGoalOverride(value)
+            onConfirm: value => applyEndTimeGoalOverride(value,{tripRow,adjustAggregate})
         }).catch(() => {});
         return true;
     }
@@ -15036,18 +15062,29 @@
 
     const activeNumberPadTouchTones = new Map();
 
+    function numberPadAudioSource(state = numberPadState) {
+        return globalThis.WMOFSeasonalTheme?.theme === 'christmas' && state?.source === 'standard-time' && state.workflow === 'edit-trip'
+            ? 'active-standard-time' : state?.source;
+    }
+
     function createNumberPadAudioSession(state) {
-        const session={autoplay:true,autoConfirm:globalThis.WMOFSeasonalTheme?.theme==='christmas'&&state.source==='new-trip'&&state.startsTripOnConfirm&&state.mode==='duration'};
+        const activeEdit=numberPadAudioSource(state)==='active-standard-time';
+        const standardEntry=state.mode==='duration'&&((state.source==='new-trip'&&state.startsTripOnConfirm)||(state.source==='standard-time'&&state.workflow==='new-trip'));
+        const session={autoplay:!activeEdit,autoConfirm:globalThis.WMOFSeasonalTheme?.theme==='christmas'&&standardEntry};
         if(session.autoConfirm)session.onFinalNote=()=>{
             if(numberPadState!==state||state.audioSequenceSession!==session||!numberPadDialog?.open||!numberPadValueValid()||numberPadConfirm.disabled)return;
             session.finishing=true;
-            void globalThis.WMOFActions.confirmNumberPad().catch(error=>console.error('Automatic trip start failed:',error));
+            if(state.startsTripOnConfirm&&tripDraftHasFutureStart(tripDraft||state.tripDefaults)){
+                state.startsTripOnConfirm=false;
+                if(!['trip-settings','scheduled-start'].includes(state.confirmTarget))state.confirmTarget='scheduled-start';
+            }
+            void globalThis.WMOFActions.confirmNumberPad().catch(error=>console.error('Standard-time confirmation failed:',error));
         };
         return session;
     }
 
     function resetNewTripKeypadSequence() {
-        if(globalThis.WMOFSeasonalTheme?.theme!=='christmas'||numberPadState?.source!=='new-trip'||!numberPadState.startsTripOnConfirm)return;
+        if(globalThis.WMOFSeasonalTheme?.theme!=='christmas'||!numberPadState?.audioSequenceSession?.autoConfirm)return;
         stopAllNumberPadAudio();
         numberPadState.audioSequenceSession=createNumberPadAudioSession(numberPadState);
     }
@@ -19175,7 +19212,7 @@
                             }
 
                             const meridiemKey=button===numberPadAM||button===numberPadPM;
-                            const sugarPlum=globalThis.WMOFSeasonalTheme?.theme==='christmas'&&numberPadState?.source!=='approved-down-time';
+                            const sugarPlum=globalThis.WMOFSeasonalTheme?.theme==='christmas'&&!['approved-down-time','active-standard-time'].includes(numberPadAudioSource());
                             if(meridiemKey&&!sugarPlum)return;
                             if(sugarPlum&&button.dataset.number===undefined&&!meridiemKey){
                                 if(button===numberPadConfirm)globalThis.WMOFHalloweenAudio?.stopSequence?.(numberPadState?.audioSequenceSession);
@@ -19234,7 +19271,7 @@
                                         reason:
                                             "number-pad",
                                         signal: state.controller.signal,
-                                        source: numberPadState?.source,
+                                        source: numberPadAudioSource(),
                                         keypadSession: numberPadState?.audioSequenceSession,
                                         control: button===numberPadConfirm ? 'confirm' : meridiemKey ? 'meridiem' : button.dataset.number!==undefined ? 'digit' : 'other',
                                     }
@@ -20806,6 +20843,7 @@
     });
 
     clockTimer.addEventListener("networkStatusChanged", () => {
+        if (clockTimer.networkStatus !== "online") cancelRestoredCloudPresentation();
         if (clockTimer.networkStatus === "offline") tripRecoveryNextAttempt=Date.now();
         renderSyncGoalsState();
 
@@ -27352,6 +27390,7 @@
                     return false;
                 }
 
+                const closeAtFinalNote = Boolean(numberPadState.audioSequenceSession?.autoConfirm && numberPadState.audioSequenceSession?.finishing);
                 try {
                     if (
                         await commitNumberPad(
@@ -27375,7 +27414,8 @@
                                 false,
                             allowChanged:
                                 true,
-                            destination
+                            destination,
+                            immediate: closeAtFinalNote
                         });
 
                         return !signal?.aborted;

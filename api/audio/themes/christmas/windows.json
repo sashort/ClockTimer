@@ -8,7 +8,10 @@
       },
       "controls": {
         "confirm": {
-          "kind": "silent"
+          "kind": "silent",
+          "exceptSources": [
+            "active-standard-time"
+          ]
         },
         "press": {
           "instrument": "christmas-keypad-glock",
@@ -172,7 +175,8 @@
               "meridiem"
             ],
             "excludedSources": [
-              "approved-down-time"
+              "approved-down-time",
+              "active-standard-time"
             ],
             "layers": [
               {
@@ -253,6 +257,10 @@
         },
         "Standard Time": {
           "cue": "keypad-open",
+          "finishOnClose": true
+        },
+        "active-standard-time": {
+          "cue": "keypad-open-down",
           "finishOnClose": true
         }
       }
