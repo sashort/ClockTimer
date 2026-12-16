@@ -5203,6 +5203,15 @@ class SpeechMenu {
             phrases.push(entry.text);
         }
 
+        // ASR may shorten a word from our own announcement to a complete
+        // command: "Login successful ..." became "log" on the Pixel. Catch
+        // that single-word echo before incremental digestion can open a UI.
+        // Keep other words/complete barge-in commands available to the planner.
+        const echoWords = transcript.split(" ").filter(word => word && word !== "unk");
+        if (echoWords.length === 1 && phrases.some(phrase =>
+            phrase.split(" ").some(word => word === echoWords[0] ||
+                (echoWords[0].length >= 3 && word.startsWith(echoWords[0]))))) return "";
+
         // Prefer exact suppression, then tolerate partial/imperfect ASR while
         // the corresponding synthesized announcement remains active.
         phrases.sort((a, b) => b.length - a.length);

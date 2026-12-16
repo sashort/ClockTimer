@@ -100,6 +100,33 @@ const log=make(document.body,'log','^show log$','showLog',{'speech-modal':'top-l
 const hear=async(...args)=>{await speech.testTranscript(...args);await new Promise(setImmediate);};
 const fresh=()=>{speech.testReset();calls.length=0;errors.length=0;return speech.testBegin();};
 try {
+    // Pixel trace: the mic heard "log" during "Login successful ...".
+    // A speculative opener must not run and flash its surface before rollback.
+    const shortLog=make(document.body,'login-echo-log','^log$','showLog',{'speech-modal':'top-level'});
+    const echoToken=speech.registerSynthesizedSpeech('Login successful, say standard time or ready at');
+    try {
+        const echo=fresh();
+        speech.testResult(echo,'log',false);
+        await new Promise(resolve=>setTimeout(resolve,30));
+        await echo.digestQueue;
+        assert.deepEqual(calls,[],'single-word login echo cannot speculatively open Trip Log');
+        speech.testResult(echo,'[unk] log',false);
+        speech.testResult(echo,'[unk]',false);
+        speech.testResult(echo,'ready',false);
+        await new Promise(resolve=>setTimeout(resolve,30));
+        assert.deepEqual(calls,[],'the recorded partial echo sequence has no UI actions');
+        const realCommand=fresh();
+        speech.testResult(realCommand,'show log',true);
+        await new Promise(resolve=>setTimeout(resolve,30));
+        await realCommand.digestQueue;
+        assert.deepEqual(calls,[['log']],'an unrelated complete command can still interrupt the announcement');
+    } finally {speech.unregisterSynthesizedSpeech(echoToken,{graceMilliseconds:0});}
+    const afterAnnouncement=fresh();
+    speech.testResult(afterAnnouncement,'log',true);
+    await new Promise(resolve=>setTimeout(resolve,30));
+    await afterAnnouncement.digestQueue;
+    assert.deepEqual(calls,[['log']],'the short Log command works once the announcement ends');
+    shortLog.remove();fresh();
     const chain=make(document.body,'preprocessor-chain','^chain test','okay',{
         'speech-preproc':'TestPreprocessors.first,TestPreprocessors.second'
     });

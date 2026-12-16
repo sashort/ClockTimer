@@ -111,6 +111,16 @@ retain normal eligibility and effects. The first digit begins incomplete bounded
 collection immediately. Extra digits in one continuous run must not be trimmed to
 manufacture an accepted field length.
 
+Synthesized announcements are filtered before incremental command digestion.
+This includes a single recognized word, or a prefix of at least three letters,
+matching a word in active/recent app speech. On the Pixel, the signed-out main
+page → Order Filler → mic-on login flow recognized “log” during “Login
+successful …”, speculatively opened Trip Log and then rolled it back. That echo
+must never reach the UI action. ASR `[unk]` markers do not turn a one-word echo
+into a separate multiword command. Other complete commands can still interrupt
+announcements, and the short Log command remains available after the existing
+announcement grace period. Regression: `tests/speech-command-digest.mjs`.
+
 Discarded prefixes are reconciled against native final word timings before the
 sequential adapter advances the stream boundary. Credential slots begin at their
 actual audio samples, excluding discarded words. Handoff diagnostics include
