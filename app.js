@@ -15120,9 +15120,53 @@
                 state.startsTripOnConfirm=false;
                 if(!['trip-settings','scheduled-start'].includes(state.confirmTarget))state.confirmTarget='scheduled-start';
             }
-            void globalThis.WMOFActions.confirmNumberPad().catch(error=>console.error('Standard-time confirmation failed:',error));
+            // The action wrapper captures transaction state before invoking
+            // confirmNumberPad. Close here, on the audio callback, rather than
+            // letting that work occupy the beginning of the final note.
+            if(state.confirmTarget==='home'){
+                state.finalNoteHandoffPending=true;
+                if(!closeDialog(numberPadDialog,{reason:'number-pad-final-note',immediate:true}))state.finalNoteHandoffPending=false;
+                else syncTripTransitionEditorLayout(false);
+            }
+            const confirm=()=>{
+                if(numberPadState!==state||state.audioSequenceSession!==session||session.closed){
+                    if(numberPadState===state&&state.finalNoteHandoffPending)finishNumberPadFinalHandoff(state,false);
+                    return;
+                }
+                void globalThis.WMOFActions.confirmNumberPad().then(result=>{
+                    // A transaction rejected before the implementation ran, or
+                    // rolled back afterward, must also restore editable input.
+                    if(numberPadState?.finalNoteHandoffPending&&numberPadState.audioSequenceSession===session)
+                        finishNumberPadFinalHandoff(numberPadState,result!==false);
+                }).catch(error=>{
+                    if(numberPadState?.finalNoteHandoffPending&&numberPadState.audioSequenceSession===session)
+                        finishNumberPadFinalHandoff(numberPadState,false);
+                    console.error('Standard-time confirmation failed:',error);
+                });
+            };
+            // Allow the newly revealed UI to paint before transaction capture.
+            if(state.finalNoteHandoffPending&&!document.hidden){
+                let frame,queued=false;
+                const begin=()=>{if(queued)return;queued=true;cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',hidden);setTimeout(confirm,0);};
+                const hidden=()=>{if(document.hidden)begin();};
+                document.addEventListener('visibilitychange',hidden);
+                frame=requestAnimationFrame(begin);
+            }else confirm();
         };
         return session;
+    }
+
+    function finishNumberPadFinalHandoff(state, committed) {
+        state.finalNoteHandoffPending=false;
+        if(numberPadState!==state||numberPadDialog.open)return;
+        if(committed){
+            stopAllNumberPadAudio();
+            resetNumberPad();
+            cancelVoiceInputSwitch();
+        }else{
+            state.audioSequenceSession.finishing=false;
+            openDialogElement(numberPadDialog,{reason:'number-pad-final-note-retry',duration:0});
+        }
     }
 
     function resetNewTripKeypadSequence() {
@@ -27440,7 +27484,7 @@
 
                 const closeAtFinalNote = Boolean(numberPadState.audioSequenceSession?.autoConfirm && numberPadState.audioSequenceSession?.finishing);
                 const handoffState = numberPadState;
-                let revealedAtFinalNote = false;
+                let revealedAtFinalNote = handoffState.finalNoteHandoffPending === true;
                 let handoffCommitted = false;
                 try {
                     const confirmation = commitNumberPad(signal);
@@ -27486,18 +27530,7 @@
                     }
                 }
                 finally {
-                    handoffState.finalNoteHandoffPending = false;
-                    if (revealedAtFinalNote && numberPadState === handoffState && !numberPadDialog.open) {
-                        if (handoffCommitted) {
-                            stopAllNumberPadAudio();
-                            resetNumberPad();
-                            cancelVoiceInputSwitch();
-                        } else {
-                            // Keep a failed/aborted confirmation editable.
-                            handoffState.audioSequenceSession.finishing = false;
-                            openDialogElement(numberPadDialog, {reason:"number-pad-final-note-retry",duration:0});
-                        }
-                    }
+                    if (revealedAtFinalNote) finishNumberPadFinalHandoff(handoffState, handoffCommitted);
                 }
 
                 return false;

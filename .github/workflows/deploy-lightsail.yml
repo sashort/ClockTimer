@@ -270,6 +270,7 @@ jobs:
       - run: node scripts/ci-browser-resume.cjs node tests/christmas-keypad-levels.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/christmas-numberpad-cues-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/christmas-new-trip-keypad-browser.cjs
+      - run: CHRISTMAS_HANDOFF_FULL_STORAGE=1 node scripts/ci-browser-resume.cjs node tests/christmas-new-trip-keypad-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/christmas-standard-return-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/halloween-keypad-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/halloween-keypad-levels.cjs

@@ -127,6 +127,15 @@ Christmas numberpads play the approved 20-event Sugar Plum opening sequence from
 
 For new-trip duration entry only, `tripEnding` appends the next woodwind's first five notes (bass clarinet, bars 8–9, E3–D3–C3–B2–Bb2 concert pitch). The existing 20 celesta chord events retain their full releases. On the final added note, a valid value uses the existing confirmation action. For a return to the main UI, the pad closes immediately at note onset, before awaiting trip preparation; its value and session remain available until confirmation finishes. Failed preparation reopens the pad with the entered value intact. Upload runs in the background. Future scheduled starts return to their settings window through the existing confirmation flow. Invalid values and disabled early-Down starts leave the pad open. Old callbacks cannot confirm after Clear/Reset, Cancel, voice switching or a theme change. The final note rings out naturally beneath the main UI.
 
+The visual close happens directly in the audio callback, before entering the
+action wrapper's transaction capture/queue. Foreground confirmation yields a
+rendering opportunity before that work starts; hiding the document does not
+leave confirmation waiting indefinitely for an animation frame. Storage and
+transaction preparation therefore cannot keep the pad over the final note.
+The keypad browser regression holds the transaction before execution and also
+runs with both IndexedDB opening and localStorage writes failing with quota
+errors. Pixel recordings separately verify the visible composited handoff.
+
 The five-note new-trip ending uses recorded bass clarinet samples from the University of Iowa Electronic Music Studios (Christine Bellomy, August 3, 1998). `tripEnding.layers` selects this instrument independently from the glockenspiel opening. Each note retains its natural attack and uses its measured root frequency for tuning. Source links, sample hashes and processing notes are stored with the instrument definition.
 
 The Themes menu is a single radio group: Default first, then Halloween and Christmas. Selecting Default explicitly restores normal visuals and audio. Selecting an already checked theme does not clear it. All theme radios temporarily disable during a preference save and restore the accepted selection if saving fails.

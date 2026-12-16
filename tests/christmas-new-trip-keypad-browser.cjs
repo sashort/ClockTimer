@@ -1,6 +1,12 @@
 const assert=require('node:assert/strict'),fixture=require('./order-filler-master-fixture.cjs');
 (async()=>{const f=await fixture({input:'transcript'});try{
  const p=f.page,op=require('./retained-page-operation.cjs')(p);
+ if(process.env.CHRISTMAS_HANDOFF_FULL_STORAGE==='1'){
+  const fs=require('node:fs'),path=require('node:path');
+  await p.context().route('**/PersistenceWorker.js*',route=>route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.resolve('PersistenceWorker.js'),'utf8').replace('const request = indexedDB.open("clocktimer-persistence", 2);',`const request = (()=>{throw new DOMException('Disk full','QuotaExceededError');})();`)}));
+  await p.addInitScript(()=>{Storage.prototype.setItem=function(){throw new DOMException('Disk full','QuotaExceededError');};});
+  await p.reload();await p.waitForFunction(()=>document.documentElement.dataset.clocktimerAppReady==='true');
+ }
  await op(async()=>{await WMOFActions.connectUser('test','test');document.querySelector('#loginDialog').close();while(!WMOFAccountSettings.loaded)await new Promise(r=>setTimeout(r,20));await WMOFSeasonalTheme.setPreference('christmas',{persist:false});});
  await p.evaluate(()=>{
   window.sessions=[];window.keypadCalls=[];window.startSpeech=[];
@@ -28,13 +34,19 @@ const assert=require('node:assert/strict'),fixture=require('./order-filler-maste
   return route.fallback();
  });
  await p.evaluate(()=>{
+  const run=WMOFStateTransactions.run.bind(WMOFStateTransactions);
+  window.holdFinalNoteTransaction=true;
+  WMOFStateTransactions.run=(action,...args)=>action==='confirmNumberPad'&&holdFinalNoteTransaction
+   ?new Promise(resolve=>window.releaseFinalNoteTransaction=()=>{window.holdFinalNoteTransaction=false;resolve(run(action,...args));}):run(action,...args);
   const prepare=clockTimer.prepareTrip.bind(clockTimer);
   clockTimer.prepareTrip=async options=>{await new Promise((resolve,reject)=>{window.releaseFinalNotePreparation=resolve;window.rejectFinalNotePreparation=reject;});return prepare(options);};
   handoffAudio=[];startSpeech=[];window.finalAt=performance.now();sessions.at(-1).onFinalNote();
  });
  assert.equal(await p.locator('#numberPadDialog').evaluate(e=>e.open),false,'main UI is revealed at final-note onset before asynchronous trip preparation completes');
  await p.clock.runFor(300);
- assert.equal(await p.locator('#numberPadDialog').evaluate(e=>e.open),false,'trip preparation cannot keep the numberpad over the final note');
+ assert.equal(await p.locator('#numberPadDialog').evaluate(e=>e.open),false,'transaction capture cannot keep the numberpad over the final note');
+ assert.equal(await p.evaluate(()=>clockTimer.uiState.trip_active),false,'UI handoff does not wait for the queued transaction to execute');
+ await p.evaluate(()=>releaseFinalNoteTransaction());await p.clock.runFor(32);
  await p.evaluate(()=>rejectFinalNotePreparation(Error('Simulated preparation failure')));
  await p.waitForFunction(()=>document.querySelector('#numberPadDialog').open);
  assert.equal(await p.evaluate(()=>clockTimer.uiState.trip_active),false,'failed preparation does not start a trip');
@@ -43,6 +55,7 @@ const assert=require('node:assert/strict'),fixture=require('./order-filler-maste
  await p.locator('#numberPadClear').click();for(const n of '10000')await digit(n);
  await p.evaluate(()=>{window.finalAt=performance.now();sessions.at(-1).onFinalNote();});
  assert.equal(await p.locator('#numberPadDialog').evaluate(e=>e.open),false,'retry reveals main UI immediately too');
+ await p.clock.runFor(32);
  await p.evaluate(()=>releaseFinalNotePreparation());
  await p.waitForFunction(()=>clockTimer.uiState.trip_active);await p.clock.runFor(80);
  assert.equal(await p.locator('#numberPadDialog').evaluate(e=>e.open),false,'automatic final-note onset bypasses the ordinary 250 ms close animation');
@@ -66,5 +79,5 @@ const assert=require('node:assert/strict'),fixture=require('./order-filler-maste
  assert.equal(await p.evaluate(()=>clockTimer.standardTimeMilliseconds),35*60000);assert.equal(await p.evaluate(()=>clockTimer.currentTripId),activeId);
  assert((await p.evaluate(()=>keypadCalls)).some(call=>call.source==='active-standard-time'&&call.control==='confirm'),'active Standard OK uses its audible source exception');
 
- console.log('PASS new-trip Clear/Reset, immediate final-note reveal during delayed preparation, failed preparation recovery, natural handoff and active Standard editing');
+ console.log('PASS new-trip Clear/Reset, final-note reveal before transaction capture/preparation, failed confirmation recovery, natural handoff and active Standard editing'+(process.env.CHRISTMAS_HANDOFF_FULL_STORAGE==='1'?' with IndexedDB/localStorage full':''));
 }finally{await f.close();}})().catch(error=>{console.error(error);process.exitCode=1;});
