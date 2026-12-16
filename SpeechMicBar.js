@@ -2379,6 +2379,10 @@ class SpeechMicBar extends (globalThis.SharedModal || HTMLElement) {
     }
 
     promoteTopLayer() {
+        if(this.hidden){
+            if(this.matches(':popover-open'))this.hidePopover();
+            return false;
+        }
         this.#syncHostBounds();
 
         if (

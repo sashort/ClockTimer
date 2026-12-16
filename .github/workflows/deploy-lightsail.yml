@@ -347,6 +347,9 @@ jobs:
       - run: node scripts/ci-browser-resume.cjs node tests/shared-modal-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/hamburger-menu-coverage-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/mic-modal-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/inactive-mic-hit-testing-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/embedded-audio-mic-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/presentation-startup-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/clock-timer-cadence-recovery-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/trip-storage-recovery-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/storage-open-failure-browser.cjs

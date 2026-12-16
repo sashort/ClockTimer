@@ -68,3 +68,21 @@ that presentation immediately and retains the normal offline cloud and Retry
 interaction. The hold is visual only and is not an aria-busy operation.
 Christmas frost is a noninteractive top-layer decoration; it never causes the
 mic to promote itself in response to the decoration's own toggle.
+
+An inactive speech surface is inert, including its closed shadow-root controls.
+Opacity and host pointer-events alone are insufficient: descendants explicitly
+using pointer-events:auto could otherwise intercept Trip Log and dialog-close
+taps while the mic surface is invisible. Regression coverage:
+`node tests/inactive-mic-hit-testing-browser.cjs`.
+
+Embedded settings never expose their own microphone surface. They use the
+parent window's controls and single native full-viewport modal backdrop; the
+transparent iframe wrapper and embedded modal host add no second scrim.
+Hidden/inactive mic controls reserve no phantom bottom area. Coverage:
+`node tests/embedded-audio-mic-browser.cjs`.
+
+The last accepted cosmetic account settings remain available before login, so
+the theme, clock colors and display/action layout do not revert to old anonymous
+defaults. This best-effort startup cache does not contain authentication or trip
+data and cannot turn a storage failure into a failed settings request. Coverage:
+`node tests/presentation-startup-browser.cjs` and `node tests/account-settings.mjs`.

@@ -1,7 +1,15 @@
 (() => {
  'use strict';
+ const presentationKey='wmof.lastPresentation';
+ const presentationFields=['wmof.clock.theme','wmof.clock.graphicalSettings','wmof.clock.percentageDisplay','wmof.clock.actionDisplay'];
  class AccountSettings extends EventTarget {
-  constructor({fetcher=(...args)=>fetch(...args),timeoutMs=15000}={}){super();this.fetcher=fetcher;this.timeoutMs=timeoutMs;this.owner=null;this.token=null;this.settings={version:1};this.queue=Promise.resolve();this.generation=0;this.loaded=false;this.requests=new Set();}
+  constructor({fetcher=(...args)=>fetch(...args),timeoutMs=15000}={}){super();this.fetcher=fetcher;this.timeoutMs=timeoutMs;this.owner=null;this.token=null;this.settings={version:1};this.queue=Promise.resolve();this.generation=0;this.loaded=false;this.requests=new Set();this.presentation={};try{const saved=JSON.parse(localStorage.getItem(presentationKey));if(saved?.version===1)for(const key of presentationFields)this.presentation[key]=saved.values?.[key]??null;}catch{}}
+  rememberPresentation(){
+   this.presentation=Object.fromEntries(presentationFields.map(key=>[key,this.settings.orderFiller?.[key]??null]));
+   // Cosmetic startup hints only. Never cache credentials, trip data or accounting preferences.
+   // A full device must not turn a successful account-settings request into a failure.
+   try{localStorage.setItem(presentationKey,JSON.stringify({version:1,values:this.presentation}));localStorage.removeItem('wmof.anonymous.theme');}catch{}
+  }
   async request(options){
    const controller=new AbortController();this.requests.add(controller);
    let rejectAbort;const aborted=new Promise((resolve,reject)=>{rejectAbort=()=>reject(new DOMException('Settings request cancelled.','AbortError'));controller.signal.addEventListener('abort',rejectAbort,{once:true});});
@@ -14,10 +22,10 @@
    const response=await this.request({credentials:'same-origin',cache:'no-store'}),data=await response.json();
    if(generation!==this.generation)throw new DOMException('Account changed.','AbortError');
    if(!response.ok||Number(data.userId)!==this.owner||data.settings?.version!==1)throw new Error(data.message||'Account settings could not be loaded.');
-   this.settings=data.settings;this.loaded=true;this.dispatchEvent(new CustomEvent('loaded'));return this;
+   this.settings=data.settings;this.loaded=true;this.rememberPresentation();this.dispatchEvent(new CustomEvent('loaded'));return this;
   }
   clear(){for(const controller of this.requests)controller.abort();this.generation++;this.owner=null;this.token=null;this.settings={version:1};this.loaded=false;this.dispatchEvent(new CustomEvent('cleared'));}
-  peek(namespace,key){return this.settings[namespace]?.[key]??null;}
+  peek(namespace,key){return this.settings[namespace]?.[key]??(!this.loaded&&namespace==='orderFiller'&&presentationFields.includes(key)?this.presentation[key]??null:null);}
   write(namespace,changes){
    const owner=this.owner,generation=this.generation,token=this.token;
    const work=this.queue.then(async()=>{
@@ -25,7 +33,7 @@
     const response=await this.request({method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':token||''},body:JSON.stringify({userId:owner,namespace,changes})}),data=await response.json();
     if(generation!==this.generation)throw new DOMException('Account changed.','AbortError');
     if(!response.ok||Number(data.userId)!==owner)throw new Error(data.message||'Account settings could not be saved.');
-    this.settings=data.settings;this.dispatchEvent(new CustomEvent('saved',{detail:{namespace,changes}}));return true;
+    this.settings=data.settings;this.rememberPresentation();this.dispatchEvent(new CustomEvent('saved',{detail:{namespace,changes}}));return true;
    });this.queue=work.catch(()=>{});return work;
   }
   namespaceStorage(namespace){return {getItem:async key=>this.peek(namespace,key),setItem:(key,value)=>this.write(namespace,{[key]:value})};}

@@ -70,3 +70,9 @@ recalculates the Trip goal and the projected aggregate target when that row is
 visible and editable. Trip-mode Sync is turned off and persisted on confirmation;
 cancel leaves both goals and Sync unchanged. Remaining and Actual Time remain
 read-only. Validation: `node tests/grid-end-time-editor-browser.cjs`.
+
+Confirming End Time temporarily suspends Goal Bounding without overwriting its
+saved preference. A normal goal-percentage edit, switching back to Sync, or trip
+end restores Bounding if it had been on. Expiration of the deadline alone keeps
+it suspended until one of those actions. Turning Bounding on/off explicitly
+replaces the temporary suspension with that user choice.

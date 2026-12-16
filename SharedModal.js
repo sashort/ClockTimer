@@ -137,7 +137,7 @@
             const bounds=globalThis.ViewportLayout?.measure(view);
             const top=bounds?.top??viewport?.offsetTop??0;
             let bottom=top+(bounds?.height??viewport?.height??view.innerHeight);
-            for(const control of this.#controls.keys())if(!control.hidden && control.dataset.surfaceSuppressed!=='true' && control.matches(':popover-open')){
+            for(const control of this.#controls.keys())if(!control.hidden && !control.inert && control.dataset.speechActive!=='false' && control.dataset.surfaceSuppressed!=='true' && control.matches(':popover-open')){
                 const safe=Number(control.getSafeTop?.());if(Number.isFinite(safe))bottom=Math.min(bottom,safe);
             }
             this.style.setProperty('--shared-modal-safe-height',Math.max(0,bottom-top)+'px');

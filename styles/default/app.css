@@ -929,11 +929,11 @@ shared-modal-host {
     margin: 0;
     padding: 0;
     border: 0;
-    background: rgb(0 0 0 / 48%);
+    background: transparent;
     overflow: visible;
     pointer-events: none;
 }
-shared-modal-host::backdrop {display: none;}
+shared-modal-host::backdrop {display:block;position:fixed;inset:0;background:rgb(0 0 0 / 48%);pointer-events:none;}
 shared-modal-host > dialog {pointer-events: auto;z-index: var(--shared-modal-order, 1);}
 
 .app-dialog::backdrop {
@@ -8843,7 +8843,8 @@ html[data-seasonal-theme=halloween] .trip-log-down-filter [aria-pressed=true]{ba
 /* One translucent scrim keeps the live app visible outside Trip Summary. */
 /* The summary scrim follows the same measured bounds as the app. Android's
    dvh can retain the keyboard height after fullscreen/login settles. */
-html body shared-modal-host:has(>#tripTransitionOverlay[open]){width:var(--app-viewport-width,100vw);height:var(--app-viewport-height,100dvh);background:rgb(0 0 0 / 35%)!important;}
+html body shared-modal-host:has(>#tripTransitionOverlay[open]){background:transparent!important;}
+html body shared-modal-host:has(>#tripTransitionOverlay[open])::backdrop{display:block;position:fixed;inset:0;background:rgb(0 0 0 / 35%);pointer-events:none;}
 html body #tripTransitionOverlay{background:transparent!important;}
 
 /* Grid display: Classic controls, a shared header/Standard block and signed groups. */
@@ -8944,3 +8945,11 @@ html body #tripTransitionOverlay{background:transparent!important;}
 #goalGrid .goal-grid-standard-clip {visibility:hidden;transition:visibility 0s 320ms;}
 #goalGrid[data-trip-active="true"] .goal-grid-standard-clip {visibility:visible;transition-delay:0s;}
 @media(prefers-reduced-motion:reduce) {#goalGrid .goal-grid-standard-clip {transition:none;}}
+
+/* Embedded/standalone settings reuse forms, never a second speech surface. */
+body.settings-page speech-mic-bar {display:none!important;pointer-events:none!important;}
+
+/* The parent owns the one viewport scrim for embedded settings. */
+html body shared-modal-host > dialog#clockTimerSettingsFrameDialog {background:transparent!important;}
+body.settings-embedded shared-modal-host {background:transparent!important;}
+body.settings-embedded shared-modal-host::backdrop {display:none!important;}

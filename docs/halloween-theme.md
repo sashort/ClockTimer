@@ -2,9 +2,15 @@
 
 Settings → Themes → Halloween switches the visual skin and keypad audio together.
 The account preference is `orderFiller["wmof.clock.theme"]`, with values
-`halloween` and `default`. A signed-out choice uses separate anonymous browser
-storage. Loading or changing accounts uses that account's choice; it does not
-copy another user's theme. A failed save restores the previous selection.
+`halloween`, `christmas` and `default`. Before login, the app retains the last
+successfully loaded/saved account presentation: theme, clock colors, percentage
+layout and action layout. The small `wmof.lastPresentation` browser cache stores
+only those four cosmetic settings, never credentials or trip/accounting data.
+The old anonymous theme is ignored and retired after a successful account load.
+Loading another account replaces the startup presentation with that account's
+settings, including defaults for omitted values. Failed account requests cannot
+replace the cache; unavailable/full storage does not block login or settings.
+A failed theme save restores the previous selection.
 
 Without an explicit choice, Halloween is the October 31 local-date default and
 normal styling returns on November 1. Manual on/off overrides that date default.

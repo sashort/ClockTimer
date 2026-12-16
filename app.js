@@ -2876,7 +2876,17 @@
             .define(
                 "setSpeechLayoutState",
                 enabled => {
-                    if (speechMicBar) speechMicBar.dataset.speechActive = String(Boolean(enabled));
+                    enabled=Boolean(enabled)&&!settingsOnlyPage;
+                    if (speechMicBar) {
+                        if(settingsOnlyPage){
+                            speechMicBar.hidden=true;
+                            if(speechMicBar.matches(':popover-open'))speechMicBar.hidePopover();
+                        }
+                        speechMicBar.dataset.speechActive = String(Boolean(enabled));
+                        // Shadow controls can opt back into pointer events even
+                        // while the host is transparent and pointer-events:none.
+                        speechMicBar.inert = !enabled;
+                    }
                     app.dataset
                         .speechActive =
                         String(
@@ -3572,6 +3582,7 @@
     let renderedTimeLongPressTimer;
     let renderedTimeLongPressed = false;
     let endTimeGoalOverride;
+    let endTimeGoalBoundingSuspended = false;
     let endTimeGoalLockFlashTimer;
     let syncNetworkStatus;
     let syncOfflineTransitionSequence = 0;
@@ -6231,6 +6242,7 @@
             metrics.paddingBottom -
             micRowHeight;
 
+        if(!speechRecognitionEnabled() || speechMicBar?.hidden || speechMicBar?.inert || speechMicBar?.dataset.surfaceSuppressed === "true")return fallbackMicTop;
         const hostTop =
             Number(
                 speechMicBar
@@ -7639,6 +7651,7 @@
     function syncAnnouncement(text) {return text;}
 
     function setGoalBounding(enabled) {
+        endTimeGoalBoundingSuspended=false;
         const previous=clockTimer.goalBounding;
         const selected=()=>{const goal=clockTimer.getSummarySnapshot().trip?.percentGoal;return Number.isFinite(goal)?goal*100:undefined;};
         const before=selected();goalChangeFeedbackDepth++;
@@ -7750,12 +7763,9 @@
 
         if (
             enabled && clockTimer.percentMode !== "auto" &&
-            endTimeGoalOverride
+            (endTimeGoalOverride || endTimeGoalBoundingSuspended)
         ) {
-            endTimeGoalOverride =
-                undefined;
-
-            renderEndTimeGoalLock();
+            releaseEndTimeGoalOverride();
         }
 
         syncPreferenceChangeInProgress =
@@ -9498,10 +9508,13 @@
         return true;
     }
 
-    function releaseEndTimeGoalOverride() {
-        if (!endTimeGoalOverride) return false;
+    function releaseEndTimeGoalOverride({restoreBounding=true}={}) {
+        if (!endTimeGoalOverride && !(restoreBounding&&endTimeGoalBoundingSuspended)) return false;
+        restoreBounding=restoreBounding&&endTimeGoalBoundingSuspended;
+        if(restoreBounding)endTimeGoalBoundingSuspended=false;
         endTimeGoalOverride = undefined;
         clockTimer.configure({
+            ...(restoreBounding?{goal_bounding:true}:{}),
             calculated_trip_goal: null,
             calculated_total_goal: null,
             calculated_goal_source: null
@@ -9550,7 +9563,7 @@
         return `${Number((value * 100).toFixed(6))}%`;
     }
 
-    function recalculateEndTimeGoalOverride() {
+    function recalculateEndTimeGoalOverride({disableBounding=false}={}) {
         const deadline =
             endTimeGoalOverride?.deadline;
 
@@ -9598,6 +9611,9 @@
             return false;
         }
 
+        // Setting changes can invalidate calculated goals, so suspend bounding
+        // before installing the newly derived deadline goals.
+        if(disableBounding&&clockTimer.goalBounding)clockTimer.configure({goal_bounding:false});
         clockTimer.configure({
             ...(!endTimeGoalOverride.tripRow || clockTimer.percentMode === "trip" ? {auto_goal:false} : {}),
             calculated_trip_goal: percentGoalAttribute(goals.trip),
@@ -9625,16 +9641,19 @@
         }
 
         const disableTripSync=tripRow&&clockTimer.percentMode === "trip"&&getSyncGoalsState();
+        const previousOverride=endTimeGoalOverride;
+        const restoreGoalBounding=Boolean(endTimeGoalBoundingSuspended||clockTimer.goalBounding);
         endTimeGoalOverride = {deadline,tripRow,adjustAggregate};
 
-        if (!recalculateEndTimeGoalOverride()) {
-            endTimeGoalOverride =
-                undefined;
+        if (!recalculateEndTimeGoalOverride({disableBounding:true})) {
+            endTimeGoalOverride = previousOverride;
 
             return false;
         }
 
+        endTimeGoalBoundingSuspended=restoreGoalBounding;
         if(disableTripSync)setSyncGoals(false);
+        setSyncAnnouncementBaseline();
         applyRenderedTimeMode(
             "calculated-end"
         );
@@ -20632,7 +20651,7 @@
             event.detail?.now instanceof Date &&
             event.detail.now.getTime() >= endTimeGoalOverride.deadline.getTime()
         ) {
-            releaseEndTimeGoalOverride();
+            releaseEndTimeGoalOverride({restoreBounding:false});
         }
         else if (
             endTimeGoalOverride &&
@@ -20676,6 +20695,7 @@
     clockTimer.addEventListener(
         "stopped",
         () => {
+            releaseEndTimeGoalOverride();
             renderSyncGoalsState();
 
             // Trip End is deliberately silent for Sync. Keep the baseline
@@ -20686,7 +20706,8 @@
 
     clockTimer.addEventListener(
         "goalChanged",
-        () => {
+        event => {
+            if((endTimeGoalOverride||endTimeGoalBoundingSuspended) && event.detail?.source === "user" && event.detail.previousValue !== event.detail.value)releaseEndTimeGoalOverride();
             renderSyncGoalsState();
 
             setSyncAnnouncementBaseline();
@@ -23336,7 +23357,7 @@
                 selectedTripLogAnchorDate=undefined;resolvedTripLogCalendar=undefined;selectedPendingDownTimePreference=undefined;selectedTripLogIncludeCurrentPreference=undefined;
                 const graphical=getGraphicalSettings(),preferences=getTripPreferences();
                 applyGraphicalSettings(graphical);fillGraphicalForm(graphical);fillTripPreferencesForm(preferences);
-                clockTimer.configure({auto_goal:preferences.syncGoals, goal_bounding:preferences.goalBounding,include_pending_down_time:getIncludePendingDownTime()});
+                clockTimer.configure({auto_goal:preferences.syncGoals, goal_bounding:endTimeGoalBoundingSuspended?false:preferences.goalBounding,include_pending_down_time:getIncludePendingDownTime()});
                 applyScope(safeStorageGet(STORAGE.percentMode)||'trip',false);
                 applyRenderedTimeMode(safeStorageGet(STORAGE.renderedTimeMode)||'remaining',false);
                 setTripLogRange(safeStorageGet(STORAGE.tripLogRange),{persist:false,notify:false});
@@ -29400,6 +29421,8 @@
                 summaryRows: tripTransitionOverlayDetails.innerHTML,
                 summaryVisible: tripTransitionOverlay.classList.contains("is-visible"),
                 preserveNumberPadStateOnClose, returnStack: [...uiReturnStack],
+                deadlineOverride:endTimeGoalOverride&&{...endTimeGoalOverride,deadline:new Date(endTimeGoalOverride.deadline)},
+                deadlineBoundingSuspended:endTimeGoalBoundingSuspended,
                 settingsSession: tripSettingsSession && {...tripSettingsSession, values: {...tripSettingsSession.values}},
                 startsNow: tripStartsNowState && {...tripStartsNowState},
                 controls: [...document.querySelectorAll("dialog, [popover], input, select, textarea, [aria-expanded], [aria-pressed], .speech-focused")]
@@ -29423,11 +29446,13 @@
                 clearTimeout(tripTransitionOverlayTimer); clearTimeout(tripTransitionOverlayHideTimer);
                 endingIntoNewTrip = snapshot.endingIntoNewTrip; preserveNumberPadStateOnClose = snapshot.preserveNumberPadStateOnClose;
                 uiReturnStack.splice(0, uiReturnStack.length, ...snapshot.returnStack);
+                endTimeGoalOverride=snapshot.deadlineOverride;
+                endTimeGoalBoundingSuspended=Boolean(snapshot.deadlineBoundingSuspended);
                 tripSettingsSession = snapshot.settingsSession; tripStartsNowState = snapshot.startsNow;
                 const graphics = getGraphicalSettings(), preferences = getTripPreferences();
                 applyGraphicalSettings(graphics); fillGraphicalForm(graphics); fillTripPreferencesForm(preferences);
                 applyAudioOutputSettings();
-                clockTimer.configure({auto_goal: preferences.syncGoals, goal_bounding:preferences.goalBounding,include_pending_down_time:getIncludePendingDownTime()});
+                clockTimer.configure({auto_goal: preferences.syncGoals, goal_bounding:endTimeGoalBoundingSuspended?false:preferences.goalBounding,include_pending_down_time:getIncludePendingDownTime()});
                 clockTimer.autoRestartTripAfterLateBreak = preferences.lateBreakBehavior === "autoRestartTrip";
                 applyScope(safeStorageGet(STORAGE.percentMode) || "trip", false);
                 applyRenderedTimeMode(safeStorageGet(STORAGE.renderedTimeMode) || "remaining", false);

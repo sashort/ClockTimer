@@ -241,7 +241,8 @@
         refresh();
         if (persist) try {
             if (account?.loaded) await account.write('orderFiller',{[preferenceKey]:preference});
-            else localStorage.setItem('wmof.anonymous.theme',preference || 'auto');
+            // Before login a choice is temporary; the startup hint comes only
+            // from successfully loaded/saved account presentation settings.
         } catch (error) {
             // An older write must not undo a newer choice or a different account.
             if(revision===preferenceRevision&&(!account||account.generation===save.generation&&account.owner===save.owner)){preference = previous; refresh();}
@@ -272,7 +273,7 @@
             });
             account.addEventListener('cleared',() => {
                 preferenceRevision++;pendingPreferenceSave=null;
-                try {preference = localStorage.getItem('wmof.anonymous.theme');} catch {preference=null;}
+                preference = account.peek('orderFiller',preferenceKey);
                 refresh();
             });
             if (account.loaded) loaded();
@@ -282,7 +283,7 @@
         clearTimeout(boundary); const now = new Date(), next = new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
         boundary = setTimeout(() => {refresh(); schedule();},next-now+50);
     }
-    try {preference = localStorage.getItem('wmof.anonymous.theme');} catch {}
+    try {const saved=JSON.parse(localStorage.getItem('wmof.lastPresentation'));if(saved?.version===1)preference=saved.values?.[preferenceKey]??null;} catch {}
     globalThis.WMOFSeasonalTheme = Object.freeze({get active(){return active;},get preference(){return preference;},get theme(){return activeTheme;},refresh,setPreference,registerRoot,colors,get semantic(){return semantic;}});
     refresh(); registerRoot(document); schedule();
     document.addEventListener('DOMContentLoaded',() => {setupControls();if(active) for(const r of records.values()) activate(r);},{once:true});
