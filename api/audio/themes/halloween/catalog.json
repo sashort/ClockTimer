@@ -54,51 +54,43 @@
     },
     {
       "id": "easter-egg-sub-bass",
-      "label": "Easter Egg Sub Bass"
+      "label": "Sub Bass"
     },
     {
       "id": "easter-egg-tuba",
-      "label": "Easter Egg Tuba"
+      "label": "Synth Tuba"
     },
     {
       "id": "easter-egg-tuba-expressive",
-      "label": "Tuba â€” Expressive Reference"
+      "label": "Expressive Tuba"
     },
     {
       "id": "steelpan-expressive",
-      "label": "Steel Pan â€” Expressive Preview"
+      "label": "Expressive Steel Pan"
     },
     {
       "id": "easter-egg-lead-tuba",
-      "label": "Easter Egg Lead Tuba"
-    },
-    {
-      "id": "easter-egg-steady-beat",
-      "label": "Easter Egg Steady Beat"
+      "label": "Lead Tuba"
     },
     {
       "id": "easter-egg-lead-flute",
-      "label": "Easter Egg Recorded Flute"
-    },
-    {
-      "id": "easter-egg-featured-slides",
-      "label": "Easter Egg Featured Slides"
+      "label": "Recorded Flute"
     },
     {
       "id": "easter-egg-lead-oboe",
-      "label": "Easter Egg Recorded Oboe"
+      "label": "Recorded Oboe"
     },
     {
       "id": "easter-egg-eighties-snare",
-      "label": "Easter Egg 80s Digital Snare"
+      "label": "80s Digital Snare"
     },
     {
       "id": "easter-egg-eighties-kick",
-      "label": "Easter Egg 80s Electronic Kick"
+      "label": "80s Electronic Kick"
     },
     {
       "id": "easter-egg-lead-shawm",
-      "label": "Easter Egg Shawm-Inspired Reed"
+      "label": "Shawm-Inspired Reed"
     },
     {
       "id": "dark-breathy-reed",
@@ -114,55 +106,19 @@
     },
     {
       "id": "easter-egg-pulse-lead",
-      "label": "Easter Egg Sustained Pulse Melody"
+      "label": "Pulse Lead"
     },
     {
       "id": "easter-egg-hiphop-hat",
-      "label": "80s Hip-Hop Closed Hat"
+      "label": "Closed Hi-Hat"
     },
     {
       "id": "easter-egg-hiphop-clap",
-      "label": "80s Hip-Hop Handclap"
-    },
-    {
-      "id": "easter-egg-low-driving-beat",
-      "label": "Lower Driving Beat"
-    },
-    {
-      "id": "easter-egg-recorded-phrase-0",
-      "label": "Recorded Phrase G2"
-    },
-    {
-      "id": "easter-egg-recorded-phrase-1",
-      "label": "Recorded Phrase F2"
-    },
-    {
-      "id": "easter-egg-recorded-phrase-2",
-      "label": "Recorded Phrase Eb2"
-    },
-    {
-      "id": "easter-egg-recorded-phrase-3",
-      "label": "Recorded Phrase C2"
-    },
-    {
-      "id": "easter-egg-approved-render",
-      "label": "Approved Easter Egg Mix"
-    },
-    {
-      "id": "dark-eighties-approved-render",
-      "label": "Dark 80s approved mix"
+      "label": "Handclap"
     },
     {
       "id": "microphone-bell",
       "label": "Microphone Bell"
-    },
-    {
-      "id": "drop-in-message-knock",
-      "label": "Drop-In Eighties Attention Alert"
-    },
-    {
-      "id": "neon-countdown-render",
-      "label": "Neon Countdown stereo mix"
     },
     {
       "id": "cinematic-robot-pulse",
@@ -191,9 +147,7 @@
     "easter-egg-tuba-expressive": "api/audio/themes/halloween/profiles/easter-egg-tuba-expressive.json",
     "steelpan-expressive": "api/audio/themes/halloween/profiles/steelpan-expressive.json",
     "easter-egg-lead-tuba": "api/audio/themes/halloween/profiles/easter-egg-lead-tuba.json",
-    "easter-egg-steady-beat": "api/audio/themes/halloween/profiles/easter-egg-steady-beat.json",
     "easter-egg-lead-flute": "api/audio/themes/halloween/profiles/easter-egg-lead-flute.json",
-    "easter-egg-featured-slides": "api/audio/themes/halloween/profiles/easter-egg-featured-slides.json",
     "easter-egg-lead-oboe": "api/audio/themes/halloween/profiles/easter-egg-lead-oboe.json",
     "easter-egg-eighties-snare": "api/audio/themes/halloween/profiles/easter-egg-eighties-snare.json",
     "easter-egg-eighties-kick": "api/audio/themes/halloween/profiles/easter-egg-eighties-kick.json",
@@ -204,16 +158,7 @@
     "easter-egg-pulse-lead": "api/audio/themes/halloween/profiles/easter-egg-pulse-lead.json",
     "easter-egg-hiphop-hat": "api/audio/themes/halloween/profiles/easter-egg-hiphop-hat.json",
     "easter-egg-hiphop-clap": "api/audio/themes/halloween/profiles/easter-egg-hiphop-clap.json",
-    "easter-egg-low-driving-beat": "api/audio/themes/halloween/profiles/easter-egg-low-driving-beat.json",
-    "easter-egg-recorded-phrase-0": "api/audio/themes/halloween/profiles/easter-egg-recorded-phrase-0.json",
-    "easter-egg-recorded-phrase-1": "api/audio/themes/halloween/profiles/easter-egg-recorded-phrase-1.json",
-    "easter-egg-recorded-phrase-2": "api/audio/themes/halloween/profiles/easter-egg-recorded-phrase-2.json",
-    "easter-egg-recorded-phrase-3": "api/audio/themes/halloween/profiles/easter-egg-recorded-phrase-3.json",
-    "easter-egg-approved-render": "api/audio/themes/halloween/profiles/easter-egg-approved-render.json",
-    "dark-eighties-approved-render": "api/audio/themes/halloween/profiles/dark-eighties-approved-render.json",
     "microphone-bell": "api/audio/themes/halloween/profiles/microphone-bell.json",
-    "drop-in-message-knock": "api/audio/themes/halloween/profiles/drop-in-message-knock.json",
-    "neon-countdown-render": "api/audio/themes/halloween/profiles/neon-countdown-render.json",
     "cinematic-robot-pulse": "api/audio/themes/halloween/profiles/cinematic-robot-pulse.json",
     "cinematic-pulse-softened": "api/audio/themes/halloween/profiles/cinematic-pulse-softened.json"
   }

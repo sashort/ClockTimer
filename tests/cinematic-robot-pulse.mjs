@@ -18,10 +18,10 @@ for(const sample of preset.samples) {
  for(let i=0;i<count;i++){power+=at(i)**2;peak=Math.max(peak,Math.abs(at(i)));}
  assert(power/count>.001&&peak<.73,'audible sample with headroom');
 }
-const demo=read('api/audio/instruments/cinematic-robot-demo.json');
+const demo=read('api/audio/scores/cinematic-robot-demo.json');
 assert(demo.song.events.filter(e=>Number(e.offset)<8).every(e=>e.instrument==='cinematic-pulse-bass'));
 assert(demo.song.events.filter(e=>Number(e.offset)>=8).every(e=>e.instrument==='cinematic-robot-pulse'));
-const score=read('api/audio/instruments/neon-countdown-score.json');
+const score=read('api/audio/scores/neon-countdown-score.json');
 assert.equal(score.partOnePulse.source,'cinematic-pulse-bass');
 assert(score.song.events.filter(e=>Number(e.offset)>=240).every(e=>!score.partOnePulse.instruments.includes(e.instrument)),'robot preset stays in Part I');
 console.log('PASS robot preset identity, pulse envelope, multisample bounds/headroom, loop joins and isolated A/B audition');

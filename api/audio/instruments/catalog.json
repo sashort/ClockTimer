@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "instruments": {
+    "legacy-square": {
+      "displayName": "Legacy Square"
+    },
+    "eighties-poly": {
+      "displayName": "80s Poly"
+    },
+    "cinematic-pulse-bass": {
+      "displayName": "Cinematic Pulse Bass"
+    },
+    "cinematic-pulse-bass-phone": {
+      "displayName": "Cinematic Pulse Bass (Phone)"
+    },
+    "warm-chorus-poly": {
+      "displayName": "Warm Chorus Poly"
+    },
+    "eighties-drum-kick": {
+      "displayName": "80s Drum Kick"
+    },
+    "gated-snare": {
+      "displayName": "Gated Snare"
+    },
+    "electro-tom": {
+      "displayName": "Electro Tom"
+    },
+    "breathy-flute": {
+      "displayName": "Breathy Flute"
+    },
+    "digital-reed": {
+      "displayName": "Digital Reed"
+    },
+    "synth-brass-stab": {
+      "displayName": "Synth Brass Stab"
+    },
+    "easter-egg-sub-bass": {
+      "displayName": "Sub Bass"
+    },
+    "easter-egg-tuba": {
+      "displayName": "Synth Tuba"
+    },
+    "easter-egg-tuba-expressive": {
+      "displayName": "Expressive Tuba"
+    },
+    "steelpan-expressive": {
+      "displayName": "Expressive Steel Pan"
+    },
+    "easter-egg-lead-tuba": {
+      "displayName": "Lead Tuba"
+    },
+    "easter-egg-lead-flute": {
+      "displayName": "Recorded Flute"
+    },
+    "easter-egg-lead-oboe": {
+      "displayName": "Recorded Oboe"
+    },
+    "easter-egg-eighties-snare": {
+      "displayName": "80s Digital Snare"
+    },
+    "easter-egg-eighties-kick": {
+      "displayName": "80s Electronic Kick"
+    },
+    "easter-egg-lead-shawm": {
+      "displayName": "Shawm-Inspired Reed"
+    },
+    "dark-breathy-reed": {
+      "displayName": "Dark Breathy Reed"
+    },
+    "jx3p-inspired-lead": {
+      "displayName": "JX-3P Inspired Rounded Lead"
+    },
+    "jx3p-inspired-trumpet": {
+      "displayName": "JX-3P Inspired Synth Trumpet"
+    },
+    "easter-egg-pulse-lead": {
+      "displayName": "Pulse Lead"
+    },
+    "easter-egg-hiphop-hat": {
+      "displayName": "Closed Hi-Hat"
+    },
+    "easter-egg-hiphop-clap": {
+      "displayName": "Handclap"
+    },
+    "microphone-bell": {
+      "displayName": "Microphone Bell"
+    },
+    "cinematic-robot-pulse": {
+      "displayName": "Cinematic Robot Pulse"
+    },
+    "cinematic-pulse-softened": {
+      "displayName": "Cinematic Pulse — Softened"
+    }
+  }
+}

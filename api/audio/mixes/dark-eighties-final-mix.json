@@ -678,6 +678,6 @@
     "fixedRmsCompensation": 1.0997950026399659,
     "constantHeadroomGain": 1
   },
-  "savedPulseSettings": "api/audio/instruments/approved-pulse-melody-settings.json",
+  "savedPulseSettings": "api/audio/mixes/approved-pulse-melody-settings.json",
   "voice": null
 }

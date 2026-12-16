@@ -2,7 +2,7 @@
 const fs = require('node:fs'), path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const out = path.resolve(process.argv[2] || path.join(root, 'tests/artifacts/neon-tempo-auditions'));
-const source = JSON.parse(fs.readFileSync(path.join(root, 'api/audio/instruments/neon-countdown-score.json'), 'utf8'));
+const source = JSON.parse(fs.readFileSync(path.join(root, 'api/audio/scores/neon-countdown-score.json'), 'utf8'));
 const start = source.partThree.startSeconds, excerptSeconds = 36;
 fs.mkdirSync(out, {recursive:true});
 const bpms = process.argv.slice(3).length ? process.argv.slice(3).map(Number) : [108, 100];

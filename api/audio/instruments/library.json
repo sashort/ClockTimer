@@ -2327,46 +2327,6 @@
       "phoneFallback": "cinematic-pulse-bass-phone",
       "displayName": "Recorded Phrase C2"
     },
-    "easter-egg-approved-render": {
-      "class": "expressive",
-      "type": "oscillator",
-      "displayName": "Approved Easter Egg Mix",
-      "volume": 12.5,
-      "velocitySensitivity": 0,
-      "envelope": {
-        "attack": 0,
-        "decay": 0,
-        "sustain": 1,
-        "release": 0
-      },
-      "samples": [
-        {
-          "url": "api/audio/samples/easter-egg-approved-v89.wav",
-          "rootFrequency": 261.6255653005986,
-          "naturalDecay": true
-        }
-      ]
-    },
-    "dark-eighties-approved-render": {
-      "class": "expressive",
-      "type": "oscillator",
-      "displayName": "Dark 80s approved mix",
-      "volume": 12.5,
-      "velocitySensitivity": 0,
-      "envelope": {
-        "attack": 0,
-        "decay": 0,
-        "sustain": 1,
-        "release": 0
-      },
-      "samples": [
-        {
-          "url": "api/audio/samples/dark-eighties-approved-v27.wav",
-          "rootFrequency": 261.6255653005986,
-          "naturalDecay": true
-        }
-      ]
-    },
     "microphone-bell": {
       "class": "expressive",
       "type": "oscillator",
@@ -2433,26 +2393,6 @@
         "amount": 0.025,
         "decay": 0.012
       }
-    },
-    "neon-countdown-render": {
-      "class": "expressive",
-      "type": "oscillator",
-      "displayName": "Neon Countdown stereo mix",
-      "volume": 12.5,
-      "velocitySensitivity": 0,
-      "envelope": {
-        "attack": 0,
-        "decay": 0,
-        "sustain": 1,
-        "release": 0
-      },
-      "samples": [
-        {
-          "url": "api/audio/samples/neon-countdown.wav",
-          "rootFrequency": 261.6255653005986,
-          "naturalDecay": true
-        }
-      ]
     },
     "cinematic-robot-pulse": {
       "type": "oscillator",
@@ -4893,27 +4833,6 @@
           "gain": 3,
           "writtenNote": "C7",
           "measuredRootFrequency": 4244.1
-        }
-      ]
-    },
-    "christmas-keypad-ensemble": {
-      "class": "expressive",
-      "type": "oscillator",
-      "displayName": "Approved Christmas Sleigh Ensemble",
-      "selectable": false,
-      "volume": 1,
-      "envelope": {
-        "attack": 0,
-        "decay": 0,
-        "sustain": 1,
-        "release": 0
-      },
-      "samples": [
-        {
-          "url": "api/audio/samples/christmas-keypad-ensemble-approved.wav",
-          "rootFrequency": 261.6255653005986,
-          "naturalDecay": true,
-          "gain": 1
         }
       ]
     },

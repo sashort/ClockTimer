@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const root=path.resolve(__dirname,'..'),out=path.join(root,'tests/artifacts/neon-chord-transitions');
 const read=p=>JSON.parse(fs.readFileSync(path.join(root,p),'utf8'));
 const solo=read('tests/artifacts/neon-legato-chord-solo/vintage-chords-score.json');
-const source=read('api/audio/instruments/neon-countdown-score.json');
+const source=read('api/audio/scores/neon-countdown-score.json');
 const upper=new Set([...solo.audition.soloVoices,'finale-horror-strings']);
 const held=solo.song.events.filter(e=>e.instrument==='vintage-upper-held-strings');
 const arrivals=[...new Set(held.map(e=>Number(e.offset)/2))].sort((a,b)=>a-b);

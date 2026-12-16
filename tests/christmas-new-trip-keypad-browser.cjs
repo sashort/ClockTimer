@@ -27,7 +27,23 @@ const assert=require('node:assert/strict'),fixture=require('./order-filler-maste
   if(route.request().method()==='POST'){await new Promise(resolve=>{releaseUpload=resolve;markHeld();});}
   return route.fallback();
  });
- await p.evaluate(()=>{handoffAudio=[];startSpeech=[];window.finalAt=performance.now();sessions.at(-1).onFinalNote();});
+ await p.evaluate(()=>{
+  const prepare=clockTimer.prepareTrip.bind(clockTimer);
+  clockTimer.prepareTrip=async options=>{await new Promise((resolve,reject)=>{window.releaseFinalNotePreparation=resolve;window.rejectFinalNotePreparation=reject;});return prepare(options);};
+  handoffAudio=[];startSpeech=[];window.finalAt=performance.now();sessions.at(-1).onFinalNote();
+ });
+ assert.equal(await p.locator('#numberPadDialog').evaluate(e=>e.open),false,'main UI is revealed at final-note onset before asynchronous trip preparation completes');
+ await p.clock.runFor(300);
+ assert.equal(await p.locator('#numberPadDialog').evaluate(e=>e.open),false,'trip preparation cannot keep the numberpad over the final note');
+ await p.evaluate(()=>rejectFinalNotePreparation(Error('Simulated preparation failure')));
+ await p.waitForFunction(()=>document.querySelector('#numberPadDialog').open);
+ assert.equal(await p.evaluate(()=>clockTimer.uiState.trip_active),false,'failed preparation does not start a trip');
+ assert.equal(await p.evaluate(()=>sessions.at(-1).finishing),false,'failed confirmation returns to editable input');
+ assert((await p.locator('#numberPadDisplay').textContent()).includes('1:00:00'),'failed confirmation retains the entered duration');
+ await p.locator('#numberPadClear').click();for(const n of '10000')await digit(n);
+ await p.evaluate(()=>{window.finalAt=performance.now();sessions.at(-1).onFinalNote();});
+ assert.equal(await p.locator('#numberPadDialog').evaluate(e=>e.open),false,'retry reveals main UI immediately too');
+ await p.evaluate(()=>releaseFinalNotePreparation());
  await p.waitForFunction(()=>clockTimer.uiState.trip_active);await p.clock.runFor(80);
  assert.equal(await p.locator('#numberPadDialog').evaluate(e=>e.open),false,'automatic final-note onset bypasses the ordinary 250 ms close animation');
  await p.clock.runFor(1120);
@@ -50,5 +66,5 @@ const assert=require('node:assert/strict'),fixture=require('./order-filler-maste
  assert.equal(await p.evaluate(()=>clockTimer.standardTimeMilliseconds),35*60000);assert.equal(await p.evaluate(()=>clockTimer.currentTripId),activeId);
  assert((await p.evaluate(()=>keypadCalls)).some(call=>call.source==='active-standard-time'&&call.control==='confirm'),'active Standard OK uses its audible source exception');
 
- console.log('PASS actual new-trip Clear/Reset cancels and rearms, final note starts trip without OK, no start sleigh cue, speech follows the note');
+ console.log('PASS new-trip Clear/Reset, immediate final-note reveal during delayed preparation, failed preparation recovery, natural handoff and active Standard editing');
 }finally{await f.close();}})().catch(error=>{console.error(error);process.exitCode=1;});

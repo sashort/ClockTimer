@@ -72,6 +72,6 @@ def main():
                 target.write_bytes(response.read())
     manifest=dict(license='CC0-1.0',libraries={key:dict(repository='https://github.com/'+repo,revision=revision,
         licensePath='api/audio/samples/orchestra-'+key+'-LICENSE.txt') for key,(repo,revision) in LIBRARIES.items()},groups=groups)
-    (ROOT/'api/audio/instruments/neon-orchestra-samples.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf8')
+    (ROOT/'api/audio/sample-libraries/neon-orchestra-samples.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf8')
 
 if __name__=='__main__': main()

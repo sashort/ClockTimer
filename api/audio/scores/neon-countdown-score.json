@@ -48445,7 +48445,7 @@
     "preservePartOneLevel": true,
     "postprocess": {
       "type": "approved-solo-insert",
-      "settings": "api/audio/instruments/neon-solo-insert.json"
+      "settings": "api/audio/mixes/neon-solo-insert.json"
     }
   },
   "partTwo": {
@@ -49085,7 +49085,7 @@
       "cinematic-pulse-softened",
       "Dark 80s hip-hop percussion"
     ],
-    "sampleManifest": "api/audio/instruments/neon-orchestra-samples.json",
+    "sampleManifest": "api/audio/sample-libraries/neon-orchestra-samples.json",
     "horrorStrings": {
       "instrument": "finale-horror-strings",
       "entrySeconds": 275.2631578947368,

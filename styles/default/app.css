@@ -7924,7 +7924,7 @@ shared-modal-host > .number-pad-dialog {height:var(--shared-modal-safe-height, 1
 .app[data-action-display="full"][data-interval-state="down"] {
     grid-template-rows:var(--app-header-height,52px) var(--timer-summary-row-height) minmax(0,1fr) 0 0 calc(var(--trip-log-row-height) + var(--speech-command-row-height)) var(--speech-mic-row-height);
 }
-.app[data-action-display="full"][data-interval-state="down"] .clock-region {visibility:hidden;}
+.app:not([data-percentage-display="grid"])[data-action-display="full"][data-interval-state="down"] .clock-region {visibility:hidden;}
 .app[data-action-display="full"][data-interval-state="down"] .clock-region > clock-timer {transform:none!important;}
 @media(max-height:650px) {
     .app[data-action-display="compact"] {--compact-action-size:42px;--compact-action-step:50px;grid-template-columns:52px minmax(0,1fr) 52px;}
@@ -8953,3 +8953,5 @@ body.settings-page speech-mic-bar {display:none!important;pointer-events:none!im
 html body shared-modal-host > dialog#clockTimerSettingsFrameDialog {background:transparent!important;}
 body.settings-embedded shared-modal-host {background:transparent!important;}
 body.settings-embedded shared-modal-host::backdrop {display:none!important;}
+
+.audio-instrument-setting[data-theme-controlled="true"] > span:first-child {opacity:.55;text-decoration:line-through;}

@@ -19,7 +19,7 @@
         over:'e6200001-0000-4000-8000-00000000000f'
     };
     const setText = (element, value) => { if(element.textContent !== value) element.textContent = value; };
-    const percent = value => Number.isFinite(value) ? Math.ceil(value)+'%' : '—';
+    const percent = value => Number.isFinite(value) ? Math.ceil(value-1e-9)+'%' : '—';
     function duration(milliseconds) {
         if(!Number.isFinite(milliseconds)) return '—';
         const seconds=Math.floor(Math.abs(milliseconds)/1000), hours=Math.floor(seconds/3600);

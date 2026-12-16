@@ -32,5 +32,5 @@ for name,tone in [('kick',kick),('snare',snare),('clap',clap),('hat',hat)]:
         peakAmplitude=float(np.max(np.abs(pcm.astype(float)))/32768),sha256=hashlib.sha256(target.read_bytes()).hexdigest())
 manifest=dict(source='Original Dark 80s Hip-Hop v12 synthesis recipe',seed=8012,sampleRate=rate,
     recipe='scripts/synthesize-dark-eighties-kit.py',bodyHz=49,pitchSnapHz=85,metalFrequenciesHz=[4100,5270,6310],samples=samples)
-(ROOT/'api/audio/instruments/dark-eighties-hiphop-kit.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf8')
+(ROOT/'api/audio/sample-libraries/dark-eighties-hiphop-kit.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf8')
 print('Recreated original Dark 80s hip-hop kick/snare/clap/closed-hat one-shots.')

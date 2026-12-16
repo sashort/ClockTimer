@@ -3250,6 +3250,7 @@
     const audioVolume = $("#audioVolume");
     const audioVoice = $("#audioVoice");
     const audioInstrument = $("#audioInstrument");
+    let audioInstrumentChoices = null;
     const audioMasterVelocity = $("#audioMasterVelocity");
     const audioSpeechVelocity = $("#audioSpeechVelocity");
     const audioToneVelocity = $("#audioToneVelocity");
@@ -3989,7 +3990,8 @@
             toneVelocity:
                 audioSettings.toneVelocity,
             instrument:
-                audioSettings.instrument,
+                !audioInstrumentThemeControlled() && audioInstrumentChoices?.has(audioSettings.instrument)
+                    ? audioSettings.instrument : "",
             speechLanguage:
                 AUDIO_LANGUAGE,
             voiceProvider:
@@ -4306,13 +4308,21 @@
                 : defaultOption.value;
     }
 
+    function audioInstrumentThemeControlled() {
+        return (globalThis.WMOFSoundCatalog?.theme?.() || globalThis.WMOFSeasonalTheme?.theme ||
+            (globalThis.WMOFSeasonalTheme?.active ? "halloween" : "default")) !== "default";
+    }
+
     async function populateAudioInstrumentOptions() {
         if (!audioInstrument) return;
 
         try {
             const catalog =
-                await globalThis.WMOFAudio
-                    ?.load?.();
+                await (globalThis.WMOFSoundCatalog?.json?.("api/audio/instruments/catalog.json") ||
+                    fetch("api/audio/instruments/catalog.json").then(response => {
+                        if (!response.ok) throw new Error("Instrument catalog unavailable.");
+                        return response.json();
+                    }));
             const instruments =
                 Object.entries(
                     catalog?.instruments ||
@@ -4370,6 +4380,7 @@
                 .replaceChildren(
                     fragment
                 );
+            audioInstrumentChoices = new Set(instruments.filter(([,voice]) => voice?.selectable !== false).map(([id]) => id));
             audioInstrument.value =
                 audioSettings.instrument;
 
@@ -4380,6 +4391,8 @@
                 audioInstrument.value =
                     "";
             }
+            renderAudioSettings();
+            applyAudioOutputSettings();
         }
         catch (error) {
             console.warn(
@@ -4824,6 +4837,10 @@
         if (audioInstrument) {
             audioInstrument.value =
                 audioSettings.instrument;
+            if (audioInstrument.value !== audioSettings.instrument) audioInstrument.value = "";
+            const themeControlled = audioInstrumentThemeControlled();
+            audioInstrument.disabled = themeControlled || audioInstrumentChoices === null;
+            audioInstrument.closest("label").dataset.themeControlled = String(themeControlled);
         }
         if (audioVoice) {
             const selection =
@@ -5065,6 +5082,11 @@
     void populateAudioInstrumentOptions();
     renderAudioSettings();
     applyAudioOutputSettings();
+
+    window.addEventListener("wmof-seasonal-theme-change", () => {
+        renderAudioSettings();
+        applyAudioOutputSettings();
+    });
 
     audioSettingsDialog?.addEventListener(
         "opening",
@@ -5658,6 +5680,7 @@
         ?.addEventListener(
             "change",
             () => {
+                if (audioInstrument.disabled || (audioInstrument.value && !audioInstrumentChoices?.has(audioInstrument.value))) return;
                 audioSettings.instrument =
                     audioInstrument.value;
 
@@ -9705,7 +9728,7 @@
     function formatSummaryPercent(value, fallback = "---") {
         const numeric = Number(value);
         return Number.isFinite(numeric)
-            ? `${Math.round(numeric * 100)}%`
+            ? `${Math.ceil(numeric * 100 - 1e-9)}%`
             : fallback;
     }
 
@@ -17364,7 +17387,7 @@
                 effective
             )
         ) {
-            return percentGoalAttribute(
+            return formatSummaryPercent(
                 effective
             );
         }
@@ -17376,7 +17399,7 @@
             clockTimer.getAttribute(attribute);
 
         return raw && raw.trim()
-            ? raw
+            ? formatSummaryPercent(parsePercentGoalAttribute(raw), "100%")
             : "100%";
     }
 
@@ -19524,6 +19547,10 @@
             // A delayed close from the touch editor must not clear a newer
             // voice session or a touch editor that has already reopened.
             if (voiceEntryState || numberPadDialog.open) return;
+            // Final-note handoff closes visually before asynchronous trip
+            // preparation finishes. Keep its value/session until confirmation
+            // either succeeds or reopens the pad for correction.
+            if (numberPadState?.finalNoteHandoffPending) return;
             stopAllNumberPadAudio();
             syncTripTransitionEditorLayout(false);
 
@@ -27412,12 +27439,18 @@
                 }
 
                 const closeAtFinalNote = Boolean(numberPadState.audioSequenceSession?.autoConfirm && numberPadState.audioSequenceSession?.finishing);
+                const handoffState = numberPadState;
+                let revealedAtFinalNote = false;
+                let handoffCommitted = false;
                 try {
-                    if (
-                        await commitNumberPad(
-                            signal
-                        )
-                    ) {
+                    const confirmation = commitNumberPad(signal);
+                    if (closeAtFinalNote && handoffState.confirmTarget === "home" && numberPadDialog.open) {
+                        handoffState.finalNoteHandoffPending = true;
+                        revealedAtFinalNote = closeDialog(numberPadDialog, {reason:"number-pad-final-note",immediate:true});
+                        if (!revealedAtFinalNote) handoffState.finalNoteHandoffPending = false;
+                        else syncTripTransitionEditorLayout(false);
+                    }
+                    if (await confirmation) {
                         if (signal?.aborted) {
                             return false;
                         }
@@ -27439,6 +27472,7 @@
                             immediate: closeAtFinalNote
                         });
 
+                        handoffCommitted = true;
                         return !signal?.aborted;
                     }
                 }
@@ -27449,6 +27483,20 @@
                             normalizedConnectionStatus();
 
                         refreshNumberPad();
+                    }
+                }
+                finally {
+                    handoffState.finalNoteHandoffPending = false;
+                    if (revealedAtFinalNote && numberPadState === handoffState && !numberPadDialog.open) {
+                        if (handoffCommitted) {
+                            stopAllNumberPadAudio();
+                            resetNumberPad();
+                            cancelVoiceInputSwitch();
+                        } else {
+                            // Keep a failed/aborted confirmation editable.
+                            handoffState.audioSequenceSession.finishing = false;
+                            openDialogElement(numberPadDialog, {reason:"number-pad-final-note-retry",duration:0});
+                        }
                     }
                 }
 

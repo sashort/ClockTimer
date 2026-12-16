@@ -22,5 +22,5 @@ with zipfile.ZipFile(archive) as z:
 manifest=dict(source='Original Dark 80s Hip-Hop v12 isolated percussion stems',archive=archive.name,
  archiveSha256=hashlib.sha256(archive.read_bytes()).hexdigest(),sampleRate=rate,
  importer='scripts/import-dark-eighties-kit.py',synthesisRecipe='scripts/synthesize-dark-eighties-kit.py',samples=samples)
-(ROOT/'api/audio/instruments/dark-eighties-hiphop-kit.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf8')
+(ROOT/'api/audio/sample-libraries/dark-eighties-hiphop-kit.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf8')
 print('Recovered exact original kick/snare/clap/closed-hat one-shots from isolated stems.')

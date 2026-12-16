@@ -1929,17 +1929,17 @@
                     Number.isFinite(countedPercent)
                 ),
                 goal_component: this.#component(
-                    Number.isFinite(goal) && goal > 0 ? `${Math.round(goal * 100)}%` : undefined,
+                    Number.isFinite(goal) && goal > 0 ? `${Math.ceil(goal * 100 - 1e-9)}%` : undefined,
                     goal,
                     null,
                     Number.isFinite(goal) && goal > 0
                 ),
                 trip_goal_component: this.#component(
-                    `${Math.round(this.#getTripGoal() * 100)}%`, this.#getTripGoal(), null,
+                    `${Math.ceil(this.#getTripGoal() * 100 - 1e-9)}%`, this.#getTripGoal(), null,
                     Number.isFinite(this.#getTripGoal()) && this.#getTripGoal() > 0
                 ),
                 total_goal_component: this.#component(
-                    `${Math.round(this.#getTotalGoal() * 100)}%`, this.#getTotalGoal(), null,
+                    `${Math.ceil(this.#getTotalGoal() * 100 - 1e-9)}%`, this.#getTotalGoal(), null,
                     Number.isFinite(this.#getTotalGoal()) && this.#getTotalGoal() > 0
                 ),
                 active_interval_type: interval?.open === false ? null : (interval?.intervalType || null),
@@ -28578,10 +28578,13 @@
                 return empty;
             }
 
-            const tripGoal =
-                Math.ceil(
-                    rawTripGoal * 100 - 1e-9
-                ) / 100;
+            // A manually projected aggregate goal describes an exact deadline.
+            // Rounding its inferred Trip goal changes that deadline, even when
+            // Grid displays the same rounded percentage for both rows.
+            const tripGoal = this.#calculatedGoalSource === "end-time" &&
+                Number.isFinite(this.#calculatedTotalGoal)
+                ? rawTripGoal
+                : Math.ceil(rawTripGoal * 100 - 1e-9) / 100;
 
             const adjustedTimeElapsed =
                 this.#tripEarnedTime(standardDuration) /

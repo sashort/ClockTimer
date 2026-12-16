@@ -22,6 +22,13 @@ await new Promise(r=>setImmediate(r));
 assert.equal(calls.length,count,'a pending button sound cannot start after its window closes');
 console.log('PASS theme WAV resolution, event/template references, opening/sustain/closing, duplicate opens, silent omissions, button cues and live Default dial tone');
 
+scope.WMOFSeasonalTheme.theme='default';
+const defaultAuthored=await scope.WMOFSoundCatalog.resolve('setting-on',{useSelectedInstrument:false},{});
+const defaultSelected=await scope.WMOFSoundCatalog.resolve('setting-on',{}, {instrument:'eighties-poly'});
+assert.notEqual(defaultSelected.clip.url,defaultAuthored.clip.url,'Default applies the selected reusable voice');
+for(const theme of ['halloween','christmas']){scope.WMOFSeasonalTheme.theme=theme;const authored=await scope.WMOFSoundCatalog.resolve('setting-on',{useSelectedInstrument:false},{}),selected=await scope.WMOFSoundCatalog.resolve('setting-on',{}, {instrument:'eighties-poly'});assert.equal(selected.clip.url,authored.clip.url,theme+' uses its authored instruments even for inherited cues');}
+delete scope.WMOFSeasonalTheme.theme;
+
 // A ringing bell outlives its window, but delayed preparation and global owners do not.
 scope.WMOFSeasonalTheme.active=true;
 const tick=()=>new Promise(r=>setImmediate(r));

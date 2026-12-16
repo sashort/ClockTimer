@@ -3,7 +3,7 @@
 const fs=require('fs'),path=require('path'),assert=require('assert/strict');
 const root=path.resolve(__dirname,'..');
 const out=process.argv[2];if(!out)throw Error('Pass an audition output directory');
-const original=JSON.parse(fs.readFileSync(path.join(root,'api/audio/instruments/neon-countdown-score.json')));
+const original=JSON.parse(fs.readFileSync(path.join(root,'api/audio/scores/neon-countdown-score.json')));
 const score=structuredClone(original),events=score.song.events;
 const voice='neon-picked-answer';
 score.instruments[voice]={...structuredClone(score.instruments['neon-picked-electric']),displayName:'Picked guitar melodic answer',volume:.36};

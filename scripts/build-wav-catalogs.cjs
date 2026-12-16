@@ -4,7 +4,7 @@ const root=path.resolve(__dirname,'..');
 const read=p=>JSON.parse(fs.readFileSync(path.join(root,p),'utf8'));
 const write=(p,v)=>{fs.mkdirSync(path.dirname(path.join(root,p)),{recursive:true});fs.writeFileSync(path.join(root,p),JSON.stringify(v,null,2)+'\n');};
 const base=read('api/audio/catalog.json'),halloween=read('api/audio/halloween.json'),christmas=read('api/audio/christmas.json');
-const autoResume=read('api/audio/instruments/auto-resume-cues.json');
+const autoResume=read('api/audio/scores/auto-resume-cues.json');
 base.songs[autoResume.event]=autoResume.scores.default;
 halloween.songs[autoResume.event]=autoResume.scores.halloween;
 const rates=[.8,1,1.2],jobs=new Map();
@@ -13,9 +13,13 @@ const clean=v=>JSON.parse(JSON.stringify(v,(k,v)=>['renderedVariants','seasonalP
 // invalidating immutable announcement recordings that never use them.
 const definitions={...base.instruments,...halloween.instruments,...christmas.instruments,...read('api/audio/instruments/keypad.json').instruments};
 for(const key of Object.keys(definitions))if(key.startsWith('halloween-rendered-'))delete definitions[key];
-write('api/audio/instruments/library.json',{version:1,instruments:definitions});
+const recordingIds=new Set(read('api/audio/recordings/manifest.json').recordings);
+for(const id of recordingIds)if(!definitions[id])throw Error('Unknown recording: '+id);
+write('api/audio/instruments/library.json',{version:1,instruments:Object.fromEntries(Object.entries(definitions).filter(([id])=>!recordingIds.has(id)))});
+write('api/audio/recordings/library.json',{version:1,recordings:Object.fromEntries([...recordingIds].map(id=>[id,definitions[id]]))});
 const longSongs=new Set(['chime-easter-egg','dark-eighties','neon-countdown','neon-afterglow','chrome-velocity']);
-const instruments=Object.entries(base.instruments).filter(([,d])=>d.selectable!==false).map(([id,d])=>({id,label:d.displayName||id}));
+const instruments=Object.entries(read('api/audio/instruments/selection.json').instruments).map(([id,label])=>{if(!base.instruments[id]||recordingIds.has(id)||base.instruments[id].selectable===false)throw Error('Invalid selectable instrument: '+id);return {id,label};});
+write('api/audio/instruments/catalog.json',{version:1,instruments:Object.fromEntries(instruments.map(({id,label})=>[id,{displayName:label}]))});
 const rendererHash=crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'api/audio/AudioEngine.js'),'utf8').replace(/\r\n/g,'\n')).digest('hex');
 const sampleHashes=new Map();
 function sampleHash(url){if(!sampleHashes.has(url))sampleHashes.set(url,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,url))).digest('hex'));return sampleHashes.get(url);}

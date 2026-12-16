@@ -1,7 +1,7 @@
 // Borrow only the original Dark 80s kick/snare/hat; preserve melodic arrangement.
 const fs=require('fs'),path=require('path'),assert=require('assert/strict');
 const root=path.resolve(__dirname,'..'),input=process.argv[2],out=process.argv[3];if(!input||!out)throw Error('Pass input score and audition output');
-const original=JSON.parse(fs.readFileSync(input)),score=structuredClone(original),kit=JSON.parse(fs.readFileSync(path.join(root,'api/audio/instruments/dark-eighties-hiphop-kit.json')));
+const original=JSON.parse(fs.readFileSync(input)),score=structuredClone(original),kit=JSON.parse(fs.readFileSync(path.join(root,'api/audio/sample-libraries/dark-eighties-hiphop-kit.json')));
 const replaced=new Set(['neon-kick','neon-snare','neon-hat']);score.song.events=score.song.events.filter(e=>!replaced.has(e.instrument));
 for(const [part,volume] of [['kick',2.6],['snare',2.2],['hat',1.4]]) {
  const sample=structuredClone(kit.samples[part]);sample.gain=.75/sample.peakAmplitude;

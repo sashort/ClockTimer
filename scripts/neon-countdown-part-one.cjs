@@ -16,14 +16,14 @@ function arrangePartOne(score,catalog) {
  instruments['neon-backing-pad'].volume=.9;
  const guitar={...structuredClone(instruments['neon-picked-electric']),displayName:'Sustained Electric Guitar',samples:[{url:'api/audio/samples/neon-electric-amp-d3.wav',rootFrequency:146.8323839587038},{url:'api/audio/samples/neon-electric-amp-d4.wav',rootFrequency:293.6647679174076}],envelope:{attack:.012,decay:.18,sustain:.82,release:.35},filter:{type:'lowpass',frequency:3300,Q:.5}};
  instruments['neon-picked-electric']=guitar;instruments['neon-picked-answer']={...structuredClone(guitar),volume:.36};
- const keys=require('../api/audio/instruments/neon-approved-part-one-sounds.json');
+ const keys=require('../api/audio/mixes/neon-approved-part-one-sounds.json');
  instruments['neon-heavy-keys']=structuredClone(keys.keyboard);
  const figures=[['A4','D5','F4'],['F4','Bb4','A4'],['C5','A4','F4'],['Bb4','G4','E4']];
  for(let bar=4;bar<56;bar+=2){if(bar>=32&&bar<40)continue;const notes=figures[(bar/2)%4];for(const [i,[beat,length]] of [[2.75,.45],[4,.9],[6.125,.4]].entries()){if(i===2&&bar%4===0)continue;events.push({offset:String(bar*4+beat),tone:notes[i],length:String(length),instrument:'neon-heavy-keys',dynamic:i===1?'mf':'mp'});}}
  const bass=events.filter(e=>e.instrument==='neon-bass'),bars=[...new Set(bass.map(e=>Math.floor(Number(e.offset)/4)))].sort((a,b)=>a-b),roots=new Map(bars.map(bar=>[bar,bass.filter(e=>Math.floor(Number(e.offset)/4)===bar).sort((a,b)=>Number(a.offset)-Number(b.offset))[0].tone]));
  events=events.filter(e=>e.instrument!=='neon-bass');
  for(let i=0;i<bars.length;i++){const bar=bars[i],held=bar%4===0&&bars[i+1]===bar+1&&roots.get(bar)===roots.get(bar+1);events.push({offset:String(bar*4),tone:roots.get(bar),length:held?'8':'4',instrument:'neon-bass',dynamic:'mf'});if(held)i++;}
- const kit=require('../api/audio/instruments/dark-eighties-hiphop-kit.json');
+ const kit=require('../api/audio/sample-libraries/dark-eighties-hiphop-kit.json');
  events=events.filter(e=>!['neon-kick','neon-snare','neon-hat'].includes(e.instrument));
  for(const [part,volume] of [['kick',2.6],['snare',2.2],['hat',1.4]]){const sample=structuredClone(kit.samples[part]);sample.gain=.75/sample.peakAmplitude;instruments['neon-hiphop-'+part]={class:'expressive',type:'oscillator',displayName:'Dark 80s '+part,volume,velocitySensitivity:.5,envelope:{attack:0,decay:0,sustain:1,release:0},samples:[sample]};}
  const drum=(beat,part,dynamic)=>events.push({offset:String(beat),tone:'C4',length:'.2',instrument:'neon-hiphop-'+part,dynamic});

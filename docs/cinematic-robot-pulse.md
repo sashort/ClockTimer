@@ -9,7 +9,7 @@ Three original 48 kHz mono samples at C2, C3 and C4 limit the pitch shifting of 
 Regenerate the samples, preset and audition score with `node scripts/synthesize-cinematic-robot.cjs`. This also registers the separate `cinematic-robot-pulse` preset in the audio catalog. Render the audition using:
 
 ```powershell
-node scripts/render-neon-countdown.cjs <output-directory> api/audio/instruments/cinematic-robot-demo.json cinematic-robot-pulse-demo
+node scripts/render-neon-countdown.cjs <output-directory> api/audio/scores/cinematic-robot-demo.json cinematic-robot-pulse-demo
 ```
 
 The 18-second stereo audition plays the original pulse at 0-4 seconds, the same figure on the new preset at 4-8, a held note at 8-12, a minor chord at 12-16 and short ending pulses at 16-18. Both use the same dynamics and one shared master normalization. Perceived loudness can still differ with the spectrum. The audition peaks at 0.65 with headroom.

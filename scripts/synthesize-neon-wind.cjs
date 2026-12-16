@@ -1,6 +1,6 @@
 // Original stereo wind/static transition; no external recording.
 const fs=require('node:fs'),path=require('node:path');
-const score=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../api/audio/instruments/neon-countdown-score.json'),'utf8'));
+const score=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../api/audio/scores/neon-countdown-score.json'),'utf8'));
 const transition=score.partTwo,windStart=transition.windTransition[0];
 const duration=Number((transition.windTransition[1]-windStart).toFixed(6)),attack=transition.windCrescendo.fullLevelSeconds-windStart,decayStart=transition.windOverlap.decayStartSeconds-windStart;
 const rate=48000,frames=Math.round(duration*rate),channels=[new Float64Array(frames),new Float64Array(frames)];

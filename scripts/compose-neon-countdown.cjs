@@ -194,12 +194,12 @@ function compose(catalog) {
     const score=require('./neon-countdown-tempo.cjs').retimeFinale(composeAuthored(catalog),114);
     // Events describe the base arrangement; this approved rendered passage is
     // applied afterward so its auditioned crossfades and vinyl remain exact.
-    score.render.postprocess={type:'approved-solo-insert',settings:'api/audio/instruments/neon-solo-insert.json'};
+    score.render.postprocess={type:'approved-solo-insert',settings:'api/audio/mixes/neon-solo-insert.json'};
     return score;
 }
 module.exports={compose,composeAuthored};
 if(require.main===module) {
     const score=compose(JSON.parse(fs.readFileSync(path.join(root,'api/audio/catalog.json'),'utf8')));
-    fs.writeFileSync(path.join(root,'api/audio/instruments/neon-countdown-score.json'),JSON.stringify(score,null,2)+'\n');
+    fs.writeFileSync(path.join(root,'api/audio/scores/neon-countdown-score.json'),JSON.stringify(score,null,2)+'\n');
     console.log(`Composed ${score.song.events.length} events; ${score.durationSeconds}s, ${score.key}.`);
 }

@@ -8,10 +8,10 @@ chord; seeded vinyl pops are retained. Parts I/II and all audio outside the
 replacement window remain unchanged from the revision 57 base render.
 
 The score's `song.events` describes the base arrangement. Its explicit
-`render.postprocess` points to `api/audio/instruments/neon-solo-insert.json`;
+`render.postprocess` points to `api/audio/mixes/neon-solo-insert.json`;
 the canonical solo performance and arrangement/provenance are stored in
 `api/audio/samples/neon-solo-approved.wav` and
-`api/audio/instruments/neon-solo-approved.json`. This frozen approved performance
+`api/audio/scores/neon-solo-approved.json`. This frozen approved performance
 preserves the exact audition balance rather than silently rendering the base
 score without its solo. It is scaled to the surrounding full-song master level.
 
@@ -44,7 +44,7 @@ The original cinematic pulse replaces the moving-vowel/vocoder voice. Gain is .6
 
 The original warm-chorus-poly backing is .9, increased from .36; flute and fantasy pad trials were rejected. The original lead/arp/brass and chorus rhythm guitar remain. The verse develops Part I's existing chorus hook and leaves more space in the answering arpeggio. The clean picked layer is replaced with sustained electric guitar at the same gain: original D3/D4 strings through RMS sustain compensation, gentle saturation and a 75 Hz/3.2 kHz amp/cab filter; .82 sustain and .35 release. scripts/synthesize-neon-electric-guitar.cjs reproduces the two original processed samples.
 
-An original FM/analogue-layered keyboard line adds weight in a lower register. Its sound and source script are recorded in api/audio/instruments/neon-approved-part-one-sounds.json. scripts/synthesize-neon-layered-keys.cjs generates two four-second D3/D4 samples: decaying FM index for attack, detuned warm harmonics for body and a short tine transient. The reference was a 1985 Mike Lindup interview documenting DX7/Prophet-600 layering, not an identified patch from Something About You. No audio from that song was sampled.
+An original FM/analogue-layered keyboard line adds weight in a lower register. Its sound and source script are recorded in api/audio/mixes/neon-approved-part-one-sounds.json. scripts/synthesize-neon-layered-keys.cjs generates two four-second D3/D4 samples: decaying FM index for attack, detuned warm harmonics for body and a short tine transient. The reference was a 1985 Mike Lindup interview documenting DX7/Prophet-600 layering, not an identified patch from Something About You. No audio from that song was sampled.
 
 The Dark 80s kick, snare and closed hat replace Part I's corresponding drums. Kick plays each beat with an alternate-bar pickup, snare on two/four and accented sixteenth hats. Gains 2.6/2.2/1.4 with .75/source-peak compensation use the same original samples as Part III. Original clap/tom fills remain. Tambourine trials were rejected. The drums enter with the existing intro build and stop before the ending transition.
 
@@ -70,7 +70,7 @@ D minor, approved 114 BPM: 48 bars and a concise final chord. Recorded cellos, v
 
 The user replaced orchestral percussion, then tambourine/maracas trials, with the exact Dark 80s hip-hop kit. Four one-shots were recovered from the original isolated Dark-80s-Hip-Hop-v12 stems: low 808-style kick with pitch snap, noise/body snare, triple-burst clap and metallic closed hat. Kick plays each beat; snare and clap play beats two/four. Closed hat plays continuous sixteenths at f/mp/mf/p accents, with gain 1.6. Original snare fills and orchestral cymbal punctuation remain. The whole hip-hop kit is raised 6 dB relative to the first transplant: kick 3.2, snare 2.6, clap 2.2, hat 1.6. This targets a clear percussion bed alongside the pulse bass, rather than a faint background tick. There is no active tambourine or maracas. This intentionally makes the drums electronic while the melodic ensemble remains sampled orchestra.
 
-The kit manifest is api/audio/instruments/dark-eighties-hiphop-kit.json. It records the original stem archive hash, extraction beats/velocities, root frequencies, durations and individual checksums. scripts/import-dark-eighties-kit.py recovers original tones using only Python's standard library; pass a path to the preserved percussion-stems.npz if its location differs. scripts/synthesize-dark-eighties-kit.py preserves the original synthesis recipe and seed; regenerating it requires NumPy. Both methods write mono 48 kHz one-shots, never excerpts of mixed music. Playback compensates different recording levels with sample gain .75/peakAmplitude; intact source files are retained.
+The kit manifest is api/audio/sample-libraries/dark-eighties-hiphop-kit.json. It records the original stem archive hash, extraction beats/velocities, root frequencies, durations and individual checksums. scripts/import-dark-eighties-kit.py recovers original tones using only Python's standard library; pass a path to the preserved percussion-stems.npz if its location differs. scripts/synthesize-dark-eighties-kit.py preserves the original synthesis recipe and seed; regenerating it requires NumPy. Both methods write mono 48 kHz one-shots, never excerpts of mixed music. Playback compensates different recording levels with sample gain .75/peakAmplitude; intact source files are retained.
 
 Orchestra levels are raised relative to the 1.1 pulse gain: cello/spiccato/trumpet 1.9, legato violin 2.4, tremolo/horn/flute 2.6, short-bow violin approaches 4.8. These are mix settings; source samples have different perceived loudness. High recorded violin tremolo and E6/F6 horror accents recur through the build. The opening E6/F6 cluster at 4:35.25 retains its original .75-second hold, then begins a 1.75-second release at 4:36. A separate opening articulation extends the fading tail without changing the later tremolo accents. Woodwind/brass call-and-answer provides contrast.
 
@@ -80,11 +80,11 @@ Bell phrases follow a separate authored schedule. Pairs use two quarter notes at
 
 The final ensemble hit is at 6:11. Pulse, bowed strings, horns, sustained cello and sustained trumpet hold 1.5 seconds instead of the previous 0.3-0.65-second accents. Long cello/trumpet samples support the cadence; extending a natural-decay short sample's written gate would not lengthen its sound. The organ retains its exact two-second hold and three-second release. Percussion and bells retain natural decays. The full file retains all sample/reverb tails and ends with a 35 ms click guard.
 
-Thirty-six CC0 orchestral/percussion recordings are retained in the source library, including earlier unused percussion trials. They come from VSCO 2 Community Edition (commit 440300901dfe9275fd84e0b7763af1f8443ae62e) and VCSL (commit c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e). scripts/import-neon-orchestra.py retains original WAV bytes, source URLs, hashes, measured peaks, root frequencies, durations and both licenses in api/audio/instruments/neon-orchestra-samples.json. VSCO filename octaves are converted to scientific pitch. Short articulations use natural decay; long strings, horns and final organ use written gates. Sampled pitch glides are written as separate supported notes.
+Thirty-six CC0 orchestral/percussion recordings are retained in the source library, including earlier unused percussion trials. They come from VSCO 2 Community Edition (commit 440300901dfe9275fd84e0b7763af1f8443ae62e) and VCSL (commit c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e). scripts/import-neon-orchestra.py retains original WAV bytes, source URLs, hashes, measured peaks, root frequencies, durations and both licenses in api/audio/sample-libraries/neon-orchestra-samples.json. VSCO filename octaves are converted to scientific pitch. Short articulations use natural decay; long strings, horns and final organ use written gates. Sampled pitch glides are written as separate supported notes.
 
 ## Recorded tubular bells
 
-Nine unmodified stereo, 24-bit, 44.1 kHz tubular-bell recordings come from the [Versilian Community Sample Library](https://github.com/sgossner/VCSL), pinned to commit c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e. The library is CC0. Its license is retained in api/audio/samples/vcsl-tubular-LICENSE.txt; api/audio/instruments/vcsl-tubular-bells.json records original URLs, pitches, durations and SHA-256 checksums.
+Nine unmodified stereo, 24-bit, 44.1 kHz tubular-bell recordings come from the [Versilian Community Sample Library](https://github.com/sgossner/VCSL), pinned to commit c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e. The library is CC0. Its license is retained in api/audio/samples/vcsl-tubular-LICENSE.txt; api/audio/sample-libraries/vcsl-tubular-bells.json records original URLs, pitches, durations and SHA-256 checksums.
 
 Both bell voices use naturalDecay:true. Written gates are ignored: each complete recording plays once, with no loop, repeat damping or note-off truncation. Overlapping strikes retain their tails. Duration calculations include the longest equally-near root variant after pitch shifting and room for reverb. Part II's bells may continue into Part III; all decays finish before the end of the song.
 
@@ -112,7 +112,7 @@ Regenerate guitar/robot synthesis assets if needed. Run node scripts/compose-neo
 
 The renderer removes the 15 ms engine lead, masters each part independently to .85 peak and smooths boundary gains. A louder finale cannot reduce the earlier parts. The only final master fade is a 35 ms click guard; instruments own their musical releases. Mix metadata records section gains, duration, source checksums and arrangement details. Reverb/noise can change fresh-render checksums.
 
-After rendering, install the full WAV as api/audio/samples/neon-countdown.wav and update api/audio/instruments/neon-countdown-mix.json and the catalog's renderedMix metadata/checksum. The native-player event length is durationSeconds*BPM/60: 774 beats for 387 seconds at the catalog's 120 BPM. Source score is api/audio/instruments/neon-countdown-score.json. Earlier previews remain available for comparison.
+After rendering, install the full WAV as api/audio/samples/neon-countdown.wav and update api/audio/mixes/neon-countdown-mix.json and the catalog's renderedMix metadata/checksum. The native-player event length is durationSeconds*BPM/60: 774 beats for 387 seconds at the catalog's 120 BPM. Source score is api/audio/scores/neon-countdown-score.json. Earlier previews remain available for comparison.
 
 ## Verification
 

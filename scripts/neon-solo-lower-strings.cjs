@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const root=path.resolve(__dirname,'..'),dir=path.join(root,'tests/artifacts/neon-chord-transitions');
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const score=read(path.join(dir,'transition-score.json'));
-const source=read(path.join(root,'api/audio/instruments/neon-countdown-score.json'));
+const source=read(path.join(root,'api/audio/scores/neon-countdown-score.json'));
 const beat=60/score.audition.bpm,starts=[...new Set(score.song.events.filter(e=>e.instrument==='vintage-upper-held-strings').map(e=>Number(e.offset)/2))].sort((a,b)=>a-b);
 if(process.argv[2]!=='mix'){
  const roots=['D2','Bb1','F2','C2','D2'],events=[];

@@ -1,6 +1,6 @@
 import fs from 'node:fs';import assert from 'node:assert/strict';
 const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
-const source=read('api/audio/instruments/neon-countdown-score.json'),theme=read('api/audio/halloween.json');
+const source=read('api/audio/scores/neon-countdown-score.json'),theme=read('api/audio/halloween.json');
 const start=theme.songs['trip-started'],end=theme.songs['trip-ended'];
 const strings=source.song.events.filter(e=>e.instrument==='finale-opening-horror-strings');
 const first=Math.min(...strings.map(e=>Number(e.offset)));

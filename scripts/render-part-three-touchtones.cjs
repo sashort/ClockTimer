@@ -2,7 +2,7 @@ const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:
 const root=path.resolve(__dirname,'..'),output=path.resolve(root,'../outputs/part-three-strings-part-two-bass');
 fs.mkdirSync(output,{recursive:true});
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'api/audio/halloween.json'),'utf8'));
-const score=JSON.parse(fs.readFileSync(path.join(root,'api/audio/instruments/neon-countdown-score.json'),'utf8'));
+const score=JSON.parse(fs.readFileSync(path.join(root,'api/audio/scores/neon-countdown-score.json'),'utf8'));
 catalog.touchtones.octaveShift=-4;
 catalog.instruments['halloween-strings']=score.instruments['finale-horror-strings'];
 catalog.touchtones.strings={gain:1.7,ringSeconds:0.25,decaySeconds:0.5,voicing:'bass-harmonics'};

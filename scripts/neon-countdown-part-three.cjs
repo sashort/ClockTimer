@@ -1,7 +1,7 @@
 // Orchestral finale at Part I's 120 BPM, with the cinematic pulse and
 // the user-approved Dark 80s hip-hop kit. Pipe organ plays only the final chord.
-const orchestra=require('../api/audio/instruments/neon-orchestra-samples.json');
-const hiphop=require('../api/audio/instruments/dark-eighties-hiphop-kit.json');
+const orchestra=require('../api/audio/sample-libraries/neon-orchestra-samples.json');
+const hiphop=require('../api/audio/sample-libraries/dark-eighties-hiphop-kit.json');
 const {approach,midi}=require('./string-chord-approach.cjs');
 const {arrangeFinale}=require('./neon-countdown-phrasing.cjs');
 function extendFinale(score,catalog) {
@@ -182,7 +182,7 @@ function extendFinale(score,catalog) {
             ...phrasing,stringRuns,skippedRepeatedStringChords,stringLeadInGain:4.8,stringLeadInSampleStartSeconds:.12,
             percussion:{steady:true,samplePeakTarget:.75,recordingLevelsCompensated:true,foregroundBoostDb:6.0206,kitSource:hiphop.source,bassDrumBeats:[0,1,2,3],snareBeats:[1,3],subdivisionBeats:.25,sixteenthNoteInstrument:hat},
             orchestral:true,electronicExceptions:['cinematic-pulse-softened','Dark 80s hip-hop percussion'],
-            sampleManifest:'api/audio/instruments/neon-orchestra-samples.json',
+            sampleManifest:'api/audio/sample-libraries/neon-orchestra-samples.json',
             horrorStrings:{instrument:strings,entrySeconds:start+.25,openingInstrument:openingStrings,openingHoldSeconds:openingStringHold,openingReleaseSeconds:openingStringRelease,semitoneAccents:true,recordedTremolo:true},
             bells:{strikeCount:events.filter(e=>e.instrument===bells).length,role:'section-accents',accentBars:phrasing.bellPhrases.map(p=>p.bar),contourPositions:[],accentGateBeats:1,contourStrikeCount:0,foregroundGain:5.2,dynamic:'ff',lastStrikeSeconds:Math.max(...events.filter(e=>e.instrument===bells).map(e=>Number(e.offset)/2)),naturalEndSeconds:bellNaturalEnd,naturalDecay:true,sparse:true},
             naturalTailEndSeconds:naturalTailEnd,

@@ -2,7 +2,7 @@
 // Backing drops out for the solo and returns afterward; harmony is unchanged.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'),out=path.resolve(process.argv[2]||path.join(root,'tests/artifacts/neon-vintage-chords'));
-const source=JSON.parse(fs.readFileSync(path.join(root,'api/audio/instruments/neon-countdown-score.json'),'utf8'));
+const source=JSON.parse(fs.readFileSync(path.join(root,'api/audio/scores/neon-countdown-score.json'),'utf8'));
 const softened=JSON.parse(fs.readFileSync(path.join(root,'api/audio/instruments/cinematic-pulse-softened.json'),'utf8'));
 const bpm=source.partThree.bpm,bar=4*60/bpm,beat=60/bpm,start=source.partThree.startSeconds+12*bar,end=start+18*bar;
 const focusStart=4*bar-beat,focusEnd=14*bar;

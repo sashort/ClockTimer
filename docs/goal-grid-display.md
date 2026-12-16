@@ -13,6 +13,12 @@ which retains Auto, locking and Goal Bounding. Target buttons edit the configure
 and bounding; aggregate targets show the configured aggregate goal. Percentages use ceilings. Week labels use the fiscal
 week number without settings-only brackets.
 
+Goal displays use whole-percent ceilings throughout the Grid, header, goal bar,
+goal details and goal numberpad. Internal manual End Time projections retain their
+precision so an aggregate and Trip derived from the same deadline show the same
+End Time; display rounding must not move that deadline. Actual performance
+percentages retain their existing formatting.
+
 Rows sort by signed remaining milliseconds, never by the formatted text. Negative
 rows share one enclosed region, zero/positive rows another. Unavailable values
 sort last. Standard remains in the header. All ordinary rows share the same theme
@@ -39,6 +45,8 @@ retains its header row above Classic actions. On constrained screens, the clock
 shrinks first and the grid can scroll rather than overlap the microphone bar.
 The centered clock uses at most 78% of the available width, capped at 420px,
 leaving quiet space on both sides; available height can reduce it further.
+Grid keeps the clock time, hands and rings visible during Down Time, including
+when the inherited action layout is Full.
 
 Validation: `node tests/goal-grid-browser.cjs`. Working previews:
 `node scripts/render-goal-grid-previews.cjs`.

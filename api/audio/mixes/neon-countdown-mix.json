@@ -1154,7 +1154,7 @@
       "cinematic-pulse-softened",
       "Dark 80s hip-hop percussion"
     ],
-    "sampleManifest": "api/audio/instruments/neon-orchestra-samples.json",
+    "sampleManifest": "api/audio/sample-libraries/neon-orchestra-samples.json",
     "horrorStrings": {
       "instrument": "finale-horror-strings",
       "entrySeconds": 275.2631578947368,
@@ -1196,7 +1196,7 @@
     "authoredBpm": 120
   },
   "sha256": "d94db36be861176c098c7224fa21d0f072c14361b6b64946fa948bb4788b29a3",
-  "score": "api/audio/instruments/neon-countdown-score.json",
+  "score": "api/audio/scores/neon-countdown-score.json",
   "guitarSource": {
     "path": "api/audio/samples/neon-guitar-d3.wav",
     "sha256": "38133759e87e808e95d6e6c79998a237c061184a093fd30f2df4e8abbede10f7"
@@ -1858,7 +1858,7 @@
   "approvedSolo": {
     "preview": "api/audio/samples/neon-solo-approved.wav",
     "previewSha256": "52822d72ea1f254f1d8199306b19adee9587ceebd0df8e1c0e62b31c2a12c976",
-    "previewScore": "api/audio/instruments/neon-solo-approved.json",
+    "previewScore": "api/audio/scores/neon-solo-approved.json",
     "sourceStartSeconds": 300.2631578947368,
     "replaceLocalSeconds": [
       7.5,

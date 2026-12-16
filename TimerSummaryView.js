@@ -418,7 +418,7 @@ p.time.textContent=active&&unit.detailed&&unit.id!=='standard'?(unit.time||'—'
   let box=host.querySelector(':scope > .goal-details');
   if(!box){box=document.createElement('div');box.className='goal-details';host.append(box);}
   box.hidden=!details;if(!details)return;
-  const format=value=>Number.isFinite(value)?`${Number(value.toFixed(2))}%`:'---';
+  const format=value=>Number.isFinite(value)?`${Math.ceil(value-1e-9)}%`:'---';
   const option=host.matches('.auto-goal-option'),pad=host.id==='numberPadContext';
   if(pad)for(const node of [...host.childNodes])if(node.nodeType===Node.TEXT_NODE)node.remove();
   const heading=option&&host.querySelector(':scope > span');if(heading)heading.hidden=true;

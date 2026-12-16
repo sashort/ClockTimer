@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 const read=name=>JSON.parse(fs.readFileSync(new URL('../'+name,import.meta.url),'utf8'));
-const actual=read('api/audio/instruments/neon-countdown-score.json');
+const actual=read('api/audio/scores/neon-countdown-score.json');
 const {createRequire}=await import('node:module');
 // Historical phrasing assertions stay on the authored grid; actual tempo is
 // checked separately below against the approved 114-BPM performance.
 const {composeAuthored}=createRequire(import.meta.url)('../scripts/compose-neon-countdown.cjs');
 const score=composeAuthored(read('api/audio/catalog.json'));
-const manifest=read('api/audio/instruments/neon-orchestra-samples.json');
+const manifest=read('api/audio/sample-libraries/neon-orchestra-samples.json');
 assert.equal(manifest.license,'CC0-1.0');
 for(const samples of Object.values(manifest.groups))for(const sample of samples) {
  const bytes=fs.readFileSync(new URL('../'+sample.url,import.meta.url));
@@ -68,7 +68,7 @@ assert.deepEqual(third.filter(e=>e.instrument==='finale-hiphop-hat').slice(0,4).
 
 assert(!score.song.events.some(e=>e.instrument==='finale-tambourine'),'tambourine removed from the arrangement');
 assert(!score.song.events.some(e=>e.instrument==='finale-maracas'),'maracas removed');
-const kit=read('api/audio/instruments/dark-eighties-hiphop-kit.json');
+const kit=read('api/audio/sample-libraries/dark-eighties-hiphop-kit.json');
 for(const sample of Object.values(kit.samples))assert.equal(createHash('sha256').update(fs.readFileSync(new URL('../'+sample.url,import.meta.url))).digest('hex'),sample.sha256,'original Dark 80s one-shot retained');
 for(const run of score.partThree.stringRuns)assert.equal(run.notes.length,4);
 const {midi}=await import('../scripts/string-chord-approach.cjs');

@@ -1,5 +1,5 @@
 // Part II: slow C-sharp-minor pulse, broad phrases and low-register textures.
-const bellLibrary=require('../api/audio/instruments/vcsl-tubular-bells.json');
+const bellLibrary=require('../api/audio/sample-libraries/vcsl-tubular-bells.json');
 function extend(score,catalog) {
     const {instruments,song}=score,events=song.events;
     const tempo=64,beat=60/tempo,barSeconds=beat*4,bars=40;

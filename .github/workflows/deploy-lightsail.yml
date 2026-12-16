@@ -29,12 +29,12 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: api/audio/wav
-          key: wav-v1-${{ matrix.shard }}-${{ hashFiles('api/audio/AudioEngine.js', 'api/audio/catalog.json', 'api/audio/halloween.json', 'api/audio/christmas.json', 'scripts/render-wav-library.cjs') }}
+          key: wav-v1-${{ matrix.shard }}-${{ hashFiles('api/audio/AudioEngine.js', 'api/audio/catalog.json', 'api/audio/halloween.json', 'api/audio/christmas.json', 'api/audio/instruments/selection.json', 'api/audio/recordings/manifest.json', 'scripts/build-wav-catalogs.cjs', 'scripts/render-wav-library.cjs') }}
           restore-keys: wav-v1-${{ matrix.shard }}-
       - name: Verify generated WAV catalogs
         run: |
           node scripts/build-wav-catalogs.cjs
-          git diff --exit-code -- api/audio/instruments/library.json 'api/audio/themes/*/profiles/*.json'
+          git diff --exit-code -- api/audio/instruments/library.json api/audio/instruments/catalog.json api/audio/recordings/library.json 'api/audio/themes/*/catalog.json' 'api/audio/themes/*/profiles/*.json'
       - name: Render immutable WAV recordings
         run: node scripts/render-wav-library.cjs
         env:
@@ -110,6 +110,7 @@ jobs:
           node tests/audio-sample-cache.mjs
           node tests/audio-gesture-order.mjs
           node tests/theme-audio-config.mjs
+          node tests/audio-asset-layout.mjs
           node tests/christmas-audio-config.mjs
           node tests/christmas-keypad-tempo.mjs
           node tests/neon-countdown-song.mjs
@@ -306,6 +307,8 @@ jobs:
       - run: node scripts/ci-browser-resume.cjs node tests/goal-grid-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/grid-sync-presentation-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/grid-end-time-editor-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/grid-first-trip-deadline-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/grid-down-clock-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/grid-trip-log-motion-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/next-goal-countdown-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/end-time-projection-browser.cjs
@@ -349,6 +352,7 @@ jobs:
       - run: node scripts/ci-browser-resume.cjs node tests/mic-modal-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/inactive-mic-hit-testing-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/embedded-audio-mic-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/audio-instrument-settings-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/presentation-startup-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/clock-timer-cadence-recovery-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/trip-storage-recovery-browser.cjs

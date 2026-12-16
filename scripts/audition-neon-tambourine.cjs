@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path'),assert=require('assert/strict');
 const root=path.resolve(__dirname,'..'),input=process.argv[2],out=process.argv[3];if(!input||!out)throw Error('Pass input score and audition directory');
 const original=JSON.parse(fs.readFileSync(input)),score=structuredClone(original);
-const library=JSON.parse(fs.readFileSync(path.join(root,'api/audio/instruments/neon-orchestra-samples.json')));
+const library=JSON.parse(fs.readFileSync(path.join(root,'api/audio/sample-libraries/neon-orchestra-samples.json')));
 const voice='neon-tambourine';score.instruments[voice]={class:'expressive',type:'oscillator',displayName:'Light tambourine',volume:.26,velocitySensitivity:.5,
  envelope:{attack:0,decay:0,sustain:1,release:0},samples:library.groups.tambourine.map(sample=>({...structuredClone(sample),naturalDecay:true,gain:.5/sample.peakAmplitude})),reverb:{wet:.045,decay:.55}};
 let hits=0;for(let bar=0;bar<16;bar++){

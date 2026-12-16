@@ -75,7 +75,7 @@ function generate() {
         instruments:{'cinematic-pulse-bass':original,'cinematic-robot-pulse':instrument},
         song:{bpm:120,instrument:'cinematic-robot-pulse',events},
         render:{seconds:18,fadeOutSeconds:.4,peakTarget:.65}};
-    fs.writeFileSync(path.join(root,'api/audio/instruments/cinematic-robot-demo.json'),JSON.stringify(demo,null,2)+'\n');
+    fs.writeFileSync(path.join(root,'api/audio/scores/cinematic-robot-demo.json'),JSON.stringify(demo,null,2)+'\n');
     console.log('Generated original moving-vowel pulse multisamples and 18-second A/B audition.');
 }
 if(require.main===module)generate();

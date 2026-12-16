@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const root=path.resolve(__dirname,'..'),read=p=>JSON.parse(fs.readFileSync(path.join(root,p),'utf8'));
 const sourceDir=path.resolve(process.argv[2]||path.join(root,'tests/artifacts/neon-softened-r57'));
-const score=read('api/audio/instruments/neon-countdown-score.json');
+const score=read('api/audio/scores/neon-countdown-score.json');
 const settings=read(score.render.postprocess.settings),base=fs.readFileSync(path.join(sourceDir,'neon-countdown.wav'));
 const render=JSON.parse(fs.readFileSync(path.join(sourceDir,'neon-countdown-render.json'),'utf8'));
 assert([57,58].includes(render.revision),'unprocessed base arrangement revision');

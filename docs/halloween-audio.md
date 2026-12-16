@@ -24,7 +24,7 @@ Resume from Down retains the originally approved arrangement unchanged.
 Full Easter Egg songs are unchanged. Turning the theme off stops seasonal
 songs, opening chords and held voices, including pending asynchronous playback.
 
-`api/audio/instruments/halloween-event-cues.json` and
+`api/audio/scores/halloween-event-cues.json` and
 `halloween-trip-ending.json` retain the approved audition scores. Build the
 runtime catalog with `node scripts/build-halloween-audio.cjs`. Existing recorded
 samples and their provenance remain applicable; no new sound library is used.

@@ -2,7 +2,7 @@ const fs=require('fs'),path=require('path'),assert=require('assert/strict'),{spa
 const root=path.resolve(__dirname,'..');
 // Edge requires an absolute user-data-dir on Windows.
 const out=path.resolve(process.argv[2]||path.join(root,'api/audio/samples'));
-const score=JSON.parse(fs.readFileSync(process.argv[3]||path.join(root,'api/audio/instruments/neon-countdown-score.json'),'utf8'));
+const score=JSON.parse(fs.readFileSync(process.argv[3]||path.join(root,'api/audio/scores/neon-countdown-score.json'),'utf8'));
 const outputName=process.argv[4]||'neon-countdown';
 const seconds=score.render.seconds,renderSeconds=seconds+4,fadeSeconds=score.render.fadeOutSeconds;
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'api/audio/catalog.json'),'utf8'));

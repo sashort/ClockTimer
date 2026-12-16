@@ -18,7 +18,7 @@
         const index = await json('api/audio/themes/' + selectedTheme + '/catalog.json');
         const authored = await json(index.profiles.authored);
         let sound = authored.sounds[name];
-        const profile = options.useSelectedInstrument === false ? '' : output.instrument;
+        const profile = selectedTheme !== 'default' || options.useSelectedInstrument === false ? '' : output.instrument;
         if (profile && index.profiles[profile]) {
             const custom = await json(index.profiles[profile]);
             sound = custom.sounds[name] || sound;

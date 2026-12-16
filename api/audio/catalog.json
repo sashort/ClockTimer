@@ -16722,7 +16722,7 @@
         "sha256": "35f69733d26fcc787142a4002a9e8e53c496c895268e502f113e44ce0d623a75",
         "durationSeconds": 66,
         "musicDurationSeconds": 61.86666666666667,
-        "settings": "api/audio/instruments/approved-easter-egg-final-mix.json",
+        "settings": "api/audio/mixes/approved-easter-egg-final-mix.json",
         "referenceToneVolume": 0.08
       },
       "mediaUrl": "api/audio/samples/easter-egg-approved-v89.wav"
@@ -16744,7 +16744,7 @@
         "sha256": "d8fe6abc399d87a5d08e58a374ca1396e3185dcb4733ec04f00f2868dff75d20",
         "durationSeconds": 130,
         "musicDurationSeconds": 130,
-        "settings": "api/audio/instruments/dark-eighties-final-mix.json",
+        "settings": "api/audio/mixes/dark-eighties-final-mix.json",
         "referenceToneVolume": 0.08
       },
       "mediaUrl": "api/audio/samples/dark-eighties-approved-v27.wav"
@@ -16851,8 +16851,8 @@
         "durationSeconds": 387,
         "key": "D minor / C# minor / D minor",
         "sha256": "d94db36be861176c098c7224fa21d0f072c14361b6b64946fa948bb4788b29a3",
-        "settings": "api/audio/instruments/neon-countdown-mix.json",
-        "score": "api/audio/instruments/neon-countdown-score.json",
+        "settings": "api/audio/mixes/neon-countdown-mix.json",
+        "score": "api/audio/scores/neon-countdown-score.json",
         "revision": 58,
         "partTwo": {
           "startSeconds": 120,
@@ -17491,7 +17491,7 @@
             "cinematic-pulse-softened",
             "Dark 80s hip-hop percussion"
           ],
-          "sampleManifest": "api/audio/instruments/neon-orchestra-samples.json",
+          "sampleManifest": "api/audio/sample-libraries/neon-orchestra-samples.json",
           "horrorStrings": {
             "instrument": "finale-horror-strings",
             "entrySeconds": 275.2631578947368,
@@ -17532,7 +17532,7 @@
           },
           "authoredBpm": 120
         },
-        "approvedSolo": "api/audio/instruments/neon-solo-insert.json"
+        "approvedSolo": "api/audio/mixes/neon-solo-insert.json"
       }
     },
     "scope-change": {
