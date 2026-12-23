@@ -33,7 +33,7 @@ jobs:
           STAGE="/tmp/wmof-music-preview-$GITHUB_RUN_ID"
           ssh -i ~/.ssh/id_ed25519 "$TARGET" "mkdir -p '$STAGE'"
           scp -i ~/.ssh/id_ed25519 previews/index.html "$TARGET:$STAGE/browse-index.html"
-          scp -i ~/.ssh/id_ed25519 previews/joy-to-the-world/index.html previews/joy-to-the-world/draft-1.html previews/joy-to-the-world/joy-to-the-world-neon-snow-full-v2.mp3 previews/joy-to-the-world/score.json previews/joy-to-the-world/draft-1.score.json previews/joy-to-the-world/fast.html previews/joy-to-the-world/joy-to-the-world-neon-snow-upbeat-120bpm-v3.mp3 previews/joy-to-the-world/fast.score.json "$TARGET:$STAGE/"
+          scp -i ~/.ssh/id_ed25519 previews/joy-to-the-world/index.html previews/joy-to-the-world/draft-1.html previews/joy-to-the-world/joy-to-the-world-neon-snow-full-v2.mp3 previews/joy-to-the-world/score.json previews/joy-to-the-world/draft-1.score.json previews/joy-to-the-world/fast.html previews/joy-to-the-world/joy-to-the-world-neon-snow-upbeat-organ-percussion-v4.mp3 previews/joy-to-the-world/fast.score.json "$TARGET:$STAGE/"
           ssh -i ~/.ssh/id_ed25519 "$TARGET" bash -s -- "$GITHUB_SHA" "$GITHUB_RUN_ID" <<'REMOTE'
           set -euo pipefail
           RELEASE_SHA="$1"
@@ -45,14 +45,14 @@ jobs:
           install -m 644 "$STAGE/score.json" "$SONG/score.json"
           install -m 644 "$STAGE/draft-1.score.json" "$SONG/draft-1.score.json"
           install -m 644 "$STAGE/draft-1.html" "$SONG/draft-1.html"
-          install -m 644 "$STAGE/joy-to-the-world-neon-snow-upbeat-120bpm-v3.mp3" "$SONG/joy-to-the-world-neon-snow-upbeat-120bpm-v3.mp3"
+          install -m 644 "$STAGE/joy-to-the-world-neon-snow-upbeat-organ-percussion-v4.mp3" "$SONG/joy-to-the-world-neon-snow-upbeat-organ-percussion-v4.mp3"
           install -m 644 "$STAGE/fast.score.json" "$SONG/fast.score.json"
           install -m 644 "$STAGE/fast.html" "$SONG/fast.html"
           install -m 644 "$STAGE/index.html" "$SONG/index.html"
           install -m 644 "$STAGE/browse-index.html" "$ROOT/index.html"
-          printf '{"version":"JOY003","commit":"%s","scope":"music-preview"}\n' "$RELEASE_SHA" > "$SONG/build-version.json"
+          printf '{"version":"JOY004","commit":"%s","scope":"music-preview"}\n' "$RELEASE_SHA" > "$SONG/build-version.json"
           chmod 644 "$SONG/build-version.json"
-          printf 'Published preview JOY003 at https://wmof.sashort-apps.com/previews/joy-to-the-world/\n'
+          printf 'Published preview JOY004 at https://wmof.sashort-apps.com/previews/joy-to-the-world/\n'
           REMOTE
           curl --fail --silent --show-error "https://wmof.sashort-apps.com/previews/joy-to-the-world/build-version.json?publish=$GITHUB_RUN_ID"
           printf '\n'
