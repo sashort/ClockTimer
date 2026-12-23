@@ -1,0 +1,4646 @@
+{
+  "title": "Sleigh Ride — Neon Sleigh (80s Phrase Remix)",
+  "revision": 1,
+  "bpm": 160,
+  "key": "D major",
+  "description": "A standalone 80s remix of the existing user-approved short Sleigh Ride ensemble phrase. Includes original synth answers and accompaniment; not a full-song arrangement.",
+  "source": "api/audio/samples/christmas-keypad-ensemble-approved.wav",
+  "render": {
+    "seconds": 27,
+    "sampleRate": 22050,
+    "fadeOutSeconds": 3
+  },
+  "instruments": {
+    "sleigh-hook": {
+      "class": "expressive",
+      "type": "oscillator",
+      "displayName": "Existing approved Sleigh Ride phrase",
+      "volume": 0.88,
+      "velocitySensitivity": 0.5,
+      "envelope": {
+        "attack": 0,
+        "decay": 0,
+        "sustain": 1,
+        "release": 0
+      },
+      "samples": [
+        {
+          "url": "api/audio/samples/christmas-keypad-ensemble-approved.wav",
+          "rootFrequency": 261.6255653005986,
+          "naturalDecay": true
+        }
+      ]
+    },
+    "sleigh-pad": {
+      "displayName": "Warm Chorus Poly",
+      "type": "oscillator",
+      "waveform": "triangle",
+      "volume": 0.105,
+      "detune": 0,
+      "velocitySensitivity": 0.55,
+      "envelope": {
+        "attack": 0.012,
+        "decay": 0.26,
+        "sustain": 0.72,
+        "release": 0.42
+      },
+      "partials": [
+        {
+          "ratio": 1,
+          "gain": 0.48,
+          "detune": -6,
+          "waveform": "triangle"
+        },
+        {
+          "ratio": 1,
+          "gain": 0.48,
+          "detune": 6,
+          "waveform": "triangle"
+        },
+        {
+          "ratio": 1,
+          "gain": 0.18,
+          "detune": 0,
+          "waveform": "sine"
+        },
+        {
+          "ratio": 2,
+          "gain": 0.1,
+          "detune": 0,
+          "waveform": "sine"
+        }
+      ],
+      "filter": {
+        "type": "lowpass",
+        "frequency": 2650,
+        "Q": 0.62,
+        "envelopeAmount": 720
+      },
+      "pitchEnvelope": {
+        "amount": 3,
+        "attack": 0,
+        "decay": 0.07
+      },
+      "reverb": {
+        "wet": 0.12,
+        "decay": 1.45
+      },
+      "delay": {
+        "time": 0.095,
+        "feedback": 0.08,
+        "wet": 0.075
+      },
+      "tremolo": {
+        "rate": 4.7,
+        "depth": 0.035
+      },
+      "distortion": {
+        "amount": 0.028
+      },
+      "noise": {
+        "amount": 0,
+        "decay": 0.03
+      },
+      "trillStep": "1/8"
+    },
+    "sleigh-chords": {
+      "type": "oscillator",
+      "waveform": "sawtooth",
+      "volume": 0.1,
+      "detune": 0,
+      "velocitySensitivity": 0.9,
+      "envelope": {
+        "attack": 0.035,
+        "decay": 0.24,
+        "sustain": 0.72,
+        "release": 0.55
+      },
+      "partials": [
+        {
+          "ratio": 1,
+          "gain": 0.68,
+          "detune": -6,
+          "waveform": "sawtooth"
+        },
+        {
+          "ratio": 1,
+          "gain": 0.32,
+          "detune": 6,
+          "waveform": "square"
+        }
+      ],
+      "filter": {
+        "type": "lowpass",
+        "frequency": 4200,
+        "Q": 0.85,
+        "envelopeAmount": 900
+      },
+      "reverb": {
+        "wet": 0.18,
+        "decay": 1.8
+      },
+      "delay": {
+        "time": 0.22,
+        "feedback": 0.24,
+        "wet": 0.16
+      },
+      "tremolo": {
+        "rate": 5.2,
+        "depth": 0.06
+      },
+      "distortion": {
+        "amount": 0.04
+      },
+      "trillStep": "1/8",
+      "displayName": "80s Poly"
+    },
+    "sleigh-brass": {
+      "displayName": "Synth Brass Stab",
+      "type": "oscillator",
+      "waveform": "sawtooth",
+      "volume": 0.22,
+      "detune": 0,
+      "velocitySensitivity": 0.54,
+      "envelope": {
+        "attack": 0.007,
+        "decay": 0.22,
+        "sustain": 0.48,
+        "release": 0.2
+      },
+      "partials": [
+        {
+          "ratio": 1,
+          "gain": 0.38,
+          "detune": -7,
+          "waveform": "sawtooth"
+        },
+        {
+          "ratio": 1,
+          "gain": 0.38,
+          "detune": 7,
+          "waveform": "sawtooth"
+        },
+        {
+          "ratio": 2,
+          "gain": 0.1,
+          "detune": 0,
+          "waveform": "square"
+        }
+      ],
+      "filter": {
+        "type": "lowpass",
+        "frequency": 2250,
+        "Q": 0.95,
+        "envelopeAmount": 2250
+      },
+      "pitchEnvelope": {
+        "amount": 5,
+        "attack": 0,
+        "decay": 0.055
+      },
+      "reverb": {
+        "wet": 0.075,
+        "decay": 0.95
+      },
+      "delay": {
+        "time": 0.11,
+        "feedback": 0.07,
+        "wet": 0.035
+      },
+      "tremolo": {
+        "rate": 0,
+        "depth": 0
+      },
+      "distortion": {
+        "amount": 0.035
+      },
+      "noise": {
+        "amount": 0.01,
+        "decay": 0.025
+      },
+      "trillStep": "1/8"
+    },
+    "sleigh-lead": {
+      "class": "expressive",
+      "type": "oscillator",
+      "displayName": "JX-3P Inspired Rounded Lead",
+      "volume": 0.18,
+      "velocitySensitivity": 0.7,
+      "waveform": "sawtooth",
+      "partials": [
+        {
+          "ratio": 1,
+          "gain": 0.56,
+          "detune": -3,
+          "waveform": "sawtooth"
+        },
+        {
+          "ratio": 1,
+          "gain": 0.44,
+          "detune": 5,
+          "waveform": "square"
+        }
+      ],
+      "envelope": {
+        "attack": 0.025,
+        "decay": 0.24,
+        "sustain": 0.72,
+        "release": 0.46
+      },
+      "filter": {
+        "type": "lowpass",
+        "frequency": 1200,
+        "Q": 0.85,
+        "envelopeAmount": 1300
+      },
+      "velocityTone": {
+        "filterOctaves": 0.3
+      },
+      "variation": {
+        "seed": 41,
+        "gain": 0.012,
+        "detuneCents": 0.2
+      },
+      "chorus": {
+        "rate": 0.65,
+        "delay": 0.016,
+        "depth": 0.0028,
+        "wet": 0.38
+      },
+      "reference": {
+        "source": "https://cdn.roland.com/assets/media/pdf/JX-3P_OM.pdf",
+        "model": "Inspired by dual-oscillator and chorus architecture. Web Audio approximation; not a hardware emulation or a factory preset."
+      }
+    },
+    "sleigh-bass": {
+      "class": "expressive",
+      "type": "oscillator",
+      "displayName": "80s Chorus Rhythm Guitar",
+      "volume": 1.15,
+      "velocitySensitivity": 0.75,
+      "envelope": {
+        "attack": 0.002,
+        "decay": 0.12,
+        "sustain": 0.4,
+        "release": 0.055
+      },
+      "samples": [
+        {
+          "url": "api/audio/samples/neon-guitar-d3.wav",
+          "rootFrequency": 146.8323839587038
+        }
+      ],
+      "filter": {
+        "type": "lowpass",
+        "frequency": 3700,
+        "Q": 0.6,
+        "envelopeAmount": 600
+      },
+      "chorus": {
+        "rate": 0.5,
+        "delay": 0.014,
+        "depth": 0.001,
+        "wet": 0.08
+      },
+      "delay": {
+        "time": 0.1875,
+        "feedback": 0.18,
+        "wet": 0.09
+      },
+      "reverb": {
+        "wet": 0.09,
+        "decay": 0.9
+      }
+    },
+    "sleigh-kick": {
+      "displayName": "80s Drum Kick",
+      "type": "oscillator",
+      "waveform": "sine",
+      "volume": 0.75,
+      "detune": 0,
+      "velocitySensitivity": 0.35,
+      "envelope": {
+        "attack": 0.001,
+        "decay": 0.14,
+        "sustain": 0.04,
+        "release": 0.08
+      },
+      "partials": [
+        {
+          "ratio": 1,
+          "gain": 0.82,
+          "detune": 0,
+          "waveform": "sine"
+        },
+        {
+          "ratio": 2,
+          "gain": 0.12,
+          "detune": 0,
+          "waveform": "triangle"
+        }
+      ],
+      "filter": {
+        "type": "lowpass",
+        "frequency": 1650,
+        "Q": 0.7,
+        "envelopeAmount": 900
+      },
+      "pitchEnvelope": {
+        "amount": 760,
+        "attack": 0,
+        "decay": 0.075
+      },
+      "reverb": {
+        "wet": 0.025,
+        "decay": 0.45
+      },
+      "delay": {
+        "time": 0.08,
+        "feedback": 0.03,
+        "wet": 0.015
+      },
+      "tremolo": {
+        "rate": 0,
+        "depth": 0
+      },
+      "distortion": {
+        "amount": 0.055
+      },
+      "noise": {
+        "amount": 0.045,
+        "decay": 0.025
+      },
+      "trillStep": "1/8"
+    },
+    "sleigh-snare": {
+      "displayName": "Gated Snare",
+      "type": "oscillator",
+      "waveform": "triangle",
+      "volume": 0.48,
+      "detune": 0,
+      "velocitySensitivity": 0.32,
+      "envelope": {
+        "attack": 0.001,
+        "decay": 0.11,
+        "sustain": 0.025,
+        "release": 0.1
+      },
+      "partials": [
+        {
+          "ratio": 1,
+          "gain": 0.13,
+          "detune": 0,
+          "waveform": "triangle"
+        },
+        {
+          "ratio": 1.47,
+          "gain": 0.08,
+          "detune": 0,
+          "waveform": "sine"
+        }
+      ],
+      "filter": {
+        "type": "highpass",
+        "frequency": 720,
+        "Q": 0.55,
+        "envelopeAmount": 0
+      },
+      "pitchEnvelope": {
+        "amount": 90,
+        "attack": 0,
+        "decay": 0.05
+      },
+      "reverb": {
+        "wet": 0.22,
+        "decay": 0.62
+      },
+      "delay": {
+        "time": 0.105,
+        "feedback": 0.06,
+        "wet": 0.025
+      },
+      "tremolo": {
+        "rate": 0,
+        "depth": 0
+      },
+      "distortion": {
+        "amount": 0.075
+      },
+      "noise": {
+        "amount": 0.92,
+        "decay": 0.16
+      },
+      "trillStep": "1/8"
+    },
+    "sleigh-hat": {
+      "class": "expressive",
+      "type": "oscillator",
+      "displayName": "80s Hip-Hop Closed Hat",
+      "volume": 0.19,
+      "velocitySensitivity": 0.45,
+      "envelope": {
+        "attack": 0.001,
+        "decay": 0.028,
+        "sustain": 0,
+        "release": 0.014
+      },
+      "partials": [
+        {
+          "ratio": 1,
+          "gain": 0.025,
+          "waveform": "square"
+        },
+        {
+          "ratio": 1.43,
+          "gain": 0.025,
+          "waveform": "square"
+        },
+        {
+          "ratio": 2.11,
+          "gain": 0.02,
+          "waveform": "square"
+        }
+      ],
+      "filter": {
+        "type": "highpass",
+        "frequency": 4500,
+        "Q": 0.6
+      },
+      "excitation": {
+        "amount": 0.7,
+        "decay": 0.032
+      },
+      "variation": {
+        "seed": 808,
+        "gain": 0.035,
+        "detuneCents": 0
+      }
+    },
+    "sleigh-clap": {
+      "class": "expressive",
+      "type": "oscillator",
+      "displayName": "80s Hip-Hop Handclap",
+      "volume": 0.12,
+      "velocitySensitivity": 0.4,
+      "envelope": {
+        "attack": 0.001,
+        "decay": 0.06,
+        "sustain": 0,
+        "release": 0.025
+      },
+      "partials": [
+        {
+          "ratio": 1,
+          "gain": 0.009,
+          "waveform": "triangle"
+        }
+      ],
+      "filter": {
+        "type": "bandpass",
+        "frequency": 1500,
+        "Q": 0.8
+      },
+      "excitation": {
+        "amount": 0.85,
+        "decay": 0.072
+      },
+      "reverb": {
+        "wet": 0.12,
+        "decay": 0.18
+      },
+      "variation": {
+        "seed": 909,
+        "gain": 0.025,
+        "detuneCents": 0
+      }
+    },
+    "sleigh-tom": {
+      "displayName": "Electro Tom",
+      "type": "oscillator",
+      "waveform": "triangle",
+      "volume": 0.45,
+      "detune": 0,
+      "velocitySensitivity": 0.42,
+      "envelope": {
+        "attack": 0.001,
+        "decay": 0.19,
+        "sustain": 0.06,
+        "release": 0.12
+      },
+      "partials": [
+        {
+          "ratio": 1,
+          "gain": 0.68,
+          "detune": 0,
+          "waveform": "triangle"
+        },
+        {
+          "ratio": 2,
+          "gain": 0.16,
+          "detune": 0,
+          "waveform": "sine"
+        }
+      ],
+      "filter": {
+        "type": "lowpass",
+        "frequency": 2100,
+        "Q": 0.9,
+        "envelopeAmount": 700
+      },
+      "pitchEnvelope": {
+        "amount": 310,
+        "attack": 0,
+        "decay": 0.13
+      },
+      "reverb": {
+        "wet": 0.09,
+        "decay": 0.8
+      },
+      "delay": {
+        "time": 0.12,
+        "feedback": 0.06,
+        "wet": 0.025
+      },
+      "tremolo": {
+        "rate": 0,
+        "depth": 0
+      },
+      "distortion": {
+        "amount": 0.045
+      },
+      "noise": {
+        "amount": 0.08,
+        "decay": 0.055
+      },
+      "trillStep": "1/8"
+    }
+  },
+  "song": {
+    "bpm": 160,
+    "instrument": "sleigh-lead",
+    "events": [
+      {
+        "offset": "0",
+        "tone": "D4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "0",
+        "tone": "F#4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "0",
+        "tone": "A4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "0",
+        "tone": "E5",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "0",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "0",
+        "tone": "F#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "0",
+        "tone": "A4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "0",
+        "tone": "D2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "0",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "0",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "0",
+        "tone": "D5",
+        "length": "0.65",
+        "instrument": "sleigh-brass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "0",
+        "tone": "F#5",
+        "length": "0.65",
+        "instrument": "sleigh-brass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "0",
+        "tone": "A5",
+        "length": "0.65",
+        "instrument": "sleigh-brass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "0.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "0.75",
+        "tone": "D3",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "1",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "1.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "1.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "1.5",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "1.5",
+        "tone": "F#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "1.5",
+        "tone": "A4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "1.5",
+        "tone": "D2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "1.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "1.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "2",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "2",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "2.5",
+        "tone": "A2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "2.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "2.75",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "2.75",
+        "tone": "F#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "2.75",
+        "tone": "A4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "3",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "3.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "3.0279999999999996",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "3.25",
+        "tone": "D2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "3.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "3.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "4",
+        "tone": "A3",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "4",
+        "tone": "C#4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "4",
+        "tone": "E4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "4",
+        "tone": "G4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "4",
+        "tone": "A3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "4",
+        "tone": "C#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "4",
+        "tone": "E4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "4",
+        "tone": "A2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "4",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "4",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "4",
+        "tone": "C#5",
+        "length": "0.65",
+        "instrument": "sleigh-brass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "4",
+        "tone": "E5",
+        "length": "0.65",
+        "instrument": "sleigh-brass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "4",
+        "tone": "G5",
+        "length": "0.65",
+        "instrument": "sleigh-brass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "4.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "4.75",
+        "tone": "A3",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "5",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "5.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "5.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "5.5",
+        "tone": "A3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "5.5",
+        "tone": "C#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "5.5",
+        "tone": "E4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "5.5",
+        "tone": "A2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "5.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "5.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "6",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "6",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "6.5",
+        "tone": "E3",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "6.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "6.75",
+        "tone": "A3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "6.75",
+        "tone": "C#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "6.75",
+        "tone": "E4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "7",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "7.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "7.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "7.25",
+        "tone": "A2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "7.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "7.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "8",
+        "tone": "G3",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "8",
+        "tone": "B3",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "8",
+        "tone": "D4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "8",
+        "tone": "A4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "8",
+        "tone": "G3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "8",
+        "tone": "B3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "8",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "8",
+        "tone": "G2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "8",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "8",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "8",
+        "tone": "C4",
+        "length": "8",
+        "instrument": "sleigh-hook",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "8.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "8.75",
+        "tone": "G3",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "9",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "9.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "9.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "9.5",
+        "tone": "G3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "9.5",
+        "tone": "B3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "9.5",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "9.5",
+        "tone": "G2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "9.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "9.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "10",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "10",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "10.5",
+        "tone": "D3",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "10.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "10.75",
+        "tone": "G3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "10.75",
+        "tone": "B3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "10.75",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "11",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "11.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "11.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "11.25",
+        "tone": "G2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "11.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "11.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "12",
+        "tone": "A3",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "12",
+        "tone": "C#4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "12",
+        "tone": "E4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "12",
+        "tone": "G4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "12",
+        "tone": "A3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "12",
+        "tone": "C#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "12",
+        "tone": "E4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "12",
+        "tone": "A2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "12",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "12",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "12.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "12.75",
+        "tone": "A3",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "13",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "13.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "13.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "13.5",
+        "tone": "A3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "13.5",
+        "tone": "C#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "13.5",
+        "tone": "E4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "13.5",
+        "tone": "A2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "13.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "13.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "14",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "14",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "14.5",
+        "tone": "E3",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "14.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "14.75",
+        "tone": "A3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "14.75",
+        "tone": "C#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "14.75",
+        "tone": "E4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "15",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "15",
+        "tone": "A2",
+        "length": "0.26",
+        "instrument": "sleigh-tom",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "15.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "15.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "15.25",
+        "tone": "A2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "15.25",
+        "tone": "F#2",
+        "length": "0.26",
+        "instrument": "sleigh-tom",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "15.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "15.5",
+        "tone": "E2",
+        "length": "0.26",
+        "instrument": "sleigh-tom",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "15.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "15.75",
+        "tone": "D2",
+        "length": "0.26",
+        "instrument": "sleigh-tom",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "16",
+        "tone": "D4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "16",
+        "tone": "F#4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "16",
+        "tone": "A4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "16",
+        "tone": "E5",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "16",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "16",
+        "tone": "F#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "16",
+        "tone": "A4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "16",
+        "tone": "D2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "16",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "16",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "16",
+        "tone": "D5",
+        "length": "0.5",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "16.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "16.75",
+        "tone": "D3",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "16.75",
+        "tone": "F#5",
+        "length": "0.5",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "17",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "17.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "17.028000000000002",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "17.5",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "17.5",
+        "tone": "F#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "17.5",
+        "tone": "A4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "17.5",
+        "tone": "D2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "17.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "17.5",
+        "tone": "A5",
+        "length": "1",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "17.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "18",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "18",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "18.5",
+        "tone": "A2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "18.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "18.75",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "18.75",
+        "tone": "F#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "18.75",
+        "tone": "A4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "19",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "19",
+        "tone": "F#5",
+        "length": "0.5",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "19.009999999999998",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "19.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "19.25",
+        "tone": "D2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "19.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "19.5",
+        "tone": "E5",
+        "length": "0.5",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "19.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "20",
+        "tone": "B3",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "20",
+        "tone": "D4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "20",
+        "tone": "F#4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "20",
+        "tone": "A4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "20",
+        "tone": "B3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "20",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "20",
+        "tone": "F#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "20",
+        "tone": "B1",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "20",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "20",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "20",
+        "tone": "D5",
+        "length": "1.2",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "20.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "20.75",
+        "tone": "B2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "21",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "21.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "21.028000000000002",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "21.5",
+        "tone": "B3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "21.5",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "21.5",
+        "tone": "F#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "21.5",
+        "tone": "B1",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "21.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "21.5",
+        "tone": "B4",
+        "length": "0.5",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "21.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "22",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "22",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "22",
+        "tone": "A4",
+        "length": "1.7",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "22.5",
+        "tone": "F#2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "22.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "22.75",
+        "tone": "B3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "22.75",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "22.75",
+        "tone": "F#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "23",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "23.009999999999998",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "23.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "23.25",
+        "tone": "B1",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "23.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "23.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "24",
+        "tone": "G3",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "24",
+        "tone": "B3",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "24",
+        "tone": "D4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "24",
+        "tone": "A4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "24",
+        "tone": "G3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "24",
+        "tone": "B3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "24",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "24",
+        "tone": "G2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "24",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "24",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "24",
+        "tone": "C4",
+        "length": "8",
+        "instrument": "sleigh-hook",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "24.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "24.75",
+        "tone": "G3",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "25",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "25.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "25.028000000000002",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "25.5",
+        "tone": "G3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "25.5",
+        "tone": "B3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "25.5",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "25.5",
+        "tone": "G2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "25.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "25.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "26",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "26",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "26.5",
+        "tone": "D3",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "26.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "26.75",
+        "tone": "G3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "26.75",
+        "tone": "B3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "26.75",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "27",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "27.009999999999998",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "27.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "27.25",
+        "tone": "G2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "27.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "27.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "28",
+        "tone": "A3",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "28",
+        "tone": "C#4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "28",
+        "tone": "E4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "28",
+        "tone": "G4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "28",
+        "tone": "A3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "28",
+        "tone": "C#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "28",
+        "tone": "E4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "28",
+        "tone": "A2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "28",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "28",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "28.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "28.75",
+        "tone": "A3",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "29",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "29.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "29.028000000000002",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "29.5",
+        "tone": "A3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "29.5",
+        "tone": "C#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "29.5",
+        "tone": "E4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "29.5",
+        "tone": "A2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "29.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "29.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "30",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "30",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "30.5",
+        "tone": "E3",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "30.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "30.75",
+        "tone": "A3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "30.75",
+        "tone": "C#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "30.75",
+        "tone": "E4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "31",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "31",
+        "tone": "A2",
+        "length": "0.26",
+        "instrument": "sleigh-tom",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "31.009999999999998",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "31.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "31.25",
+        "tone": "A2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "31.25",
+        "tone": "F#2",
+        "length": "0.26",
+        "instrument": "sleigh-tom",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "31.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "31.5",
+        "tone": "E2",
+        "length": "0.26",
+        "instrument": "sleigh-tom",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "31.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "31.75",
+        "tone": "D2",
+        "length": "0.26",
+        "instrument": "sleigh-tom",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "32",
+        "tone": "D4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "32",
+        "tone": "F#4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "32",
+        "tone": "A4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "32",
+        "tone": "E5",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "32",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "32",
+        "tone": "F#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "32",
+        "tone": "A4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "32",
+        "tone": "D2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "32",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "32",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "32",
+        "tone": "D5",
+        "length": "0.5",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "32.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "32.75",
+        "tone": "D3",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "32.75",
+        "tone": "F#5",
+        "length": "0.5",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "33",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "33.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "33.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "33.5",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "33.5",
+        "tone": "F#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "33.5",
+        "tone": "A4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "33.5",
+        "tone": "D2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "33.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "33.5",
+        "tone": "A5",
+        "length": "1",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "33.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "34",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "34",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "34.5",
+        "tone": "A2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "34.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "34.75",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "34.75",
+        "tone": "F#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "34.75",
+        "tone": "A4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "35",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "35",
+        "tone": "F#5",
+        "length": "0.5",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "35.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "35.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "35.25",
+        "tone": "D2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "35.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "35.5",
+        "tone": "E5",
+        "length": "0.5",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "35.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "36",
+        "tone": "B3",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "36",
+        "tone": "D4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "36",
+        "tone": "F#4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "36",
+        "tone": "A4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "36",
+        "tone": "B3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "36",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "36",
+        "tone": "F#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "36",
+        "tone": "B1",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "36",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "36",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "36",
+        "tone": "D5",
+        "length": "1.2",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "36.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "36.75",
+        "tone": "B2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "37",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "37.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "37.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "37.5",
+        "tone": "B3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "37.5",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "37.5",
+        "tone": "F#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "37.5",
+        "tone": "B1",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "37.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "37.5",
+        "tone": "B4",
+        "length": "0.5",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "37.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "38",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "38",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "38",
+        "tone": "A4",
+        "length": "1.7",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "38.5",
+        "tone": "F#2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "38.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "38.75",
+        "tone": "B3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "38.75",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "38.75",
+        "tone": "F#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "39",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "39.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "39.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "39.25",
+        "tone": "B1",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "39.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "39.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "40",
+        "tone": "G3",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "40",
+        "tone": "B3",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "40",
+        "tone": "D4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "40",
+        "tone": "A4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "40",
+        "tone": "G3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "40",
+        "tone": "B3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "40",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "40",
+        "tone": "G2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "40",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "40",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "40",
+        "tone": "C4",
+        "length": "8",
+        "instrument": "sleigh-hook",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "40.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "40.75",
+        "tone": "G3",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "41",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "41.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "41.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "41.5",
+        "tone": "G3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "41.5",
+        "tone": "B3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "41.5",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "41.5",
+        "tone": "G2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "41.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "41.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "42",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "42",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "42.5",
+        "tone": "D3",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "42.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "42.75",
+        "tone": "G3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "42.75",
+        "tone": "B3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "42.75",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "43",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "43.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "43.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "43.25",
+        "tone": "G2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "43.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "43.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "44",
+        "tone": "A3",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "44",
+        "tone": "C#4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "44",
+        "tone": "E4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "44",
+        "tone": "G4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "44",
+        "tone": "A3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "44",
+        "tone": "C#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "44",
+        "tone": "E4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "44",
+        "tone": "A2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "44",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "44",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "44.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "44.75",
+        "tone": "A3",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "45",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "45.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "45.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "45.5",
+        "tone": "A3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "45.5",
+        "tone": "C#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "45.5",
+        "tone": "E4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "45.5",
+        "tone": "A2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "45.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "45.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "46",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "46",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "46.5",
+        "tone": "E3",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "46.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "46.75",
+        "tone": "A3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "46.75",
+        "tone": "C#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "46.75",
+        "tone": "E4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "47",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "47",
+        "tone": "A2",
+        "length": "0.26",
+        "instrument": "sleigh-tom",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "47.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "47.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "47.25",
+        "tone": "A2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "47.25",
+        "tone": "F#2",
+        "length": "0.26",
+        "instrument": "sleigh-tom",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "47.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "47.5",
+        "tone": "E2",
+        "length": "0.26",
+        "instrument": "sleigh-tom",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "47.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "47.75",
+        "tone": "D2",
+        "length": "0.26",
+        "instrument": "sleigh-tom",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "48",
+        "tone": "G3",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "48",
+        "tone": "B3",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "48",
+        "tone": "D4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "48",
+        "tone": "A4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "48",
+        "tone": "G3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "48",
+        "tone": "B3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "48",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "48",
+        "tone": "G2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "48",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "48",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "48",
+        "tone": "B4",
+        "length": "0.65",
+        "instrument": "sleigh-brass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "48",
+        "tone": "D5",
+        "length": "0.65",
+        "instrument": "sleigh-brass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "48",
+        "tone": "G5",
+        "length": "0.65",
+        "instrument": "sleigh-brass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "48",
+        "tone": "B4",
+        "length": "1.5",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "48.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "48.75",
+        "tone": "G3",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "49",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "49.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "49.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "49.5",
+        "tone": "G3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "49.5",
+        "tone": "B3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "49.5",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "49.5",
+        "tone": "G2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "49.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "49.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "50",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "50",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "50",
+        "tone": "D5",
+        "length": "1.5",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "50.5",
+        "tone": "D3",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "50.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "50.75",
+        "tone": "G3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "50.75",
+        "tone": "B3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "50.75",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "51",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "51.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "51.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "51.25",
+        "tone": "G2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "51.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "51.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "52",
+        "tone": "A3",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "52",
+        "tone": "C#4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "52",
+        "tone": "E4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "52",
+        "tone": "G4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "52",
+        "tone": "A3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "52",
+        "tone": "C#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "52",
+        "tone": "E4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "52",
+        "tone": "A2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "52",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "52",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "52",
+        "tone": "C#5",
+        "length": "0.65",
+        "instrument": "sleigh-brass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "52",
+        "tone": "E5",
+        "length": "0.65",
+        "instrument": "sleigh-brass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "52",
+        "tone": "A5",
+        "length": "0.65",
+        "instrument": "sleigh-brass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "52",
+        "tone": "C#5",
+        "length": "1",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "52.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "52.75",
+        "tone": "A3",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "53",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "53.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "53.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "53.5",
+        "tone": "A3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "53.5",
+        "tone": "C#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "53.5",
+        "tone": "E4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "53.5",
+        "tone": "A2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "53.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "53.5",
+        "tone": "E5",
+        "length": "1",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "53.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "54",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "54",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "54.5",
+        "tone": "E3",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "54.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "54.75",
+        "tone": "A3",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "54.75",
+        "tone": "C#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "54.75",
+        "tone": "E4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "55",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "55",
+        "tone": "A5",
+        "length": "0.8",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "55.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "55.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "55.25",
+        "tone": "A2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "55.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "55.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "56",
+        "tone": "D4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "56",
+        "tone": "F#4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "56",
+        "tone": "A4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "56",
+        "tone": "E5",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "56",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "56",
+        "tone": "F#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "56",
+        "tone": "A4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "56",
+        "tone": "D2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "56",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "56",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "56",
+        "tone": "D5",
+        "length": "0.65",
+        "instrument": "sleigh-brass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "56",
+        "tone": "F#5",
+        "length": "0.65",
+        "instrument": "sleigh-brass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "56",
+        "tone": "A5",
+        "length": "0.65",
+        "instrument": "sleigh-brass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "56",
+        "tone": "F#5",
+        "length": "1",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "56.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "56.75",
+        "tone": "D3",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "57",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "57.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "57.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "57.5",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "57.5",
+        "tone": "F#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "57.5",
+        "tone": "A4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "57.5",
+        "tone": "D2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "57.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "57.5",
+        "tone": "E5",
+        "length": "0.5",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "57.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "58",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "58",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "58",
+        "tone": "D5",
+        "length": "5.5",
+        "instrument": "sleigh-lead",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "58.5",
+        "tone": "A2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "58.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "58.75",
+        "tone": "D4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "58.75",
+        "tone": "F#4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "58.75",
+        "tone": "A4",
+        "length": "0.45",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "59",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "59.01",
+        "tone": "D3",
+        "length": "0.4",
+        "instrument": "sleigh-snare",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "59.028",
+        "tone": "C5",
+        "length": "0.14",
+        "instrument": "sleigh-clap",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "59.25",
+        "tone": "D2",
+        "length": "0.48",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "59.5",
+        "tone": "C2",
+        "length": "0.28",
+        "instrument": "sleigh-kick",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "59.525",
+        "tone": "C5",
+        "length": "0.11",
+        "instrument": "sleigh-hat",
+        "dynamic": "p"
+      },
+      {
+        "offset": "60",
+        "tone": "D4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "60",
+        "tone": "F#4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "60",
+        "tone": "A4",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "60",
+        "tone": "E5",
+        "length": "3.75",
+        "instrument": "sleigh-pad",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "60",
+        "tone": "D4",
+        "length": "3.8",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "60",
+        "tone": "F#4",
+        "length": "3.8",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "60",
+        "tone": "A4",
+        "length": "3.8",
+        "instrument": "sleigh-chords",
+        "dynamic": "mp"
+      },
+      {
+        "offset": "60",
+        "tone": "D2",
+        "length": "3.8",
+        "instrument": "sleigh-bass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "60",
+        "tone": "D5",
+        "length": "3.8",
+        "instrument": "sleigh-brass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "60",
+        "tone": "F#5",
+        "length": "3.8",
+        "instrument": "sleigh-brass",
+        "dynamic": "mf"
+      },
+      {
+        "offset": "60",
+        "tone": "A5",
+        "length": "3.8",
+        "instrument": "sleigh-brass",
+        "dynamic": "mf"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "name": "Synth-brass intro",
+      "beat": 0,
+      "seconds": 0
+    },
+    {
+      "name": "Approved phrase / woodblocks",
+      "beat": 8,
+      "seconds": 3
+    },
+    {
+      "name": "Synth lead answer",
+      "beat": 16,
+      "seconds": 6
+    },
+    {
+      "name": "Phrase and chorus keys",
+      "beat": 24,
+      "seconds": 9
+    },
+    {
+      "name": "Synth lead answer",
+      "beat": 32,
+      "seconds": 12
+    },
+    {
+      "name": "Phrase / drum fill",
+      "beat": 40,
+      "seconds": 15
+    },
+    {
+      "name": "Original synth outro",
+      "beat": 48,
+      "seconds": 18
+    }
+  ]
+}
