@@ -35,7 +35,7 @@ jobs:
           scp -i ~/.ssh/id_ed25519 previews/index.html "$TARGET:$STAGE/browse-index.html"
           scp -i ~/.ssh/id_ed25519 previews/joy-to-the-world/index.html previews/joy-to-the-world/draft-1.html previews/joy-to-the-world/joy-to-the-world-neon-snow-full-v2.mp3 previews/joy-to-the-world/score.json previews/joy-to-the-world/draft-1.score.json previews/joy-to-the-world/fast.html previews/joy-to-the-world/joy-to-the-world-neon-snow-original-lead-16ths-v10.mp3 previews/joy-to-the-world/fast.score.json previews/joy-to-the-world/pulse-options.html previews/joy-to-the-world/pulse-softened-option-a.mp3 previews/joy-to-the-world/pulse-sustained-option-b.mp3 "$TARGET:$STAGE/"
           scp -i ~/.ssh/id_ed25519 previews/joy-to-the-world-metal/index.html previews/joy-to-the-world-metal/score.json previews/joy-to-the-world-metal/joy-to-the-world-winter-siege-v1.mp3 "$TARGET:$STAGE/metal/"
-          scp -i ~/.ssh/id_ed25519 previews/sleigh-ride-80s/index.html previews/sleigh-ride-80s/score.json previews/sleigh-ride-80s/sleigh-ride-80s-opening-v2.mp3 previews/sleigh-ride-80s/splice.html previews/sleigh-ride-80s/sleigh-ride-intro-splice-v4.mp3 previews/sleigh-ride-80s/sleigh-ride-abandoned-opening-30s-v4.mp3 previews/sleigh-ride-80s/sleigh-ride-aligned-opening-30s-v4.mp3 previews/sleigh-ride-80s/full-mix.html previews/sleigh-ride-80s/sleigh-ride-full-80s-v5.mp3 previews/sleigh-ride-80s/full-mix.score.json previews/sleigh-ride-80s/sleigh-ride-blended-splice-v6.mp3 previews/sleigh-ride-80s/blended-splice.score.json previews/sleigh-ride-80s/sleigh-ride-blended-splice-v7.mp3 previews/sleigh-ride-80s/alternating.html previews/sleigh-ride-80s/sleigh-ride-alternating-opening-v8.mp3 previews/sleigh-ride-80s/alternating.score.json previews/sleigh-ride-80s/sleigh-ride-alternating-opening-v9.mp3 previews/sleigh-ride-80s/sleigh-ride-held-opening-v10.mp3 previews/sleigh-ride-80s/sleigh-ride-held-opening-v11.mp3 "$TARGET:$STAGE/sleigh/"
+          scp -i ~/.ssh/id_ed25519 previews/sleigh-ride-80s/index.html previews/sleigh-ride-80s/score.json previews/sleigh-ride-80s/sleigh-ride-80s-opening-v2.mp3 previews/sleigh-ride-80s/splice.html previews/sleigh-ride-80s/sleigh-ride-intro-splice-v4.mp3 previews/sleigh-ride-80s/sleigh-ride-abandoned-opening-30s-v4.mp3 previews/sleigh-ride-80s/sleigh-ride-aligned-opening-30s-v4.mp3 previews/sleigh-ride-80s/full-mix.html previews/sleigh-ride-80s/sleigh-ride-full-80s-v5.mp3 previews/sleigh-ride-80s/full-mix.score.json previews/sleigh-ride-80s/sleigh-ride-blended-splice-v6.mp3 previews/sleigh-ride-80s/blended-splice.score.json previews/sleigh-ride-80s/sleigh-ride-blended-splice-v7.mp3 previews/sleigh-ride-80s/alternating.html previews/sleigh-ride-80s/sleigh-ride-alternating-opening-v8.mp3 previews/sleigh-ride-80s/alternating.score.json previews/sleigh-ride-80s/sleigh-ride-alternating-opening-v9.mp3 previews/sleigh-ride-80s/sleigh-ride-held-opening-v10.mp3 previews/sleigh-ride-80s/sleigh-ride-held-opening-v11.mp3 previews/sleigh-ride-80s/sleigh-ride-held-opening-v12.mp3 "$TARGET:$STAGE/sleigh/"
           ssh -i ~/.ssh/id_ed25519 "$TARGET" bash -s -- "$GITHUB_SHA" "$GITHUB_RUN_ID" <<'REMOTE'
           set -euo pipefail
           RELEASE_SHA="$1"
@@ -75,15 +75,16 @@ jobs:
           install -m 644 "$STAGE/sleigh/sleigh-ride-alternating-opening-v9.mp3" "$SLEIGH/sleigh-ride-alternating-opening-v9.mp3"
           install -m 644 "$STAGE/sleigh/sleigh-ride-held-opening-v10.mp3" "$SLEIGH/sleigh-ride-held-opening-v10.mp3"
           install -m 644 "$STAGE/sleigh/sleigh-ride-held-opening-v11.mp3" "$SLEIGH/sleigh-ride-held-opening-v11.mp3"
+          install -m 644 "$STAGE/sleigh/sleigh-ride-held-opening-v12.mp3" "$SLEIGH/sleigh-ride-held-opening-v12.mp3"
           install -m 644 "$STAGE/sleigh/alternating.score.json" "$SLEIGH/alternating.score.json"
           install -m 644 "$STAGE/sleigh/score.json" "$SLEIGH/score.json"
           install -m 644 "$STAGE/sleigh/index.html" "$SLEIGH/index.html"
           install -m 644 "$STAGE/browse-index.html" "$ROOT/index.html"
-          printf '{"version":"JOY020","commit":"%s","scope":"music-preview"}\n' "$RELEASE_SHA" > "$SONG/build-version.json"
+          printf '{"version":"JOY021","commit":"%s","scope":"music-preview"}\n' "$RELEASE_SHA" > "$SONG/build-version.json"
           chmod 644 "$SONG/build-version.json"
           cp "$SONG/build-version.json" "$METAL/build-version.json"
           cp "$SONG/build-version.json" "$SLEIGH/build-version.json"
-          printf 'Published preview JOY020 at https://wmof.sashort-apps.com/previews/joy-to-the-world/\n'
+          printf 'Published preview JOY021 at https://wmof.sashort-apps.com/previews/joy-to-the-world/\n'
           REMOTE
           curl --fail --silent --show-error "https://wmof.sashort-apps.com/previews/joy-to-the-world/build-version.json?publish=$GITHUB_RUN_ID"
           printf '\n'
