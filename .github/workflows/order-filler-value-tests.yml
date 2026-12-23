@@ -27,6 +27,7 @@ on:
   workflow_dispatch:
 jobs:
   values:
+    if: ${{ !contains(github.event.head_commit.message, '[home-only]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:

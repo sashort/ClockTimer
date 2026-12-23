@@ -17,7 +17,7 @@ const server=http.createServer((req,res)=>{
   const p=await browser.newPage({viewport:{width:915,height:412},isMobile:true,hasTouch:true,deviceScaleFactor:1});
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
   p.on('console',message=>{if(['warning','error'].includes(message.type()))console.log('Browser:',message.text());});
-  const base='http://127.0.0.1:'+server.address().port+'/index.html',out=path.join(__dirname,'artifacts/home-keyboard');
+  const base=process.env.HOME_KEYBOARD_BASE_URL?new URL('index.php',process.env.HOME_KEYBOARD_BASE_URL).href:'http://127.0.0.1:'+server.address().port+'/index.html',out=path.join(__dirname,'artifacts/home-keyboard');
   fs.mkdirSync(out,{recursive:true});await p.goto(base);
   const open=async()=>{await p.locator('#homeKeyboardButton').click();await p.waitForFunction(()=>document.querySelector('#homeKeyboardDialog')?.open&&!document.querySelector('#homeKeyboardInstrument').disabled);};
   await open();assert.equal(await p.locator('.home-keyboard-row').count(),2);

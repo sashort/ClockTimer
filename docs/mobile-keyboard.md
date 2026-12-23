@@ -25,3 +25,11 @@ Validation: `node tests/home-keyboard.mjs` and
 landscape and portrait bounds, native multi-touch chords, independent release,
 sliding, cancellation, selection changes, fullscreen, delayed samples and
 unavailable preference storage. Screenshots are retained as workflow artifacts.
+
+Homepage-only releases use the `[home-only]` commit marker. The deployment guard
+compares all changes to the live deployed commit, permits only homepage/keyboard
+files, new keyboard language entries and generated language-pack-only changes in
+other previews. It rejects timer, audio-engine, API and database source changes.
+This profile runs the focused keyboard checks and a live keyboard browser check;
+it skips the unrelated suites, audio rebuilds, migrations and service installers.
+The normal release profile retains its existing checks.
