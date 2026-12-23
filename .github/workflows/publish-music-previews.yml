@@ -1,0 +1,53 @@
+name: Publish music previews
+on:
+  push:
+    branches: ['codex/publish-music-previews']
+    paths: ['previews/**', '.github/workflows/publish-music-previews.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: wmof-music-preview-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish standalone music files
+        shell: bash
+        env:
+          LAMP_HOST: ${{ secrets.LAMP_HOST }}
+          LAMP_USER: ${{ secrets.LAMP_USER }}
+          LAMP_SSH_KEY: ${{ secrets.LAMP_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$LAMP_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$LAMP_HOST" >> ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          TARGET="$LAMP_USER@$LAMP_HOST"
+          STAGE="/tmp/wmof-music-preview-$GITHUB_RUN_ID"
+          ssh -i ~/.ssh/id_ed25519 "$TARGET" "mkdir -p '$STAGE'"
+          scp -i ~/.ssh/id_ed25519 previews/index.html "$TARGET:$STAGE/browse-index.html"
+          scp -i ~/.ssh/id_ed25519 previews/joy-to-the-world/index.html previews/joy-to-the-world/joy-to-the-world-neon-snow-v1.mp3 previews/joy-to-the-world/score.json "$TARGET:$STAGE/"
+          ssh -i ~/.ssh/id_ed25519 "$TARGET" bash -s -- "$GITHUB_SHA" "$GITHUB_RUN_ID" <<'REMOTE'
+          set -euo pipefail
+          RELEASE_SHA="$1"
+          STAGE="/tmp/wmof-music-preview-$2"
+          ROOT="/opt/bitnami/apache2/htdocs/previews"
+          SONG="$ROOT/joy-to-the-world"
+          install -d -m 755 "$ROOT" "$SONG"
+          install -m 644 "$STAGE/joy-to-the-world-neon-snow-v1.mp3" "$SONG/joy-to-the-world-neon-snow-v1.mp3"
+          install -m 644 "$STAGE/score.json" "$SONG/score.json"
+          install -m 644 "$STAGE/index.html" "$SONG/index.html"
+          install -m 644 "$STAGE/browse-index.html" "$ROOT/index.html"
+          printf '{"version":"JOY001","commit":"%s","scope":"music-preview"}\n' "$RELEASE_SHA" > "$SONG/build-version.json"
+          chmod 644 "$SONG/build-version.json"
+          printf 'Published preview JOY001 at https://wmof.sashort-apps.com/previews/joy-to-the-world/\n'
+          REMOTE
+          curl --fail --silent --show-error "https://wmof.sashort-apps.com/previews/joy-to-the-world/build-version.json?publish=$GITHUB_RUN_ID"
+          printf '\n'
