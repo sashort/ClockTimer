@@ -1,12 +1,12 @@
 {
   "title": "Joy to the World — Neon Snow (Softened Pulse Mix)",
-  "revision": 8,
+  "revision": 9,
   "key": "C major",
   "bpm": 120,
   "sourceCue": "api/audio/christmas.json — trip-ended",
   "melodySource": "Public-domain ANTIOCH melody, Open Hymnal Project ABC; transposed D major to C major",
   "melodySourceUrl": "https://thewordalone.org/worship/joy-to-the-world-antioch",
-  "arrangement": "Cinematic Pulse — Softened (audition A) carries the vocal melody and lead feature. Original arrangement fader levels are restored, with no organ boost or backing reductions. Steady percussion stays at 16th notes.",
+  "arrangement": "Softened Pulse vocal lead lowered one octave and raised about 9.5 dB; backing remains at original arrangement fader levels. Steady percussion remains at 16th notes.",
   "sections": [
     {
       "name": "Christmas cue / organ entrance",
@@ -773,7 +773,7 @@
     "joy-softened-lead": {
       "type": "oscillator",
       "waveform": "sawtooth",
-      "volume": 0.26,
+      "volume": 0.78,
       "detune": 0,
       "velocitySensitivity": 0.78,
       "envelope": {
@@ -2963,7 +2963,7 @@
       },
       {
         "offset": "32",
-        "tone": "C5",
+        "tone": "C4",
         "length": "1.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -3110,7 +3110,7 @@
       },
       {
         "offset": "34",
-        "tone": "B4",
+        "tone": "B3",
         "length": "1.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -3208,7 +3208,7 @@
       },
       {
         "offset": "35.5",
-        "tone": "A4",
+        "tone": "A3",
         "length": "0.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -3278,7 +3278,7 @@
       },
       {
         "offset": "36",
-        "tone": "G4",
+        "tone": "G3",
         "length": "2.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -3495,7 +3495,7 @@
       },
       {
         "offset": "39",
-        "tone": "F4",
+        "tone": "F3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -3607,7 +3607,7 @@
       },
       {
         "offset": "40",
-        "tone": "E4",
+        "tone": "E3",
         "length": "1.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -3747,7 +3747,7 @@
       },
       {
         "offset": "42",
-        "tone": "D4",
+        "tone": "D3",
         "length": "1.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -3908,7 +3908,7 @@
       },
       {
         "offset": "44",
-        "tone": "C4",
+        "tone": "C3",
         "length": "2.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -4132,7 +4132,7 @@
       },
       {
         "offset": "47",
-        "tone": "G4",
+        "tone": "G3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -4279,7 +4279,7 @@
       },
       {
         "offset": "48",
-        "tone": "A4",
+        "tone": "A3",
         "length": "2.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -4475,7 +4475,7 @@
       },
       {
         "offset": "51",
-        "tone": "A4",
+        "tone": "A3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -4580,7 +4580,7 @@
       },
       {
         "offset": "52",
-        "tone": "B4",
+        "tone": "B3",
         "length": "2.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -4797,7 +4797,7 @@
       },
       {
         "offset": "55",
-        "tone": "B4",
+        "tone": "B3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -4909,7 +4909,7 @@
       },
       {
         "offset": "56",
-        "tone": "C5",
+        "tone": "C4",
         "length": "2.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -5112,7 +5112,7 @@
       },
       {
         "offset": "59",
-        "tone": "C5",
+        "tone": "C4",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -5217,7 +5217,7 @@
       },
       {
         "offset": "60",
-        "tone": "C5",
+        "tone": "C4",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -5287,7 +5287,7 @@
       },
       {
         "offset": "61",
-        "tone": "B4",
+        "tone": "B3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -5364,7 +5364,7 @@
       },
       {
         "offset": "62",
-        "tone": "A4",
+        "tone": "A3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -5448,7 +5448,7 @@
       },
       {
         "offset": "63",
-        "tone": "G4",
+        "tone": "G3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -5595,7 +5595,7 @@
       },
       {
         "offset": "64",
-        "tone": "G4",
+        "tone": "G3",
         "length": "1.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -5693,7 +5693,7 @@
       },
       {
         "offset": "65.5",
-        "tone": "F4",
+        "tone": "F3",
         "length": "0.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -5742,7 +5742,7 @@
       },
       {
         "offset": "66",
-        "tone": "E4",
+        "tone": "E3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -5805,7 +5805,7 @@
       },
       {
         "offset": "67",
-        "tone": "C5",
+        "tone": "C4",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -5910,7 +5910,7 @@
       },
       {
         "offset": "68",
-        "tone": "C5",
+        "tone": "C4",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -5987,7 +5987,7 @@
       },
       {
         "offset": "69",
-        "tone": "B4",
+        "tone": "B3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -6064,7 +6064,7 @@
       },
       {
         "offset": "70",
-        "tone": "A4",
+        "tone": "A3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -6141,7 +6141,7 @@
       },
       {
         "offset": "71",
-        "tone": "G4",
+        "tone": "G3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -6253,7 +6253,7 @@
       },
       {
         "offset": "72",
-        "tone": "G4",
+        "tone": "G3",
         "length": "1.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -6358,7 +6358,7 @@
       },
       {
         "offset": "73.5",
-        "tone": "F4",
+        "tone": "F3",
         "length": "0.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -6400,7 +6400,7 @@
       },
       {
         "offset": "74",
-        "tone": "E4",
+        "tone": "E3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -6463,7 +6463,7 @@
       },
       {
         "offset": "75",
-        "tone": "E4",
+        "tone": "E3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -6568,7 +6568,7 @@
       },
       {
         "offset": "76",
-        "tone": "E4",
+        "tone": "E3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -6638,7 +6638,7 @@
       },
       {
         "offset": "77",
-        "tone": "E4",
+        "tone": "E3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -6715,7 +6715,7 @@
       },
       {
         "offset": "78",
-        "tone": "E4",
+        "tone": "E3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -6799,7 +6799,7 @@
       },
       {
         "offset": "79",
-        "tone": "E4",
+        "tone": "E3",
         "length": "0.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -6848,7 +6848,7 @@
       },
       {
         "offset": "79.5",
-        "tone": "F4",
+        "tone": "F3",
         "length": "0.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -6953,7 +6953,7 @@
       },
       {
         "offset": "80",
-        "tone": "G4",
+        "tone": "G3",
         "length": "2.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -7149,7 +7149,7 @@
       },
       {
         "offset": "83",
-        "tone": "F4",
+        "tone": "F3",
         "length": "0.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -7191,7 +7191,7 @@
       },
       {
         "offset": "83.5",
-        "tone": "E4",
+        "tone": "E3",
         "length": "0.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -7261,7 +7261,7 @@
       },
       {
         "offset": "84",
-        "tone": "D4",
+        "tone": "D3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -7338,7 +7338,7 @@
       },
       {
         "offset": "85",
-        "tone": "D4",
+        "tone": "D3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -7415,7 +7415,7 @@
       },
       {
         "offset": "86",
-        "tone": "D4",
+        "tone": "D3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -7492,7 +7492,7 @@
       },
       {
         "offset": "87",
-        "tone": "D4",
+        "tone": "D3",
         "length": "0.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -7541,7 +7541,7 @@
       },
       {
         "offset": "87.5",
-        "tone": "E4",
+        "tone": "E3",
         "length": "0.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -7611,7 +7611,7 @@
       },
       {
         "offset": "88",
-        "tone": "F4",
+        "tone": "F3",
         "length": "2.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -7807,7 +7807,7 @@
       },
       {
         "offset": "91",
-        "tone": "E4",
+        "tone": "E3",
         "length": "0.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -7849,7 +7849,7 @@
       },
       {
         "offset": "91.5",
-        "tone": "D4",
+        "tone": "D3",
         "length": "0.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -7919,7 +7919,7 @@
       },
       {
         "offset": "92",
-        "tone": "C4",
+        "tone": "C3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -7989,7 +7989,7 @@
       },
       {
         "offset": "93",
-        "tone": "C5",
+        "tone": "C4",
         "length": "1.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -8143,7 +8143,7 @@
       },
       {
         "offset": "95",
-        "tone": "A4",
+        "tone": "A3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -8290,7 +8290,7 @@
       },
       {
         "offset": "96",
-        "tone": "G4",
+        "tone": "G3",
         "length": "1.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -8388,7 +8388,7 @@
       },
       {
         "offset": "97.5",
-        "tone": "F4",
+        "tone": "F3",
         "length": "0.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -8437,7 +8437,7 @@
       },
       {
         "offset": "98",
-        "tone": "E4",
+        "tone": "E3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -8500,7 +8500,7 @@
       },
       {
         "offset": "99",
-        "tone": "F4",
+        "tone": "F3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -8605,7 +8605,7 @@
       },
       {
         "offset": "100",
-        "tone": "E4",
+        "tone": "E3",
         "length": "1.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -8752,7 +8752,7 @@
       },
       {
         "offset": "102",
-        "tone": "D4",
+        "tone": "D3",
         "length": "1.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -8934,7 +8934,7 @@
       },
       {
         "offset": "104",
-        "tone": "C4",
+        "tone": "C3",
         "length": "3.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -13939,7 +13939,7 @@
       },
       {
         "offset": "172",
-        "tone": "C5",
+        "tone": "C4",
         "length": "1.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -14051,7 +14051,7 @@
       },
       {
         "offset": "174",
-        "tone": "B4",
+        "tone": "B3",
         "length": "1.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -14135,7 +14135,7 @@
       },
       {
         "offset": "175.5",
-        "tone": "A4",
+        "tone": "A3",
         "length": "0.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -14205,7 +14205,7 @@
       },
       {
         "offset": "176",
-        "tone": "G4",
+        "tone": "G3",
         "length": "2.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -14373,7 +14373,7 @@
       },
       {
         "offset": "179",
-        "tone": "F4",
+        "tone": "F3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -14471,7 +14471,7 @@
       },
       {
         "offset": "180",
-        "tone": "E4",
+        "tone": "E3",
         "length": "1.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -14590,7 +14590,7 @@
       },
       {
         "offset": "182",
-        "tone": "D4",
+        "tone": "D3",
         "length": "1.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -14744,7 +14744,7 @@
       },
       {
         "offset": "184",
-        "tone": "C4",
+        "tone": "C3",
         "length": "2.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -14919,7 +14919,7 @@
       },
       {
         "offset": "187",
-        "tone": "G4",
+        "tone": "G3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -15038,7 +15038,7 @@
       },
       {
         "offset": "188",
-        "tone": "A4",
+        "tone": "A3",
         "length": "2.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -15220,7 +15220,7 @@
       },
       {
         "offset": "191",
-        "tone": "A4",
+        "tone": "A3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -15325,7 +15325,7 @@
       },
       {
         "offset": "192",
-        "tone": "B4",
+        "tone": "B3",
         "length": "2.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -15507,7 +15507,7 @@
       },
       {
         "offset": "195",
-        "tone": "B4",
+        "tone": "B3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -15619,7 +15619,7 @@
       },
       {
         "offset": "196",
-        "tone": "C5",
+        "tone": "C4",
         "length": "2.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -15801,7 +15801,7 @@
       },
       {
         "offset": "199",
-        "tone": "C5",
+        "tone": "C4",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -15906,7 +15906,7 @@
       },
       {
         "offset": "200",
-        "tone": "C5",
+        "tone": "C4",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -15962,7 +15962,7 @@
       },
       {
         "offset": "201",
-        "tone": "B4",
+        "tone": "B3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -16039,7 +16039,7 @@
       },
       {
         "offset": "202",
-        "tone": "A4",
+        "tone": "A3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -16102,7 +16102,7 @@
       },
       {
         "offset": "203",
-        "tone": "G4",
+        "tone": "G3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mf"
@@ -16270,7 +16270,7 @@
       },
       {
         "offset": "204",
-        "tone": "C5",
+        "tone": "C4",
         "length": "1.9",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -16480,7 +16480,7 @@
       },
       {
         "offset": "206",
-        "tone": "B4",
+        "tone": "B3",
         "length": "1.4",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -16620,7 +16620,7 @@
       },
       {
         "offset": "207.5",
-        "tone": "A4",
+        "tone": "A3",
         "length": "0.4",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -16711,7 +16711,7 @@
       },
       {
         "offset": "208",
-        "tone": "G4",
+        "tone": "G3",
         "length": "2.9",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -16977,7 +16977,7 @@
       },
       {
         "offset": "211",
-        "tone": "F4",
+        "tone": "F3",
         "length": "0.9",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -22605,7 +22605,7 @@
       },
       {
         "offset": "264",
-        "tone": "C4",
+        "tone": "C3",
         "length": "0.9",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -22696,7 +22696,7 @@
       },
       {
         "offset": "265",
-        "tone": "C5",
+        "tone": "C4",
         "length": "1.9",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -22906,7 +22906,7 @@
       },
       {
         "offset": "267",
-        "tone": "A4",
+        "tone": "A3",
         "length": "0.9",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -23081,7 +23081,7 @@
       },
       {
         "offset": "268",
-        "tone": "G4",
+        "tone": "G3",
         "length": "1.4",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -23221,7 +23221,7 @@
       },
       {
         "offset": "269.5",
-        "tone": "F4",
+        "tone": "F3",
         "length": "0.4",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -23298,7 +23298,7 @@
       },
       {
         "offset": "270",
-        "tone": "E4",
+        "tone": "E3",
         "length": "0.9",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -23396,7 +23396,7 @@
       },
       {
         "offset": "271",
-        "tone": "F4",
+        "tone": "F3",
         "length": "0.9",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -23529,7 +23529,7 @@
       },
       {
         "offset": "272",
-        "tone": "E4",
+        "tone": "E3",
         "length": "1.9",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -23711,7 +23711,7 @@
       },
       {
         "offset": "274",
-        "tone": "D4",
+        "tone": "D3",
         "length": "1.9",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -23935,7 +23935,7 @@
       },
       {
         "offset": "276",
-        "tone": "C4",
+        "tone": "C3",
         "length": "3.9",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -27057,7 +27057,7 @@
       },
       {
         "offset": "312",
-        "tone": "C4",
+        "tone": "C3",
         "length": "0.9",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -27148,7 +27148,7 @@
       },
       {
         "offset": "313",
-        "tone": "C5",
+        "tone": "C4",
         "length": "1.9",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -27358,7 +27358,7 @@
       },
       {
         "offset": "315",
-        "tone": "A4",
+        "tone": "A3",
         "length": "0.9",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -27533,7 +27533,7 @@
       },
       {
         "offset": "316",
-        "tone": "G4",
+        "tone": "G3",
         "length": "1.4",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -27673,7 +27673,7 @@
       },
       {
         "offset": "317.5",
-        "tone": "F4",
+        "tone": "F3",
         "length": "0.4",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -27750,7 +27750,7 @@
       },
       {
         "offset": "318",
-        "tone": "E4",
+        "tone": "E3",
         "length": "0.9",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -27848,7 +27848,7 @@
       },
       {
         "offset": "319",
-        "tone": "F4",
+        "tone": "F3",
         "length": "0.9",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -27981,7 +27981,7 @@
       },
       {
         "offset": "320",
-        "tone": "E4",
+        "tone": "E3",
         "length": "1.9",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -28163,7 +28163,7 @@
       },
       {
         "offset": "322",
-        "tone": "D4",
+        "tone": "D3",
         "length": "1.9",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -28387,7 +28387,7 @@
       },
       {
         "offset": "324",
-        "tone": "C4",
+        "tone": "C3",
         "length": "3.9",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -28800,7 +28800,7 @@
       },
       {
         "offset": "328",
-        "tone": "E4",
+        "tone": "E3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -28898,7 +28898,7 @@
       },
       {
         "offset": "329",
-        "tone": "E4",
+        "tone": "E3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -28996,7 +28996,7 @@
       },
       {
         "offset": "330",
-        "tone": "E4",
+        "tone": "E3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -29122,7 +29122,7 @@
       },
       {
         "offset": "331",
-        "tone": "E4",
+        "tone": "E3",
         "length": "0.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -29178,7 +29178,7 @@
       },
       {
         "offset": "331.5",
-        "tone": "F4",
+        "tone": "F3",
         "length": "0.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -29311,7 +29311,7 @@
       },
       {
         "offset": "332",
-        "tone": "G4",
+        "tone": "G3",
         "length": "2.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -29605,7 +29605,7 @@
       },
       {
         "offset": "335",
-        "tone": "F4",
+        "tone": "F3",
         "length": "0.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -29661,7 +29661,7 @@
       },
       {
         "offset": "335.5",
-        "tone": "E4",
+        "tone": "E3",
         "length": "0.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -29752,7 +29752,7 @@
       },
       {
         "offset": "336",
-        "tone": "D4",
+        "tone": "D3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -29850,7 +29850,7 @@
       },
       {
         "offset": "337",
-        "tone": "D4",
+        "tone": "D3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -29948,7 +29948,7 @@
       },
       {
         "offset": "338",
-        "tone": "D4",
+        "tone": "D3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -30046,7 +30046,7 @@
       },
       {
         "offset": "339",
-        "tone": "D4",
+        "tone": "D3",
         "length": "0.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -30102,7 +30102,7 @@
       },
       {
         "offset": "339.5",
-        "tone": "E4",
+        "tone": "E3",
         "length": "0.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -30200,7 +30200,7 @@
       },
       {
         "offset": "340",
-        "tone": "F4",
+        "tone": "F3",
         "length": "2.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -30494,7 +30494,7 @@
       },
       {
         "offset": "343",
-        "tone": "E4",
+        "tone": "E3",
         "length": "0.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -30550,7 +30550,7 @@
       },
       {
         "offset": "343.5",
-        "tone": "D4",
+        "tone": "D3",
         "length": "0.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -30641,7 +30641,7 @@
       },
       {
         "offset": "344",
-        "tone": "C4",
+        "tone": "C3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -30732,7 +30732,7 @@
       },
       {
         "offset": "345",
-        "tone": "C5",
+        "tone": "C4",
         "length": "1.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -30949,7 +30949,7 @@
       },
       {
         "offset": "347",
-        "tone": "A4",
+        "tone": "A3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -31124,7 +31124,7 @@
       },
       {
         "offset": "348",
-        "tone": "G4",
+        "tone": "G3",
         "length": "1.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -31264,7 +31264,7 @@
       },
       {
         "offset": "349.5",
-        "tone": "F4",
+        "tone": "F3",
         "length": "0.435",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -31341,7 +31341,7 @@
       },
       {
         "offset": "350",
-        "tone": "E4",
+        "tone": "E3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -31439,7 +31439,7 @@
       },
       {
         "offset": "351",
-        "tone": "F4",
+        "tone": "F3",
         "length": "0.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -31572,7 +31572,7 @@
       },
       {
         "offset": "352",
-        "tone": "E4",
+        "tone": "E3",
         "length": "1.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -31761,7 +31761,7 @@
       },
       {
         "offset": "354",
-        "tone": "D4",
+        "tone": "D3",
         "length": "1.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
@@ -31985,7 +31985,7 @@
       },
       {
         "offset": "356",
-        "tone": "C4",
+        "tone": "C3",
         "length": "3.935",
         "instrument": "joy-softened-lead",
         "dynamic": "mp"
