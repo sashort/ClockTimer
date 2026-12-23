@@ -53,6 +53,8 @@ jobs:
           path: wav-*.tgz
           compression-level: 0
           retention-days: 7
+  mobile-keyboard:
+    uses: ./.github/workflows/mobile-keyboard.yml
   server-speech-tests:
     uses: ./.github/workflows/speech-server.yml
   speech-tests:
@@ -437,7 +439,7 @@ jobs:
           CLOCKTIMER_TEST_PASSWORD: clocktimer-test
   deploy:
     if: github.ref == 'refs/heads/web-speech-experiment'
-    needs: [speech-tests, settings-browser, break-session-backend, server-speech-tests, wav-library]
+    needs: [speech-tests, settings-browser, break-session-backend, server-speech-tests, wav-library, mobile-keyboard]
     runs-on: ubuntu-latest
 
     steps:

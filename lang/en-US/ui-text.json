@@ -7837,6 +7837,91 @@
       "id": "e6200001-0000-4000-8000-00000000000f",
       "text": "Over By",
       "default": "Over By"
+    },
+    "f1200001-0000-4000-8000-000000000001": {
+      "id": "f1200001-0000-4000-8000-000000000001",
+      "text": "Keyboard",
+      "default": "Keyboard"
+    },
+    "f1200001-0000-4000-8000-000000000002": {
+      "id": "f1200001-0000-4000-8000-000000000002",
+      "text": "Instrument",
+      "default": "Instrument"
+    },
+    "f1200001-0000-4000-8000-000000000003": {
+      "id": "f1200001-0000-4000-8000-000000000003",
+      "text": "Octaves",
+      "default": "Octaves"
+    },
+    "f1200001-0000-4000-8000-000000000004": {
+      "id": "f1200001-0000-4000-8000-000000000004",
+      "text": "Octave",
+      "default": "Octave"
+    },
+    "f1200001-0000-4000-8000-000000000005": {
+      "id": "f1200001-0000-4000-8000-000000000005",
+      "text": "Touch and hold to play · Slide between keys",
+      "default": "Touch and hold to play · Slide between keys"
+    },
+    "f1200001-0000-4000-8000-000000000006": {
+      "id": "f1200001-0000-4000-8000-000000000006",
+      "text": "Loading instruments…",
+      "default": "Loading instruments…"
+    },
+    "f1200001-0000-4000-8000-000000000007": {
+      "id": "f1200001-0000-4000-8000-000000000007",
+      "text": "Retry",
+      "default": "Retry"
+    },
+    "f1200001-0000-4000-8000-000000000008": {
+      "id": "f1200001-0000-4000-8000-000000000008",
+      "text": "Could not load the keyboard. Tap Retry.",
+      "default": "Could not load the keyboard. Tap Retry."
+    },
+    "f1200001-0000-4000-8000-000000000009": {
+      "id": "f1200001-0000-4000-8000-000000000009",
+      "text": "Could not play this instrument. Select it again or tap Retry.",
+      "default": "Could not play this instrument. Select it again or tap Retry."
+    },
+    "f1200001-0000-4000-8000-000000000010": {
+      "id": "f1200001-0000-4000-8000-000000000010",
+      "text": "Lower both octaves",
+      "default": "Lower both octaves"
+    },
+    "f1200001-0000-4000-8000-000000000011": {
+      "id": "f1200001-0000-4000-8000-000000000011",
+      "text": "Raise both octaves",
+      "default": "Raise both octaves"
+    },
+    "f1200001-0000-4000-8000-000000000012": {
+      "id": "f1200001-0000-4000-8000-000000000012",
+      "text": "Enter fullscreen",
+      "default": "Enter fullscreen"
+    },
+    "f1200001-0000-4000-8000-000000000013": {
+      "id": "f1200001-0000-4000-8000-000000000013",
+      "text": "Exit fullscreen",
+      "default": "Exit fullscreen"
+    },
+    "f1200001-0000-4000-8000-000000000014": {
+      "id": "f1200001-0000-4000-8000-000000000014",
+      "text": "Fullscreen is unavailable. The keyboard is still ready to play.",
+      "default": "Fullscreen is unavailable. The keyboard is still ready to play."
+    },
+    "f1200001-0000-4000-8000-000000000015": {
+      "id": "f1200001-0000-4000-8000-000000000015",
+      "text": "Close keyboard",
+      "default": "Close keyboard"
+    },
+    "f1200001-0000-4000-8000-000000000016": {
+      "id": "f1200001-0000-4000-8000-000000000016",
+      "text": "Held notes",
+      "default": "Held notes"
+    },
+    "f1200001-0000-4000-8000-000000000017": {
+      "id": "f1200001-0000-4000-8000-000000000017",
+      "text": "This browser does not support audio playback.",
+      "default": "This browser does not support audio playback."
     }
   }
 }

@@ -1,0 +1,72 @@
+#homeKeyboardButton {
+    flex:none;display:flex;align-items:center;gap:14px;box-sizing:border-box;width:100%;
+    min-height:58px;padding:16px 20px;background:#123b83;border:1px solid #809dcc;
+    border-radius:12px;color:#fff;font:inherit;font-weight:bold;text-align:left;cursor:pointer;
+}
+#homeKeyboardButton:hover {background:#24539c;}
+#homeKeyboardButton svg {width:24px;height:24px;flex:none;fill:none;stroke:#ffc83d;stroke-width:1.8;}
+.home-keyboard {
+    --keyboard-line:#5b7fa3;--keyboard-panel:#263d59;--keyboard-ink:#0d1b2b;
+    box-sizing:border-box;position:fixed;inset:0;margin:0;width:100vw;width:100dvw;height:100vh;height:100dvh;
+    max-width:none;max-height:none;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+    border:0;background:#0b192c;color:#f7f5ed;font:16px Arial,sans-serif;overflow:hidden;
+}
+.home-keyboard[open] {display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:8px;}
+.home-keyboard::backdrop {background:#07101f;}
+.home-keyboard *, .home-keyboard *::before, .home-keyboard *::after {box-sizing:border-box;}
+.home-keyboard-toolbar {display:grid;grid-template-columns:auto minmax(150px,1fr) auto auto;align-items:center;gap:16px;min-width:0;}
+.home-keyboard-toolbar h2 {display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:clamp(18px,2.7vw,30px);line-height:1;margin:0;padding-right:10px;}
+.home-keyboard-spark {width:32px;height:32px;flex:none;fill:#ffc83d;}
+.home-keyboard button {font:inherit;margin:0;cursor:pointer;box-shadow:none;}
+.home-keyboard button:focus-visible,.home-keyboard select:focus-visible {outline:3px solid #9ed6ff;outline-offset:-3px;}
+.home-keyboard-instrument {display:grid;grid-template-columns:1fr;gap:3px;min-width:0;font-size:13px;font-weight:700;color:#a5d3f4;text-align:left;}
+.home-keyboard-instrument select {min-width:0;max-width:100%;width:100%;min-height:40px;height:40px;padding:3px 28px 3px 10px;background:#14263e;color:#f7f5ed;border:1px solid #81a4c4;border-radius:7px;font:16px Arial,sans-serif;}
+.home-keyboard-octaves {display:grid;gap:3px;color:#a5d3f4;font-size:13px;font-weight:700;}
+.home-keyboard-octaves>div {display:grid;grid-template-columns:40px 60px 40px;min-height:40px;border:1px solid #81a4c4;border-radius:7px;overflow:hidden;}
+.home-keyboard-octaves button {min-height:0;padding:0;background:#14263e;color:#f7f5ed;border:0;font-size:26px;line-height:1;}
+.home-keyboard-octaves output {display:grid;place-items:center;background:#14263e;color:#f7f5ed;border-inline:1px solid #81a4c4;font-size:18px;font-weight:700;}
+.home-keyboard button:disabled {opacity:.45;cursor:default;}
+.home-keyboard-actions {display:flex;align-items:center;gap:8px;padding-top:17px;}
+.home-keyboard-actions button {display:grid;place-items:center;width:40px;height:40px;min-height:0;padding:6px;border:1px solid #81a4c4;border-radius:7px;background:#14263e;color:#f7f5ed;font-size:30px;line-height:1;}
+.home-keyboard-actions svg {width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;}
+.home-keyboard-status {display:flex;align-items:center;gap:8px;min-width:0;min-height:23px;padding:3px 9px;background:#263d59;border-radius:4px;font-size:12px;color:#b9dcf7;}
+#homeKeyboardStatus {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#homeKeyboardHeld {min-width:0;margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f7f5ed;font-weight:700;}
+#homeKeyboardRetry {flex:none;color:#0b192c;background:#ffc83d;border:0;border-radius:3px;padding:2px 10px;font-size:12px;}
+.home-keyboard-board {display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:10px;min-height:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;}
+.home-keyboard-row {display:grid;grid-template-columns:60px minmax(0,1fr);min-height:0;min-width:0;margin:0;padding:0;overflow:hidden;background:#263d59;border:1px solid #5b7fa3;border-radius:8px;}
+.home-keyboard-row-label {display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:12px 3px;color:#b9dcf7;min-width:0;}
+.home-keyboard-row-label span {font-size:10px;font-weight:700;text-transform:uppercase;}
+.home-keyboard-row-label strong {font-size:25px;}
+.home-keyboard-keys {position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));min-width:0;min-height:0;}
+.home-keyboard-key {display:flex;align-items:flex-end;justify-content:center;min-width:0;min-height:0;height:100%;border:1px solid #0b192c;border-radius:0 0 6px 6px;padding:0 0 10px;line-height:1;touch-action:none;-webkit-tap-highlight-color:transparent;}
+.home-keyboard-key.is-white {position:relative;z-index:1;background:#f7f4ec;color:#14202c;font-size:clamp(15px,2.6vw,25px);font-weight:700;}
+.home-keyboard-key.is-black {position:absolute;left:calc(var(--boundary) * 100% / 8);top:0;z-index:2;transform:translateX(-50%);width:calc(100% / 8 * .6);height:59%;background:#19232f;color:#c9d7e5;border:1px solid #5b7fa3;font-size:11px;font-weight:700;padding-bottom:7px;}
+.home-keyboard-key.is-pressed {background:#ffc83d;color:#0b192c;box-shadow:inset 0 5px #ffe8a2;}
+.home-keyboard-sr {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;}
+@media(orientation:portrait) {
+    .home-keyboard-toolbar {grid-template-columns:minmax(0,1fr) auto;gap:9px 12px;}
+    .home-keyboard-toolbar h2 {grid-column:1;grid-row:1;}
+    .home-keyboard-actions {grid-column:2;grid-row:1;padding:0;justify-content:flex-end;}
+    .home-keyboard-instrument {grid-column:1;grid-row:2;}
+    .home-keyboard-octaves {grid-column:2;grid-row:2;}
+    .home-keyboard-row {grid-template-columns:38px minmax(0,1fr);}
+    .home-keyboard-row-label span {font-size:8px;}
+    .home-keyboard-key.is-white {font-size:15px;}
+    .home-keyboard-key.is-black {font-size:9px;}
+}
+@media(orientation:landscape) and (max-width:740px) {
+    .home-keyboard-toolbar {gap:9px;}
+    .home-keyboard-toolbar h2 {font-size:18px;gap:6px;padding:0;}
+    .home-keyboard-spark {width:24px;height:24px;}
+    .home-keyboard-octaves>div {grid-template-columns:34px 48px 34px;}
+    .home-keyboard-row {grid-template-columns:44px minmax(0,1fr);}
+    .home-keyboard-row-label span {font-size:8px;}
+}
+@media(max-height:340px) and (orientation:landscape) {
+    .home-keyboard {padding-top:6px;padding-bottom:6px;gap:6px;}
+    .home-keyboard-board {gap:6px;}
+    .home-keyboard-row-label {padding-top:6px;gap:1px;}
+    .home-keyboard-key {padding-bottom:6px;}
+    .home-keyboard-key.is-black {padding-bottom:4px;}
+}
