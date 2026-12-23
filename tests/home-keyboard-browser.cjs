@@ -48,6 +48,18 @@ const server=http.createServer((req,res)=>{
    };
   });
   const cdp=await p.context().newCDPSession(p);
+  await cdp.send('DOM.enable');await cdp.send('CSS.enable');
+  const tree=await cdp.send('DOM.getDocument');
+  for(const row of [3,4])for(const color of ['is-white','is-black']){
+   const selector='.home-keyboard-row[data-octave="'+row+'"] .'+color;
+   const key=p.locator(selector).first(),before=await key.boundingBox();
+   const result=await cdp.send('DOM.querySelector',{nodeId:tree.root.nodeId,selector});
+   await cdp.send('CSS.forcePseudoState',{nodeId:result.nodeId,forcedPseudoClasses:['active']});
+   await p.waitForTimeout(200);
+   const after=await key.boundingBox();
+   for(const axis of ['x','y','width','height'])assert(Math.abs(before[axis]-after[axis])<.2,'pressed piano key moves: '+JSON.stringify({row,color,before,after}));
+   await cdp.send('CSS.forcePseudoState',{nodeId:result.nodeId,forcedPseudoClasses:[]});
+  }
   const point=async(midi,id)=>{const box=await p.locator('.home-keyboard-key.is-white[data-midi="'+midi+'"]').first().boundingBox();return{x:box.x+box.width/2,y:box.y+box.height*.85,id};};
   const points=[await point(48,1),await point(52,2),await point(55,3)];
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:points});
