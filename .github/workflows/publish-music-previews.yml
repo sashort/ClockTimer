@@ -33,7 +33,7 @@ jobs:
           STAGE="/tmp/wmof-music-preview-$GITHUB_RUN_ID"
           ssh -i ~/.ssh/id_ed25519 "$TARGET" "mkdir -p '$STAGE/metal' '$STAGE/sleigh'"
           scp -i ~/.ssh/id_ed25519 previews/index.html "$TARGET:$STAGE/browse-index.html"
-          scp -i ~/.ssh/id_ed25519 previews/joy-to-the-world/index.html previews/joy-to-the-world/draft-1.html previews/joy-to-the-world/joy-to-the-world-neon-snow-full-v2.mp3 previews/joy-to-the-world/score.json previews/joy-to-the-world/draft-1.score.json previews/joy-to-the-world/fast.html previews/joy-to-the-world/joy-to-the-world-neon-snow-low-pulse-lead-v9.mp3 previews/joy-to-the-world/fast.score.json previews/joy-to-the-world/pulse-options.html previews/joy-to-the-world/pulse-softened-option-a.mp3 previews/joy-to-the-world/pulse-sustained-option-b.mp3 "$TARGET:$STAGE/"
+          scp -i ~/.ssh/id_ed25519 previews/joy-to-the-world/index.html previews/joy-to-the-world/draft-1.html previews/joy-to-the-world/joy-to-the-world-neon-snow-full-v2.mp3 previews/joy-to-the-world/score.json previews/joy-to-the-world/draft-1.score.json previews/joy-to-the-world/fast.html previews/joy-to-the-world/joy-to-the-world-neon-snow-original-lead-16ths-v10.mp3 previews/joy-to-the-world/fast.score.json previews/joy-to-the-world/pulse-options.html previews/joy-to-the-world/pulse-softened-option-a.mp3 previews/joy-to-the-world/pulse-sustained-option-b.mp3 "$TARGET:$STAGE/"
           scp -i ~/.ssh/id_ed25519 previews/joy-to-the-world-metal/index.html previews/joy-to-the-world-metal/score.json previews/joy-to-the-world-metal/joy-to-the-world-winter-siege-v1.mp3 "$TARGET:$STAGE/metal/"
           scp -i ~/.ssh/id_ed25519 previews/sleigh-ride-80s/index.html previews/sleigh-ride-80s/score.json previews/sleigh-ride-80s/sleigh-ride-80s-opening-v2.mp3 "$TARGET:$STAGE/sleigh/"
           ssh -i ~/.ssh/id_ed25519 "$TARGET" bash -s -- "$GITHUB_SHA" "$GITHUB_RUN_ID" <<'REMOTE'
@@ -49,7 +49,7 @@ jobs:
           install -m 644 "$STAGE/score.json" "$SONG/score.json"
           install -m 644 "$STAGE/draft-1.score.json" "$SONG/draft-1.score.json"
           install -m 644 "$STAGE/draft-1.html" "$SONG/draft-1.html"
-          install -m 644 "$STAGE/joy-to-the-world-neon-snow-low-pulse-lead-v9.mp3" "$SONG/joy-to-the-world-neon-snow-low-pulse-lead-v9.mp3"
+          install -m 644 "$STAGE/joy-to-the-world-neon-snow-original-lead-16ths-v10.mp3" "$SONG/joy-to-the-world-neon-snow-original-lead-16ths-v10.mp3"
           install -m 644 "$STAGE/fast.score.json" "$SONG/fast.score.json"
           install -m 644 "$STAGE/fast.html" "$SONG/fast.html"
           install -m 644 "$STAGE/pulse-options.html" "$SONG/pulse-options.html"
@@ -63,11 +63,11 @@ jobs:
           install -m 644 "$STAGE/sleigh/score.json" "$SLEIGH/score.json"
           install -m 644 "$STAGE/sleigh/index.html" "$SLEIGH/index.html"
           install -m 644 "$STAGE/browse-index.html" "$ROOT/index.html"
-          printf '{"version":"JOY009","commit":"%s","scope":"music-preview"}\n' "$RELEASE_SHA" > "$SONG/build-version.json"
+          printf '{"version":"JOY010","commit":"%s","scope":"music-preview"}\n' "$RELEASE_SHA" > "$SONG/build-version.json"
           chmod 644 "$SONG/build-version.json"
           cp "$SONG/build-version.json" "$METAL/build-version.json"
           cp "$SONG/build-version.json" "$SLEIGH/build-version.json"
-          printf 'Published preview JOY009 at https://wmof.sashort-apps.com/previews/joy-to-the-world/\n'
+          printf 'Published preview JOY010 at https://wmof.sashort-apps.com/previews/joy-to-the-world/\n'
           REMOTE
           curl --fail --silent --show-error "https://wmof.sashort-apps.com/previews/joy-to-the-world/build-version.json?publish=$GITHUB_RUN_ID"
           printf '\n'
