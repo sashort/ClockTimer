@@ -16,6 +16,7 @@ const server=http.createServer((req,res)=>{
  try{
   const p=await browser.newPage({viewport:{width:915,height:412},isMobile:true,hasTouch:true,deviceScaleFactor:1});
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
+  p.on('console',message=>{if(['warning','error'].includes(message.type()))console.log('Browser:',message.text());});
   const base='http://127.0.0.1:'+server.address().port+'/index.html',out=path.join(__dirname,'artifacts/home-keyboard');
   fs.mkdirSync(out,{recursive:true});await p.goto(base);
   const open=async()=>{await p.locator('#homeKeyboardButton').click();await p.waitForFunction(()=>document.querySelector('#homeKeyboardDialog')?.open&&!document.querySelector('#homeKeyboardInstrument').disabled);};
@@ -46,7 +47,7 @@ const server=http.createServer((req,res)=>{
   assert((await p.evaluate(()=>keyboardOscillatorStarts))>=3,'real shared oscillator renderer played the chord');
   await p.screenshot({path:path.join(out,'pixel-6-landscape-chord.png')});
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[points[0],points[2]]});
-  await p.waitForFunction(()=>WMOFHomeKeyboard.voices.contacts.size===2);
+  await p.waitForFunction(()=>WMOFHomeKeyboard.voices.contacts.size===2,null,{timeout:5000}).catch(async error=>{console.log('Partial-release state',await p.evaluate(()=>({contacts:[...WMOFHomeKeyboard.voices.contacts.entries()].map(([id,v])=>({id,midi:v.midi})),held:document.querySelector('#homeKeyboardHeld').textContent,calls:keyboardAudioCalls})));throw error;});
   assert.equal(await p.locator('#homeKeyboardHeld').textContent(),'C3 · G3');
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await p.waitForFunction(()=>WMOFHomeKeyboard.voices.contacts.size===0);
