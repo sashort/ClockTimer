@@ -46,7 +46,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await p.locator('#homeKeyboardHeld').textContent(),'C3 · E3 · G3');
   assert((await p.evaluate(()=>keyboardOscillatorStarts))>=3,'real shared oscillator renderer played the chord');
   await p.screenshot({path:path.join(out,'pixel-6-landscape-chord.png')});
-  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[points[0],points[2]]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[points[1]]});
   await p.waitForFunction(()=>WMOFHomeKeyboard.voices.contacts.size===2,null,{timeout:5000}).catch(async error=>{console.log('Partial-release state',await p.evaluate(()=>({contacts:[...WMOFHomeKeyboard.voices.contacts.entries()].map(([id,v])=>({id,midi:v.midi})),held:document.querySelector('#homeKeyboardHeld').textContent,calls:keyboardAudioCalls})));throw error;});
   assert.equal(await p.locator('#homeKeyboardHeld').textContent(),'C3 · G3');
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
