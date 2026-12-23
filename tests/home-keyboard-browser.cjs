@@ -19,6 +19,15 @@ const server=http.createServer((req,res)=>{
   p.on('console',message=>{if(['warning','error'].includes(message.type()))console.log('Browser:',message.text());});
   const base=process.env.HOME_KEYBOARD_BASE_URL?new URL('index.php',process.env.HOME_KEYBOARD_BASE_URL).href:'http://127.0.0.1:'+server.address().port+'/index.html',out=path.join(__dirname,'artifacts/home-keyboard');
   fs.mkdirSync(out,{recursive:true});await p.goto(base);
+  if(process.env.HOME_KEYBOARD_BASE_URL){
+   const response=await p.request.get(new URL('build-version.json?keyboard-verify='+Date.now(),base).href);
+   assert(response.ok(),'live build-version.json is available');
+   const build=await response.json();
+   assert.equal(build.commit,process.env.GITHUB_SHA,'live build matches the deployed commit');
+   assert.equal(await p.locator('#appVersion').textContent(),build.version);
+   assert((await p.locator('script[src^="HomeKeyboard.js"]').getAttribute('src')).includes('build='+build.version));
+   console.log('Verified live keyboard build '+JSON.stringify(build));
+  }
   const open=async()=>{await p.locator('#homeKeyboardButton').click();await p.waitForFunction(()=>document.querySelector('#homeKeyboardDialog')?.open&&!document.querySelector('#homeKeyboardInstrument').disabled);};
   await open();assert.equal(await p.locator('.home-keyboard-row').count(),2);
   for(const row of await p.locator('.home-keyboard-row').all()){
