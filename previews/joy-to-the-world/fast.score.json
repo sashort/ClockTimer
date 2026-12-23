@@ -1,12 +1,12 @@
 {
   "title": "Joy to the World — Neon Snow (Organ Melody Mix)",
-  "revision": 5,
+  "revision": 6,
   "key": "C major",
   "bpm": 120,
   "sourceCue": "api/audio/christmas.json — trip-ended",
   "melodySource": "Public-domain ANTIOCH melody, Open Hymnal Project ABC; transposed D major to C major",
   "melodySourceUrl": "https://thewordalone.org/worship/joy-to-the-world-antioch",
-  "arrangement": "120 BPM full arrangement: recorded organ carries the main synth melody; the original 80s Poly arpeggios are restored; a steady 16th-note percussion pulse supports the groove.",
+  "arrangement": "120 BPM organ-led arrangement. The vocal melody and organ feature are substantially louder, organ sample levels are balanced across registers, and supporting synth layers are slightly lower. Steady percussion remains at 16th notes.",
   "sections": [
     {
       "name": "Christmas cue / organ entrance",
@@ -97,7 +97,7 @@
     "joy-pulse": {
       "type": "oscillator",
       "waveform": "sawtooth",
-      "volume": 0.34,
+      "volume": 0.28900000000000003,
       "detune": 0,
       "velocitySensitivity": 0.78,
       "envelope": {
@@ -170,7 +170,7 @@
       "displayName": "Warm Chorus Poly",
       "type": "oscillator",
       "waveform": "triangle",
-      "volume": 0.105,
+      "volume": 0.084,
       "detune": 0,
       "velocitySensitivity": 0.55,
       "envelope": {
@@ -242,7 +242,7 @@
       "displayName": "Synth Brass Stab",
       "type": "oscillator",
       "waveform": "sawtooth",
-      "volume": 0.12,
+      "volume": 0.102,
       "detune": 0,
       "velocitySensitivity": 0.54,
       "envelope": {
@@ -309,7 +309,7 @@
       "type": "oscillator",
       "displayName": "Recorded pipe-organ",
       "orchestraGroup": "pipe-organ",
-      "volume": 1.35,
+      "volume": 1.215,
       "velocitySensitivity": 0.65,
       "envelope": {
         "attack": 0.015,
@@ -359,7 +359,7 @@
       "type": "oscillator",
       "displayName": "Recorded violin-long",
       "orchestraGroup": "violin-long",
-      "volume": 1.05,
+      "volume": 0.9450000000000001,
       "velocitySensitivity": 0.65,
       "envelope": {
         "attack": 0.075,
@@ -606,7 +606,7 @@
       "type": "oscillator",
       "displayName": "Recorded organ feature",
       "orchestraGroup": "pipe-organ",
-      "volume": 3.1,
+      "volume": 12.4,
       "velocitySensitivity": 0.65,
       "envelope": {
         "attack": 0.012,
@@ -623,7 +623,8 @@
           "peakAmplitude": 0.087310791015625,
           "sourceUrl": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_C4.wav",
           "library": "vcsl",
-          "sha256": "9f3b80ef47d908b8acae4d6e7898a28e8179c3e090d6ee1ff4c326d35ea1d945"
+          "sha256": "9f3b80ef47d908b8acae4d6e7898a28e8179c3e090d6ee1ff4c326d35ea1d945",
+          "gain": 1
         },
         {
           "url": "api/audio/samples/orchestra-pipe-organ-27.wav",
@@ -633,7 +634,8 @@
           "peakAmplitude": 0.04693603515625,
           "sourceUrl": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_A4.wav",
           "library": "vcsl",
-          "sha256": "5ac10b40fb5cb026e3e487e05e24a1b0aeda35fa8df956d48f8c9d9fd18bff38"
+          "sha256": "5ac10b40fb5cb026e3e487e05e24a1b0aeda35fa8df956d48f8c9d9fd18bff38",
+          "gain": 1.8602080624187256
         },
         {
           "url": "api/audio/samples/orchestra-pipe-organ-28.wav",
@@ -643,7 +645,8 @@
           "peakAmplitude": 0.0595703125,
           "sourceUrl": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_C5.wav",
           "library": "vcsl",
-          "sha256": "abcfa8821cd0ff1279f427b71cfad6467d39b0a56481fda4f164880df8f6ddcc"
+          "sha256": "abcfa8821cd0ff1279f427b71cfad6467d39b0a56481fda4f164880df8f6ddcc",
+          "gain": 1.4656762295081966
         }
       ],
       "reverb": {
@@ -656,7 +659,7 @@
       "type": "oscillator",
       "displayName": "Recorded answering strings",
       "orchestraGroup": "violin-long",
-      "volume": 0.84,
+      "volume": 0.756,
       "velocitySensitivity": 0.65,
       "envelope": {
         "attack": 0.08,
@@ -772,7 +775,7 @@
     "joy-arp": {
       "type": "oscillator",
       "waveform": "sawtooth",
-      "volume": 0.065,
+      "volume": 0.052000000000000005,
       "detune": 0,
       "velocitySensitivity": 0.9,
       "envelope": {
@@ -825,7 +828,7 @@
       "type": "oscillator",
       "displayName": "Recorded organ melody",
       "orchestraGroup": "pipe-organ",
-      "volume": 3.1,
+      "volume": 12.4,
       "velocitySensitivity": 0.65,
       "envelope": {
         "attack": 0.012,
@@ -842,7 +845,8 @@
           "peakAmplitude": 0.087310791015625,
           "sourceUrl": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_C4.wav",
           "library": "vcsl",
-          "sha256": "9f3b80ef47d908b8acae4d6e7898a28e8179c3e090d6ee1ff4c326d35ea1d945"
+          "sha256": "9f3b80ef47d908b8acae4d6e7898a28e8179c3e090d6ee1ff4c326d35ea1d945",
+          "gain": 1
         },
         {
           "url": "api/audio/samples/orchestra-pipe-organ-27.wav",
@@ -852,7 +856,8 @@
           "peakAmplitude": 0.04693603515625,
           "sourceUrl": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_A4.wav",
           "library": "vcsl",
-          "sha256": "5ac10b40fb5cb026e3e487e05e24a1b0aeda35fa8df956d48f8c9d9fd18bff38"
+          "sha256": "5ac10b40fb5cb026e3e487e05e24a1b0aeda35fa8df956d48f8c9d9fd18bff38",
+          "gain": 1.8602080624187256
         },
         {
           "url": "api/audio/samples/orchestra-pipe-organ-28.wav",
@@ -862,7 +867,8 @@
           "peakAmplitude": 0.0595703125,
           "sourceUrl": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_C5.wav",
           "library": "vcsl",
-          "sha256": "abcfa8821cd0ff1279f427b71cfad6467d39b0a56481fda4f164880df8f6ddcc"
+          "sha256": "abcfa8821cd0ff1279f427b71cfad6467d39b0a56481fda4f164880df8f6ddcc",
+          "gain": 1.4656762295081966
         }
       ],
       "reverb": {
