@@ -56,7 +56,7 @@ function stats(model){var scheduled=model.state==='scheduled',productive=schedul
  var aggregate={id:'aggregate',name:model.scope,actual:priorActual+productive,remaining:astd/1.2-priorActual-productive,standard:astd-priorActual-productive};
  if(model.comparison==='tie')aggregate.remaining=trip.remaining;
  if(model.comparison==='missing')aggregate.remaining=NaN;
- if(model.comparison==='failed'){trip.remaining=-40000;aggregate.remaining=-125000;trip.standard=-5000;aggregate.standard=-5000;}
+ if(model.comparison==='failed'){trip.actual=30*60000+5000;aggregate.actual=150*60000+5000;trip.remaining=tstd/1.1-trip.actual;aggregate.remaining=astd/1.2-aggregate.actual;trip.standard=tstd-trip.actual;aggregate.standard=astd-aggregate.actual;}
  return{trip:trip,aggregate:aggregate,scheduled:scheduled};
 }
 function value(goal,model,intervalData){if(!Number.isFinite(goal.remaining))return '—';if(model.view==='actual')return duration(goal.actual);if(model.view==='end'){var now=14*3600000,origin=model.state==='scheduled'?now+30*60000:now,remaining=goal.remaining;if(goal.standard<=0&&remaining<=0)return clock(now);return clock(origin+remaining+((intervalData&&!intervalData.down)?intervalData.pause:0));}return duration(goal.remaining);}

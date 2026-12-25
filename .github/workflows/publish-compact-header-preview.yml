@@ -61,9 +61,9 @@ jobs:
           for file in index.html preview.css preview.js idle-scheduled-running.png breaks-and-down.png auto-variations.png christmas-intervals.png halloween-intervals.png; do
             install -m 644 "$STAGE/$file" "$ROOT/$file"
           done
-          printf '{"version":"TOP001","commit":"%s","scope":"compact-header-preview"}\n' "$RELEASE_SHA" > "$ROOT/build-version.json"
+          printf '{"version":"TOP002","commit":"%s","scope":"compact-header-preview"}\n' "$RELEASE_SHA" > "$ROOT/build-version.json"
           chmod 644 "$ROOT/build-version.json"
-          printf 'Published TOP001 at https://wmof.sashort-apps.com/previews/compact-bar-header/\n'
+          printf 'Published TOP002 at https://wmof.sashort-apps.com/previews/compact-bar-header/\n'
           REMOTE
           curl --fail --silent --show-error "https://wmof.sashort-apps.com/previews/compact-bar-header/build-version.json?publish=$GITHUB_RUN_ID"
           printf '\n'
