@@ -48,6 +48,7 @@
         endLock.addEventListener('click',()=>document.getElementById('endTimeGoalLock').click());root.append(endLock);view.endLock=endLock;
         const schedule=()=>{if(!view.frame)view.frame=requestAnimationFrame(()=>{view.frame=0;update(view);});};
         view.schedule=schedule;
+        view.modeObserver=new MutationObserver(schedule);view.modeObserver.observe(app,{attributes:true,attributeFilter:['data-action-display','data-percentage-display','data-break-picker-preview']});
         view.resize=new ResizeObserver(()=>fit(view));view.resize.observe(readouts);view.resize.observe(root);
         const original=document.getElementById('endTimeGoalLock');
         if(original){view.lockObserver=new MutationObserver(schedule);view.lockObserver.observe(original,{attributes:true,attributeFilter:['hidden','aria-label','aria-pressed']});}
@@ -83,6 +84,11 @@
                     size=Math.min(size,maximum*Math.max(1,button.clientWidth-12)/Math.max(1,width));
                 }
                 const value=Math.max(minimum,size)+'px';if(view.readouts.style.getPropertyValue(property)!==value)view.readouts.style.setProperty(property,value);
+            }
+            if(!view.idle.hidden&&view.idle.dataset.empty!=='true'){
+                const style=getComputedStyle(view.idle),maximum=21;ctx.font=style.fontWeight+' '+maximum+'px '+style.fontFamily;
+                const width=[...view.idle.children].reduce((sum,node)=>sum+ctx.measureText(node.textContent).width,0);
+                view.idle.style.fontSize=Math.max(12,Math.min(maximum,maximum*Math.max(1,view.idle.clientWidth-38)/Math.max(1,width)))+'px';
             }
             const original=document.getElementById('endTimeGoalLock'),cloud=document.getElementById('cloudButton')||document.querySelector('.cloud-button');
             if(original){
@@ -146,7 +152,7 @@
             view.order=order.join('|');
             for(let i=0;i<view.cells.length;i++){
                 const cell=view.cells[i],id=i===0?'trip':'total';if(!order.includes(id)){cell.button.hidden=true;continue;}
-                cell.button.style.order=String(order.indexOf(id));
+                cell.button.style.order=String(order.indexOf(id));cell.button.dataset.first=String(order.indexOf(id)===0);
                 const row=rows.get(id),available=id!=='total'||summary.total?.hasContributingTrips!==false;
                 const scheduled=id==='trip'&&new Date(ui.trip_start_component?.value).getTime()>now.getTime();
                 const value=!available?'—':mode==='elapsed'&&scheduled?duration(0):row?.display??duration(row?.remaining);
@@ -157,6 +163,8 @@
             view.standard.button.title=text(ids.edit);
             view.readouts.dataset.auto=String(auto);
         }
+        const upcoming=ui.goal_bar?.next_goal?.ids||[];
+        for(const cell of [...view.cells,view.standard])cell.button.dataset.next=String(active&&upcoming.includes(cell.button.dataset.goal));
         if(before!==structure||previousOrder!==view.order)animateReadouts(view,previous,priorVisible);
         fit(view);
         if(changed){
@@ -180,7 +188,7 @@
     }
     function render(app,state,options={}) {
         let view=views.get(app);
-        if(!view&&(app.dataset.actionDisplay!=='compact'||app.dataset.percentageDisplay!=='bar'||document.body.classList.contains('settings-page')))return;
+        if(document.body.classList.contains('settings-page'))return;
         view ||= init(app);view.state=state;view.options=options;view.schedule();
     }
     globalThis.WMOFCompactHeader=Object.freeze({render});

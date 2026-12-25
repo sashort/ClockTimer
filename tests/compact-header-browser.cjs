@@ -13,6 +13,7 @@ const fixture=require('./order-filler-master-fixture.cjs');
    document.querySelector('#percentageDisplayBar').click();await WMOFLayoutMotion.whenSettled();
   });
   await p.clock.runFor(1200);
+  if(!await root.isVisible())console.log('HEADER_BOOTSTRAP',JSON.stringify(await p.evaluate(()=>({app:document.querySelector('#app')?.dataset,header:document.querySelector('.compact-top-header')?.outerHTML,api:typeof WMOFCompactHeader,errors:globalThis.compactHeaderErrors}))),f.errors);
   assert(await root.isVisible());assert.equal(await p.locator('.compact-top-idle').innerText(),'No Trip');
   for(const lock of ['trip','standard',null]){
    await op(lock=>clockTimer.configure({goal_type:'auto',auto_goal_override:lock}),lock);await p.clock.runFor(400);
