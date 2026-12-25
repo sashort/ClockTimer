@@ -1,0 +1,78 @@
+name: Publish compact header preview
+on:
+  push:
+    branches: ['codex/compact-bar-header-preview']
+    paths: ['previews/compact-bar-header/**', '.github/workflows/publish-compact-header-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: wmof-compact-header-preview
+  cancel-in-progress: false
+jobs:
+  render-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render mobile header examples
+        shell: bash
+        run: |
+          set -euo pipefail
+          CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          render_sheet() {
+            local name="$1" sheet="$2" theme="$3"
+            local url="file://$GITHUB_WORKSPACE/previews/compact-bar-header/index.html?render=1&sheet=$sheet&theme=$theme"
+            local dom="$RUNNER_TEMP/$name.html"
+            "$CHROME" --headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --window-size=1400,900 --virtual-time-budget=1500 --dump-dom "$url" > "$dom" 2>/dev/null
+            local height
+            height="$(python -c 'import re,sys; t=open(sys.argv[1]).read(); m=re.search(r"data-preview-height=\"(\d+)\"",t); print(min(4096,max(500,int(m.group(1))))) if m else sys.exit("Preview did not finish rendering")' "$dom")"
+            "$CHROME" --headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size="1400,$height" --virtual-time-budget=1800 --screenshot="$GITHUB_WORKSPACE/previews/compact-bar-header/$name.png" "$url" 2>/dev/null
+            printf 'RENDERED %s 1400x%s\n' "$name" "$height"
+          }
+          render_sheet idle-scheduled-running 1 default
+          render_sheet breaks-and-down 2 default
+          render_sheet auto-variations 3 default
+          render_sheet christmas-intervals 2 christmas
+          render_sheet halloween-intervals 2 halloween
+      - name: Publish preview files
+        shell: bash
+        env:
+          LAMP_HOST: ${{ secrets.LAMP_HOST }}
+          LAMP_USER: ${{ secrets.LAMP_USER }}
+          LAMP_SSH_KEY: ${{ secrets.LAMP_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$LAMP_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$LAMP_HOST" >> ~/.ssh/known_hosts
+          TARGET="$LAMP_USER@$LAMP_HOST"
+          STAGE="/tmp/wmof-compact-header-$GITHUB_RUN_ID"
+          ssh -i ~/.ssh/id_ed25519 "$TARGET" "mkdir -p '$STAGE'"
+          scp -i ~/.ssh/id_ed25519 previews/compact-bar-header/index.html previews/compact-bar-header/preview.css previews/compact-bar-header/preview.js previews/compact-bar-header/*.png "$TARGET:$STAGE/"
+          ssh -i ~/.ssh/id_ed25519 "$TARGET" bash -s -- "$GITHUB_SHA" "$GITHUB_RUN_ID" <<'REMOTE'
+          set -euo pipefail
+          RELEASE_SHA="$1"
+          STAGE="/tmp/wmof-compact-header-$2"
+          ROOT="/opt/bitnami/apache2/htdocs/previews/compact-bar-header"
+          install -d -m 755 "$ROOT"
+          for file in index.html preview.css preview.js idle-scheduled-running.png breaks-and-down.png auto-variations.png christmas-intervals.png halloween-intervals.png; do
+            install -m 644 "$STAGE/$file" "$ROOT/$file"
+          done
+          printf '{"version":"TOP001","commit":"%s","scope":"compact-header-preview"}\n' "$RELEASE_SHA" > "$ROOT/build-version.json"
+          chmod 644 "$ROOT/build-version.json"
+          printf 'Published TOP001 at https://wmof.sashort-apps.com/previews/compact-bar-header/\n'
+          REMOTE
+          curl --fail --silent --show-error "https://wmof.sashort-apps.com/previews/compact-bar-header/build-version.json?publish=$GITHUB_RUN_ID"
+          printf '\n'
+      - name: Return rendered preview images
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in idle-scheduled-running breaks-and-down auto-variations christmas-intervals halloween-intervals; do
+            printf 'PREVIEW_IMAGE_%s_BEGIN\n' "$name"
+            base64 -w 0 "previews/compact-bar-header/$name.png"
+            printf '\nPREVIEW_IMAGE_%s_END\n' "$name"
+          done
