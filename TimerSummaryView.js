@@ -118,7 +118,7 @@
    const app=this.app;if(app.dataset.percentageDisplay!=='bar'||app.clientHeight<300)return;
    const style=getComputedStyle(app),px=name=>parseFloat(style.getPropertyValue(name))||0;
    const compact=app.dataset.actionDisplay==='compact',down=app.dataset.intervalState==='down';
-   const header=app.querySelector('.app-header')?.getBoundingClientRect().height||42,summary=px('--timer-summary-header-height')||78;
+   const header=app.querySelector('.app-header')?.getBoundingClientRect().height||42,summary=app.dataset.compactHeader==='true'?px('--compact-top-primary-height')+(app.dataset.compactHeaderRows==='2'?px('--compact-top-interval-height'):0):px('--timer-summary-header-height')||78;
    const footer=px('--trip-log-row-height')+px('--speech-command-row-height')+px('--speech-mic-row-height');
    const rails=compact?(app.clientHeight<=650?104:132):0;
    const contentWidth=app.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),contentHeight=app.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);

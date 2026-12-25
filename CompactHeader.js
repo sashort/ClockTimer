@@ -44,6 +44,7 @@
         const view={app,root,readouts,idle,interval,borrowed:new Map(),frame:0,fitFrame:0};
         view.cells=[cell(view),cell(view)];view.standard=cell(view,true);
         view.cells[0].button.dataset.goal='trip';view.cells[1].button.dataset.goal='total';view.standard.button.style.order='2';view.motion=new Map();
+        for(const [index,cell] of [...view.cells,view.standard].entries()){cell.value.id='compactHeaderTime'+index;cell.button.setAttribute('aria-describedby',cell.value.id);}
         const endLock=document.createElement('button');endLock.className='compact-top-deadline';endLock.type='button';endLock.hidden=true;endLock.innerHTML=lockSvg;
         endLock.addEventListener('click',()=>document.getElementById('endTimeGoalLock').click());root.append(endLock);view.endLock=endLock;
         const schedule=()=>{if(!view.frame)view.frame=requestAnimationFrame(()=>{view.frame=0;update(view);});};
@@ -68,7 +69,7 @@
         cell.button.hidden=false;cell.button.disabled=disabled;cell.button.dataset.goal=id;
         cell.button.dataset.locked=String(Boolean(locked));cell.button.dataset.selected=String(Boolean(selected));
         cell.lock.hidden=!locked;put(cell.label,label);put(cell.metric,metric);put(cell.value,value);
-        cell.button.setAttribute('aria-label',[label,metric,value].join(' '));
+        const caption=[label,metric].join(' ');if(cell.button.getAttribute('aria-label')!==caption)cell.button.setAttribute('aria-label',caption);
     }
     function fit(view) {
         if(view.root.hidden||view.fitFrame)return;
@@ -125,6 +126,7 @@
         if(timer)timer.hidden=previewActive||!intervalActive;
         if(intervalActive&&!previewActive&&timer){
             delete timer.dataset.breakOverGoal;timer.querySelector('.break-over-duration')?.remove();
+            for(const label of timer.querySelectorAll(':scope > span:not(.break-buffer-side),:scope > output'))label.style.removeProperty('font-size');
             const down=controls.downVisiblePanel,interval=ui.interval_state;
             const milliseconds=down?interval?.elapsedMilliseconds:interval?.countdownMilliseconds??interval?.remainingMilliseconds;
             const value=Number.isFinite(milliseconds)?duration(milliseconds):down?document.getElementById('downElapsedValue').textContent:controls.breakClock;

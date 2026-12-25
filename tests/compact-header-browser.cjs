@@ -82,10 +82,26 @@ const fixture=require('./order-filler-master-fixture.cjs');
     });
     for(const item of geometry){assert(!item.overflow,theme+' '+width+' no clipped cells '+JSON.stringify(item));assert(item.value<=item.width,theme+' values fit');}
     await p.screenshot({path:path.join(output,theme+'-'+width+'.png')});
-    if(width===390)console.log('COMPACT_HEADER_IMAGE '+theme+' '+(await p.locator('.compact-top-header').screenshot()).toString('base64'));
+    if(width===390){
+     const contrast=await p.locator('.compact-top-header').evaluate(root=>{
+      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+      function luminance(color){ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data].slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);}
+      function ratio(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
+      const base=getComputedStyle(root).backgroundColor,values=[];
+      for(const cell of root.querySelectorAll('.compact-top-cell:not([hidden])')){
+       const style=getComputedStyle(cell),background=style.backgroundColor==='rgba(0, 0, 0, 0)'?base:style.backgroundColor;
+       for(const child of cell.querySelectorAll('.compact-top-name,.compact-top-metric,.compact-top-value'))values.push(ratio(getComputedStyle(child).color,background));
+      }
+      return Math.min(...values);
+     });
+     assert(contrast>=4.5,theme+' readout contrast '+contrast);
+     console.log('COMPACT_HEADER_IMAGE '+theme+' '+(await p.locator('.compact-top-header').screenshot()).toString('base64'));
+    }
    }
   }
   await op(()=>clockTimer.endInterval());await p.clock.runFor(500);
+  await p.clock.fastForward(2*3600000);await p.clock.runFor(500);
+  assert.equal(await p.locator('.compact-top-cell[data-next=true]').count(),0,'all failed goals and Standard have no next-goal styling');
   await op(async()=>{document.querySelector('#actionDisplayFull').click();await WMOFLayoutMotion.whenSettled();});await p.clock.runFor(500);
   assert.equal(await p.locator('#app').getAttribute('data-compact-header'),null);
   assert.equal(await p.locator('.trip-summary > .compact-interval-timer').count(),1,'existing timer restored');
