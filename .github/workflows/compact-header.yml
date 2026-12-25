@@ -38,14 +38,14 @@ jobs:
             cd tests
             npx playwright install chromium
           fi
-      - name: Header state, theme and fit checks
-        run: node tests/compact-header-browser.cjs
-      - name: Existing countdown behavior and Compact replacement
-        run: node tests/next-goal-countdown-browser.cjs
       - name: Interval attention and buffer enclosure
         run: |
           node tests/timer-attention-browser.cjs
           node tests/break-buffer-layout-browser.cjs
+      - name: Header state, theme and fit checks
+        run: node tests/compact-header-browser.cjs
+      - name: Existing countdown behavior and Compact replacement
+        run: node tests/next-goal-countdown-browser.cjs
       - name: Existing Compact controls
         run: node tests/compact-actions-browser.cjs
       - name: Check template and locale references

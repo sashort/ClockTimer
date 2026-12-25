@@ -47,7 +47,7 @@
 .compact-top-interval {grid-row:2;position:relative;min-height:0;min-width:0;display:grid;place-items:center;overflow:hidden;}
 .app[data-compact-header="true"] .compact-top-interval > :is(.compact-interval-timer,.pending-break-main-preview):not([hidden]) {
     display:grid;grid-column:1;grid-row:1;align-content:center;justify-items:center;gap:3px;
-    position:relative;min-height:0;width:100%;height:100%;padding:8px 0;box-sizing:border-box;z-index:1;
+    position:relative;min-height:0;width:100%;height:auto;align-self:center;padding:8px 0;box-sizing:border-box;z-index:1;
     color:var(--compact-top-ink);font-variant-numeric:tabular-nums;
 }
 .app[data-compact-header="true"] .compact-top-interval :is(.compact-interval-timer,.pending-break-main-preview) > span:not(.break-buffer-side) {font-size:14px;line-height:1.1;color:var(--compact-top-ink);font-weight:700;}
