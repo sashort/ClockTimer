@@ -85,3 +85,6 @@ html[data-layout-settings-pending="true"] .compact-top-header {visibility:hidden
 }
 
 .compact-top-cell[data-next="true"] {box-shadow:inset 0 0 0 1.5px var(--timer-attention-mid,var(--wm-blue-light))!important;}
+
+.compact-top-cell {transition:background-color 180ms ease,box-shadow 180ms ease;}
+@media(prefers-reduced-motion:reduce) {.compact-top-cell {transition:none!important;}}

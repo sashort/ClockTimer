@@ -60,6 +60,9 @@ const fixture=require('./order-filler-master-fixture.cjs');
   await p.locator('#numberPadDialog .number-pad-close').click();await p.clock.runFor(600);
   await p.locator('.compact-top-cell[data-goal=trip]').click();await p.clock.runFor(400);
   assert.notEqual(await p.evaluate(()=>clockTimer.getGoalGridSnapshot().mode),'remaining','primary value cycles shared mode');
+  await p.locator('#breakButton').click();await p.clock.runFor(600);
+  assert(await p.locator('.compact-top-interval .pending-break-main-preview').isVisible(),'pre-break countdown keeps wings in row two');
+  await op(()=>document.querySelector('#breakDialog').close());await p.clock.runFor(500);
   await op(()=>clockTimer.startInterval('down'));await p.clock.runFor(700);
   assert.equal(await p.locator('#app').getAttribute('data-compact-header-rows'),'2');
   assert(await p.locator('.compact-top-interval .compact-interval-timer').isVisible());
@@ -78,6 +81,7 @@ const fixture=require('./order-filler-master-fixture.cjs');
     });
     for(const item of geometry){assert(!item.overflow,theme+' '+width+' no clipped cells '+JSON.stringify(item));assert(item.value<=item.width,theme+' values fit');}
     await p.screenshot({path:path.join(output,theme+'-'+width+'.png')});
+    if(width===390)console.log('COMPACT_HEADER_IMAGE '+theme+' '+(await p.locator('.compact-top-header').screenshot()).toString('base64'));
    }
   }
   await op(()=>clockTimer.endInterval());await p.clock.runFor(500);

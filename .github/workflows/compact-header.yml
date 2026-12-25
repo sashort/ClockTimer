@@ -15,7 +15,7 @@ permissions:
   contents: write
 concurrency:
   group: compact-header-checks
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   compact-header:
     runs-on: ubuntu-latest
@@ -29,8 +29,14 @@ jobs:
         run: node scripts/build-pages.cjs
       - run: npm install --no-audit --no-fund
         working-directory: tests
-      - run: npx playwright install --with-deps chromium
-        working-directory: tests
+      - name: Use runner Chrome
+        run: |
+          if command -v google-chrome >/dev/null; then
+            echo "BROWSER_EXECUTABLE=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            cd tests
+            npx playwright install chromium
+          fi
       - name: Header state, theme and fit checks
         run: node tests/compact-header-browser.cjs
       - name: Existing countdown behavior and Compact replacement

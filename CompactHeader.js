@@ -90,7 +90,7 @@
                 const width=[...view.idle.children].reduce((sum,node)=>sum+ctx.measureText(node.textContent).width,0);
                 view.idle.style.fontSize=Math.max(12,Math.min(maximum,maximum*Math.max(1,view.idle.clientWidth-38)/Math.max(1,width)))+'px';
             }
-            const original=document.getElementById('endTimeGoalLock'),cloud=document.getElementById('cloudButton')||document.querySelector('.cloud-button');
+            const original=document.getElementById('endTimeGoalLock'),cloud=document.getElementById('scopeConnectionButton');
             if(original){
                 view.endLock.hidden=original.hidden;
                 for(const name of ['aria-label','aria-pressed']){const value=original.getAttribute(name);if(value!==null)view.endLock.setAttribute(name,value);}
@@ -109,14 +109,14 @@
         const mode=snapshot.mode,metric=text(ids[mode==='elapsed'?'elapsed':mode==='calculated-end'?'end':'remaining']);
         const rows=new Map(snapshot.rows.map(row=>[row.id,row]));
         const totalLabel=options.totalLabel||text('e6200001-0000-4000-8000-000000000009');
-        const structure=[active,ui.break_only,auto,aggregate,Boolean(controls.downVisiblePanel||controls.breakLabel),Boolean(app.dataset.breakPickerPreview)].join('|');
+        const structure=[active,ui.break_only,auto,aggregate,Boolean(controls.downVisiblePanel||controls.breakLabel),app.hasAttribute('data-break-picker-preview')].join('|');
         const before=view.structure;view.structure=structure;
         const previousOrder=view.order;
         const previous=new Map([...view.cells,view.standard].map(cell=>[cell.button,cell.button.getBoundingClientRect()]));
         const priorVisible=!view.readouts.hidden;
         app.dataset.compactHeader='true';view.root.hidden=false;
         const preview=app.querySelector('.pending-break-main-preview');
-        const previewActive=Boolean(app.dataset.breakPickerPreview&&preview&&!preview.hidden);
+        const previewActive=Boolean(app.hasAttribute('data-break-picker-preview')&&preview&&!preview.hidden);
         const intervalActive=Boolean(controls.downVisiblePanel||controls.breakLabel);
         const timer=options.timer;
         borrow(view,timer);if(previewActive)borrow(view,preview);
@@ -143,7 +143,7 @@
                 view.idle.dataset.empty='false';
                 const actual=rows.get('total')?.actual;
                 put(view.idle.firstElementChild,totalLabel+' · '+(contributes&&Number.isFinite(actual)?actual.toFixed(2)+'%':'—'));
-                put(view.idle.lastElementChild,text(balance<0?'d7400001-0000-4000-8000-000000000013':'d7400001-0000-4000-8000-000000000012',{goal:totalLabel})+' '+(contributes?duration(Math.abs(balance)):'—'));
+                put(view.idle.lastElementChild,text(balance<0?'d7400001-0000-4000-8000-000000000013':'d7400001-0000-4000-8000-000000000012',{goal:''}).trim()+' '+(contributes?duration(Math.abs(balance)):'—'));
             }
         }
         if(active&&!timerOnly){
