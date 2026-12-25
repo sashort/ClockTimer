@@ -129,7 +129,8 @@
             for(const label of timer.querySelectorAll(':scope > span:not(.break-buffer-side),:scope > output'))label.style.removeProperty('font-size');
             const down=controls.downVisiblePanel,interval=ui.interval_state;
             const milliseconds=down?interval?.elapsedMilliseconds:interval?.countdownMilliseconds??interval?.remainingMilliseconds;
-            const value=Number.isFinite(milliseconds)?duration(milliseconds):down?document.getElementById('downElapsedValue').textContent:controls.breakClock;
+            const existing=down?document.getElementById('downElapsedValue').textContent:controls.breakClock;
+            const value=Number.isFinite(milliseconds)&&milliseconds<0?duration(milliseconds):existing||duration(milliseconds);
             timer.dataset.kind=down?'down':String(state.tripStatus||'break').replaceAll('_','-');
             globalThis.WMOFCompactActions.renderCountdown(timer,{label:down?text(ids.down):globalThis.WMOFCompactActions.intervalCaption(state),clock:value,buffer:down?null:globalThis.WMOFCompactActions.visibleBuffer(state),kind:timer.dataset.kind});
         }

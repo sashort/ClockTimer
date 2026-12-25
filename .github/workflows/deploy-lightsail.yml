@@ -656,6 +656,12 @@ jobs:
         run: node tests/home-keyboard-browser.cjs
         env:
           HOME_KEYBOARD_BASE_URL: https://wmof.sashort-apps.com/
+      - name: Verify live build receipt
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 3 "https://wmof.sashort-apps.com/build-version.json?release=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/clocktimer-live-build.json"
+          python3 -c 'import json,os,re; r=json.load(open(os.environ["RUNNER_TEMP"]+"/clocktimer-live-build.json")); assert r.get("commit")==os.environ["GITHUB_SHA"], "Live commit differs from this release"; assert re.fullmatch("[A-Z0-9]{6}",r.get("version","")), "Invalid live build version"; print("LIVE_BUILD_RECEIPT "+json.dumps(r))'
       - uses: actions/upload-artifact@v4
         if: ${{ always() && contains(github.event.head_commit.message, '[home-only]') }}
         with:
