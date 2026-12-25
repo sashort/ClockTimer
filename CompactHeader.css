@@ -1,0 +1,68 @@
+/* One primary row; an interval adds one row. Existing timer wings are reused. */
+.app[data-action-display="compact"][data-percentage-display="bar"][data-compact-header="true"] {
+    --compact-top-primary-height:88px;
+    --compact-top-interval-height:80px;
+    --compact-top-height:var(--compact-top-primary-height);
+    --timer-summary-header-height:var(--compact-top-height);
+    --timer-summary-row-height:calc(var(--compact-top-height) + var(--goal-bar-slot-height));
+    --compact-top-fill:color-mix(in srgb,var(--wm-blue-dark) 72%,var(--wm-blue-mid));
+    --compact-top-ink:var(--wm-white);
+    --compact-top-accent:var(--wm-yellow);
+}
+.app[data-action-display="compact"][data-percentage-display="bar"][data-compact-header="true"][data-compact-header-rows="2"] {--compact-top-height:calc(var(--compact-top-primary-height) + var(--compact-top-interval-height));}
+.app[data-action-display="compact"][data-percentage-display="bar"][data-compact-header="true"] .trip-summary {
+    grid-template-rows:var(--compact-top-height) var(--goal-bar-slot-height);
+}
+.app[data-action-display="compact"][data-percentage-display="bar"][data-compact-header="true"] .percent-summary {grid-row:2;}
+.app[data-compact-header="true"] :is(#standardTimeButton,.rendered-time-cell) {display:none!important;}
+.compact-top-header {display:none;}
+.app[data-compact-header="true"] .compact-top-header {
+    display:grid;grid-template-rows:var(--compact-top-primary-height) 0fr;
+    grid-column:1/-1;grid-row:1;position:relative;min-width:0;min-height:0;align-self:stretch;
+    color:var(--compact-top-ink);background:var(--compact-top-fill);border-radius:9px;overflow:hidden;isolation:isolate;
+    transition:grid-template-rows 300ms ease;
+}
+.app[data-compact-header="true"][data-compact-header-rows="2"] .compact-top-header {grid-template-rows:var(--compact-top-primary-height) 1fr;}
+.app[data-compact-header="true"] .compact-top-header[data-timer-only="true"] {grid-template-rows:0fr 1fr;}
+.compact-top-header [hidden] {display:none!important;}
+.compact-top-readouts {display:flex;min-width:0;align-items:stretch;padding:8px 0;--compact-top-value-size:28px;--compact-top-label-size:12px;}
+.compact-top-cell {
+    appearance:none;display:flex;flex:1 1 0;flex-direction:column;justify-content:center;align-items:center;gap:3px;
+    min-width:0;margin:0;padding:3px 5px;border:0;border-radius:0;border-left:1px solid color-mix(in srgb,var(--compact-top-ink) 25%,transparent);
+    background:transparent!important;box-shadow:none!important;color:var(--compact-top-ink)!important;
+    font:inherit;text-align:center;font-variant-numeric:tabular-nums;cursor:pointer;line-height:1.1;
+}
+.compact-top-cell:first-child {border-left:0;}
+.compact-top-cell[data-goal="total"]:has(~ .compact-top-cell[data-goal="trip"][style*="order: 1"]) {border-left:0;}
+.compact-top-name {display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;font-size:var(--compact-top-label-size);font-weight:700;max-width:100%;}
+.compact-top-lock {display:inline-flex;width:12px;height:12px;flex:0 0 12px;color:var(--compact-top-accent);}
+.compact-top-lock svg {width:100%;height:100%;}
+.compact-top-metric {font-size:10px;font-weight:600;white-space:nowrap;}
+.compact-top-value {font:800 var(--compact-top-value-size)/1.05 Arial,sans-serif;color:inherit;white-space:nowrap;}
+.compact-top-cell[data-selected="true"] .compact-top-name {color:var(--compact-top-accent);}
+.compact-top-cell[data-selected="true"]:not([data-locked="true"]) .compact-top-name::before {content:"";width:5px;height:5px;background:var(--compact-top-accent);border-radius:50%;flex-shrink:0;}
+.compact-top-cell:focus-visible {outline:2px solid var(--compact-top-accent);outline-offset:-3px;border-radius:7px;}
+.compact-top-cell:hover {background:color-mix(in srgb,var(--compact-top-ink) 6%,transparent)!important;}
+.compact-top-idle {grid-row:1;align-self:center;justify-self:center;max-width:100%;font-size:clamp(18px,5vw,26px);font-weight:750;text-align:center;}
+.compact-top-interval {grid-row:2;position:relative;min-height:0;min-width:0;display:grid;place-items:center;overflow:hidden;}
+.app[data-compact-header="true"] .compact-top-interval > :is(.compact-interval-timer,.pending-break-main-preview):not([hidden]) {
+    display:grid;grid-column:1;grid-row:1;align-content:center;justify-items:center;gap:3px;
+    position:relative;min-height:0;width:100%;height:100%;padding:8px 0;box-sizing:border-box;z-index:1;
+    color:var(--compact-top-ink);font-variant-numeric:tabular-nums;
+}
+.app[data-compact-header="true"] .compact-top-interval :is(.compact-interval-timer,.pending-break-main-preview) > span:not(.break-buffer-side) {font-size:14px;line-height:1.1;color:var(--compact-top-ink);font-weight:700;}
+.app[data-compact-header="true"] .compact-top-interval :is(.compact-interval-timer,.pending-break-main-preview) > output {font-size:30px;line-height:1.05;color:var(--compact-top-ink);font-weight:800;}
+.app[data-compact-header="true"] .compact-top-interval .timer-attention-surface {stroke:var(--timer-attention-mid,var(--wm-blue-light));stroke-width:2.5px;}
+.compact-top-deadline {position:absolute;top:2px;transform:translateX(-50%);width:22px;height:22px;padding:2px;border:0;background:var(--compact-top-fill);color:var(--compact-top-accent);z-index:4;}
+.compact-top-deadline svg {width:100%;height:100%;}
+html[data-layout-settings-pending="true"] .compact-top-header {visibility:hidden!important;}
+@media(max-height:650px) {
+    .app[data-action-display="compact"][data-percentage-display="bar"][data-compact-header="true"] {--compact-top-primary-height:72px;--compact-top-interval-height:70px;}
+    .compact-top-readouts {padding:4px 0;}
+    .app[data-compact-header="true"] .compact-top-interval :is(.compact-interval-timer,.pending-break-main-preview) > output {font-size:27px;}
+}
+@media(prefers-reduced-motion:reduce) {.compact-top-header {transition:none!important;}}
+
+.compact-top-idle {display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:0 12px;font-size:clamp(14px,4vw,21px);}
+.compact-top-idle[data-empty="true"] {justify-content:center;font-size:26px;}
+.compact-top-idle-percent {color:var(--compact-top-accent);}

@@ -30,7 +30,25 @@ const missed=await read();assert.deepEqual(missed.next.ids,['trip']);assert(miss
 await p.evaluate(()=>clockTimer.configure({auto_goal_override:null}));
 await p.waitForFunction(()=>clockTimer.uiState.goal_bar.next_goal.ids.join()==='total');
 await p.evaluate(()=>clockTimer.configure({goal_type:'trip',trip_goal:'120%'}));await p.waitForFunction(()=>document.querySelector('.compact-interval-timer > span').textContent==='Trip Goal In');
-for(const mode of ['full','compact']){console.log('checking '+mode);await operation(async mode=>{document.querySelector('#actionDisplay'+(mode==='full'?'Full':'Compact')).click();await WMOFLayoutMotion.whenSettled();},mode);await p.waitForTimeout(500);assert(await timer.isVisible(),mode+' shows goal countdown');
+for(const mode of ['full','compact']){console.log('checking '+mode);await operation(async mode=>{document.querySelector('#actionDisplay'+(mode==='full'?'Full':'Compact')).click();await WMOFLayoutMotion.whenSettled();},mode);await p.waitForTimeout(500);
+if(mode==='compact'){
+ await p.clock.runFor(500);
+ assert(await p.locator('.compact-top-header').isVisible(),'Compact Bar uses primary goal readouts');
+ assert.equal(await timer.isVisible(),false,'running goals share the primary row');
+ for(const lock of ['standard','total','trip']){
+  await p.evaluate(lock=>clockTimer.configure({goal_type:'auto',auto_goal_override:lock}),lock);await p.clock.runFor(400);
+  assert.equal(await p.locator('.compact-top-cell[data-locked=true]').getAttribute('data-goal'),lock);
+ }
+ for(const interval of ['down','break']){
+  await operation(interval=>clockTimer.startInterval(interval,...(interval==='break'?[60000]:[])),interval);await p.clock.runFor(400);
+  assert(await timer.isVisible(),'Compact interval remains visible');
+  assert.equal(await p.locator('#app').getAttribute('data-compact-header-rows'),'2');
+  await operation(()=>clockTimer.endInterval());await p.clock.runFor(400);
+  assert.equal(await timer.isVisible(),false,'resuming returns to one row');
+ }
+ continue;
+}
+assert(await timer.isVisible(),mode+' shows goal countdown');
 for(const lock of ['standard','total','trip']){await p.evaluate(lock=>clockTimer.configure({goal_type:'auto',auto_goal_override:lock}),lock);await p.waitForFunction(lock=>clockTimer.uiState.goal_bar.next_goal.ids.join()===lock&&document.querySelector('.compact-interval-timer output').textContent===clockTimer.uiState.goal_bar.next_goal.clock,lock);const locked=await read();assert.equal(locked.caption,lock==='standard'?'Standard In':clockLabel(locked.next)+' Goal In');}
 await p.evaluate(()=>clockTimer.configure({goal_type:'trip',auto_goal_override:null}));await p.waitForFunction(()=>document.querySelector('.compact-interval-timer > span').textContent==='Trip Goal In');let s=await read();assert.equal(s.caption,'Trip Goal In');assert(!/[⁺⁻]$/.test(s.text),'running countdown omits transient fractional signs');const timerBox=await timer.boundingBox(),standardBox=await p.locator('#standardTimeButton').boundingBox(),mainBox=await p.locator('.rendered-time-cell').boundingBox();assert(timerBox.y<standardBox.y&&Math.abs(timerBox.y-mainBox.y)<2,'next goal occupies former Standard slot; Standard sits alone beneath');assert.equal(s.text,s.next.clock);assert.notEqual(s.text,s.top,'countdown is goal-based; main readout stays Standard-based');const before=s.next.remaining_milliseconds;await p.clock.runFor(2100);s=await read();assert(s.next.remaining_milliseconds<before,'goal countdown ticks');assert.equal(s.text,s.next.clock);
 await operation(()=>clockTimer.startInterval('down'));await p.waitForTimeout(400);assert.equal(await timer.isVisible(),mode==='compact');if(mode==='compact')assert.match(await timer.textContent(),/Down Timer/);await operation(()=>clockTimer.endInterval());await p.waitForTimeout(400);assert(await timer.isVisible(),'countdown returns after Down');

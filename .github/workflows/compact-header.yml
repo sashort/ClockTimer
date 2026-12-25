@@ -1,0 +1,58 @@
+name: Compact Bar header checks
+on:
+  push:
+    branches: ['codex/compact-bar-header']
+    paths:
+      - 'CompactHeader.*'
+      - 'CompactActions.js'
+      - 'TimerSummaryView.js'
+      - 'templates/**'
+      - 'lang/en-US/ui-text.json'
+      - 'tests/compact-header-browser.cjs'
+      - 'tests/next-goal-countdown-browser.cjs'
+      - '.github/workflows/compact-header.yml'
+permissions:
+  contents: write
+concurrency:
+  group: compact-header-checks
+  cancel-in-progress: false
+jobs:
+  compact-header:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build pages from templates
+        run: node scripts/build-pages.cjs
+      - run: npm install --no-audit --no-fund
+        working-directory: tests
+      - run: npx playwright install --with-deps chromium
+        working-directory: tests
+      - name: Header state, theme and fit checks
+        run: node tests/compact-header-browser.cjs
+      - name: Existing countdown behavior and Compact replacement
+        run: node tests/next-goal-countdown-browser.cjs
+      - name: Existing Compact controls
+        run: node tests/compact-actions-browser.cjs
+      - name: Check template and locale references
+        run: |
+          node tests/template-language-references.mjs
+          node tests/shared-page-templates.mjs
+      - name: Save generated pages
+        run: |
+          git add index.html order-filler.html drop-in.html graphical-settings.html settings.html
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Build Compact Bar header pages [skip ci]"
+            git push origin HEAD:codex/compact-bar-header
+          fi
+          echo "VERIFIED_HEAD=$(git rev-parse HEAD)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compact-header-screenshots
+          path: tests/artifacts/compact-header/

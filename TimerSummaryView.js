@@ -25,7 +25,7 @@
    this.mutations.observe(row,{childList:true,characterData:true,attributes:true,attributeFilter:['hidden'],subtree:true});
    const app=row.closest('.app'),clock=app?.querySelector('clock-timer');
    if(clock)this.resize.observe(clock);
-   if(app){const keys=['data-speech-active','data-trip-log-pinned','data-action-display','data-percentage-display','data-compact-timed','data-goal-countdown','data-interval-state'],snapshot=()=>keys.map(k=>app.getAttribute(k)).join('|');this.layoutKey=snapshot();this.layoutChanges=new MutationObserver(()=>{const key=snapshot();if(key!==this.layoutKey){this.layoutKey=key;this.watchBalance();}});this.layoutChanges.observe(app,{attributes:true,attributeFilter:keys});}
+   if(app){const keys=['data-speech-active','data-trip-log-pinned','data-action-display','data-percentage-display','data-compact-header','data-compact-header-rows','data-compact-timed','data-goal-countdown','data-interval-state'],snapshot=()=>keys.map(k=>app.getAttribute(k)).join('|');this.layoutKey=snapshot();this.layoutChanges=new MutationObserver(()=>{const key=snapshot();if(key!==this.layoutKey){this.layoutKey=key;this.watchBalance();}});this.layoutChanges.observe(app,{attributes:true,attributeFilter:keys});}
    row.ownerDocument.fonts?.ready.then(schedule);
    schedule();
   }
@@ -36,7 +36,7 @@
   balance(){
    const row=this.row,app=row.closest('.app'),clock=app?.querySelector('clock-timer');if(!clock||app.clientHeight<300)return;
    const visible=e=>e&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden';
-   const timer=app.querySelector('.compact-interval-timer'),readouts=[...app.querySelectorAll('#standardTimeLabel,#standardTimeValue,#renderedTimeLabel,#renderedTimeValue')],topElements=visible(timer)&&!timer.hidden?timer.dataset.kind==='goal'?[...readouts,...timer.children]:[...timer.children]:readouts;
+   const timer=app.querySelector('.compact-interval-timer'),readouts=[...app.querySelectorAll('#standardTimeLabel,#standardTimeValue,#renderedTimeLabel,#renderedTimeValue')],topElements=app.dataset.compactHeader==='true'?[app.querySelector('.compact-top-header')]:visible(timer)&&!timer.hidden?timer.dataset.kind==='goal'?[...readouts,...timer.children]:[...timer.children]:readouts;
    const top=Math.max(...topElements.filter(visible).map(e=>e.getBoundingClientRect().bottom));
    const controls=app.querySelector('.trip-action-controls');let bottom;
    if(app.dataset.actionDisplay!=='compact'&&visible(controls)&&controls.getBoundingClientRect().height>0)bottom=controls.getBoundingClientRect().top;
@@ -113,7 +113,7 @@
  class TimerSpaceLayout{
   static views=new WeakMap();
   static attach(app){if(!app?.querySelector('.clock-region')||this.views.has(app))return;this.views.set(app,new this(app));}
-  constructor(app){this.app=app;const schedule=()=>{if(this.frame)return;this.frame=requestAnimationFrame(()=>{this.frame=0;this.fit();});};this.resize=new ResizeObserver(schedule);this.resize.observe(app);this.mutations=new MutationObserver(schedule);this.mutations.observe(app,{attributes:true,attributeFilter:['data-percentage-display','data-action-display','data-trip-state','data-interval-state','data-speech-active','data-trip-log-pinned','data-compact-timed','data-goal-countdown']});window.addEventListener('wmof-seasonal-theme-change',schedule);schedule();}
+  constructor(app){this.app=app;const schedule=()=>{if(this.frame)return;this.frame=requestAnimationFrame(()=>{this.frame=0;this.fit();});};this.resize=new ResizeObserver(schedule);this.resize.observe(app);this.mutations=new MutationObserver(schedule);this.mutations.observe(app,{attributes:true,attributeFilter:['data-percentage-display','data-action-display','data-trip-state','data-interval-state','data-speech-active','data-trip-log-pinned','data-compact-header','data-compact-header-rows','data-compact-timed','data-goal-countdown']});window.addEventListener('wmof-seasonal-theme-change',schedule);schedule();}
   fit(){
    const app=this.app;if(app.dataset.percentageDisplay!=='bar'||app.clientHeight<300)return;
    const style=getComputedStyle(app),px=name=>parseFloat(style.getPropertyValue(name))||0;
@@ -124,7 +124,7 @@
    const contentWidth=app.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),contentHeight=app.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
    const clock=down&&!compact?0:compact?Math.max(0,contentWidth-rails):contentWidth*.8;
    const controls=compact?0:down?(app.clientHeight<=650?156:230):app.querySelector('.trip-action-controls')?.getBoundingClientRect().height||0;
-   const reserve=(compact&&app.dataset.compactTimed==='true'||app.dataset.goalCountdown==='true')?(app.clientHeight<=650?64:76):0;
+   const reserve=app.dataset.compactHeader==='true'?0:(compact&&app.dataset.compactTimed==='true'||app.dataset.goalCountdown==='true')?(app.clientHeight<=650?64:76):0;
    const avatarExtra=(globalThis.WMOFGoalBarAvatar?.scale??2)-1,extra=(down?68:48)*avatarExtra;
    const minimum=(down?168:140)+extra;const spare=contentHeight-header-summary-footer-controls-reserve-clock-24-minimum;
    const height=Math.round(Math.max(minimum,Math.min(200+extra,minimum+Math.max(0,spare)*.5)));

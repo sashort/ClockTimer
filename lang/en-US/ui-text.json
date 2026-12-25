@@ -7922,6 +7922,11 @@
       "id": "f1200001-0000-4000-8000-000000000017",
       "text": "This browser does not support audio playback.",
       "default": "This browser does not support audio playback."
+    },
+    "f1300001-0000-4000-8000-000000000001": {
+      "id": "f1300001-0000-4000-8000-000000000001",
+      "text": "No Trip",
+      "default": "No Trip"
     }
   }
 }

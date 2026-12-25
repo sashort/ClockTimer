@@ -183,7 +183,7 @@
                 if(anchor.nextSibling!==button)anchor.after(button);button.querySelector(':scope > .compact-action-icon')?.remove();delete button.dataset.compactVisible;
                 if(ownedLabel&&!(button===primary&&controls.breakLabel))button.removeAttribute('aria-label');
             }
-            delete app.dataset.compactTimed;return;
+            delete app.dataset.compactTimed;globalThis.WMOFCompactHeader?.render(app,view.state,{totalLabel:view.totalLabel,timer});return;
         }
         const actions=down?['downResumeButton','downBreakButton','downCancelButton']:!active?['newTripButton','idleBreakButton']:paused?['endTripButton',...(controls.breakDownVisible?['breakDownButton']:[])]:[...(controls.primaryVisible!==false?['endTripButton']:[]),...(controls.breakVisible?['breakButton']:[]),...(controls.downVisible?['downButton']:[])];
         const information=[...(down?['downDetailsButton']:[]),...(app.dataset.tripLogPinned!=='false'?['tripLogButton']:[])];
@@ -199,6 +199,7 @@
             button.title=button.getAttribute('aria-label');
         }
 
+        globalThis.WMOFCompactHeader?.render(app,view.state,{totalLabel:view.totalLabel,timer});
     }
     let layoutQueue=Promise.resolve(),pendingLayouts=0,busyOverlay,busyApp,previousBusy;
     function showLayoutBusy(app){
@@ -239,12 +240,12 @@
             if(app){const colors=getComputedStyle(app);for(const key of ['fill','base','mid','light','ink','glow']){const property='--timer-attention-'+key,value=colors.getPropertyValue(property);if(host.style.getPropertyValue(property)!==value)host.style.setProperty(property,value);}}
         }
 
-        let caption=host.querySelector(':scope > .break-action-label'),value=host.querySelector(':scope > output');
+        let caption=host.classList.contains('compact-interval-timer')?host.querySelector(':scope > span:not(.break-buffer-side)'):host.querySelector(':scope > .break-action-label'),value=host.querySelector(':scope > output');
         if(!caption){caption=document.createElement('span');caption.className='break-action-label';host.append(caption);}
         if(!value){value=document.createElement('output');host.append(value);}
         if(caption.textContent!==label)caption.textContent=label||'';
         if(value.textContent!==clock)value.textContent=clock||'';
         renderBuffers(host,buffer);renderAttention(host,kind);
     }
-    globalThis.WMOFCompactActions=Object.freeze({render,renderCountdown});
+    globalThis.WMOFCompactActions=Object.freeze({render,renderCountdown,intervalCaption:breakCaption,visibleBuffer,refreshLayout(host){fitBuffers(host);fitAttention(host);}});
 })();
