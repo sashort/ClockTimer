@@ -103,6 +103,7 @@
         const {app,state,options}=view,clock=app.querySelector('clock-timer');
         if(!clock||app.dataset.actionDisplay!=='compact'||app.dataset.percentageDisplay!=='bar'||document.body.classList.contains('settings-page')){restore(view);return;}
         const now=new Date(state?.clock?.timestamp||Date.now()),snapshot=clock.getGoalGridSnapshot(now),summary=clock.getSummarySnapshot(now);
+        view.root.dataset.renderedAt=String(now.getTime());
         const ui=state.clock||clock.getUIState(now),controls=state.controls||{};
         const active=Boolean(ui.trip_active&&!ui.break_only),auto=ui.goal_type==='auto',aggregate=ui.goal_type==='total';
         const override=ui.auto_goal_override;

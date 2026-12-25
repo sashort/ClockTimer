@@ -353,6 +353,7 @@ jobs:
       - run: node scripts/ci-browser-resume.cjs node tests/layout-startup-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/goal-bar-interactions-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/compact-actions-browser.cjs
+      - run: node scripts/ci-browser-resume.cjs node tests/compact-header-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/start-in-down-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/goal-pad-layout-browser.cjs
       - run: node scripts/ci-browser-resume.cjs node tests/web-speech-login-browser.cjs

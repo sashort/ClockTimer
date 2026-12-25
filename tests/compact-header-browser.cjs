@@ -30,7 +30,8 @@ const fixture=require('./order-filler-master-fixture.cjs');
   async function check(mode,goalType){
    await op(({mode,goalType})=>{clockTimer.configure({goal_type:goalType});WMOFActions.toggleRenderedTime(mode);},{mode,goalType});await p.clock.runFor(400);
    const result=await p.evaluate(()=>{
-    const grid=clockTimer.getGoalGridSnapshot(),summary=clockTimer.getSummarySnapshot(),app=document.querySelector('#app');
+    const at=new Date(Number(document.querySelector('.compact-top-header').dataset.renderedAt));
+    const grid=clockTimer.getGoalGridSnapshot(at),summary=clockTimer.getSummarySnapshot(at),app=document.querySelector('#app');
     return {grid,summary,cells:[...document.querySelectorAll('.compact-top-cell')].filter(e=>!e.hidden).map(e=>({id:e.dataset.goal,value:e.querySelector('output').textContent,metric:e.querySelector('.compact-top-metric').textContent,order:Number(e.style.order||0)})),rows:app.dataset.compactHeaderRows};
    });
    assert.equal(result.rows,'1');
