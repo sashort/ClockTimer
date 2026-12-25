@@ -10,6 +10,7 @@ on:
       - 'lang/en-US/ui-text.json'
       - 'tests/compact-header-browser.cjs'
       - 'tests/next-goal-countdown-browser.cjs'
+      - 'tests/timer-attention-browser.cjs'
       - '.github/workflows/compact-header.yml'
 permissions:
   contents: write
@@ -41,6 +42,10 @@ jobs:
         run: node tests/compact-header-browser.cjs
       - name: Existing countdown behavior and Compact replacement
         run: node tests/next-goal-countdown-browser.cjs
+      - name: Interval attention and buffer enclosure
+        run: |
+          node tests/timer-attention-browser.cjs
+          node tests/break-buffer-layout-browser.cjs
       - name: Existing Compact controls
         run: node tests/compact-actions-browser.cjs
       - name: Check template and locale references
