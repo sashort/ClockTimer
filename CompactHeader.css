@@ -88,3 +88,6 @@ html[data-layout-settings-pending="true"] .compact-top-header {visibility:hidden
 
 .compact-top-cell {transition:background-color 180ms ease,box-shadow 180ms ease;}
 @media(prefers-reduced-motion:reduce) {.compact-top-cell {transition:none!important;}}
+
+.compact-top-deadline {left:calc(100% - 16px);top:0;width:18px;height:18px;}
+.compact-top-header[data-deadline="true"] .compact-top-readouts {padding-top:20px;padding-bottom:0;}

@@ -83,6 +83,12 @@
                     ctx.font=style.fontWeight+' '+maximum+'px '+style.fontFamily;
                     const width=ctx.measureText(element.textContent).width+(selector==='.compact-top-name'&&!button.querySelector('.compact-top-lock').hidden?15:0);
                     size=Math.min(size,maximum*Math.max(1,button.clientWidth-12)/Math.max(1,width));
+                    if(selector==='.compact-top-value'){
+                        const buttonStyle=getComputedStyle(button);
+                        const fixed=button.querySelector('.compact-top-name').getBoundingClientRect().height+button.querySelector('.compact-top-metric').getBoundingClientRect().height+
+                            (parseFloat(buttonStyle.paddingTop)||0)+(parseFloat(buttonStyle.paddingBottom)||0)+2*(parseFloat(buttonStyle.rowGap)||0);
+                        size=Math.min(size,Math.max(1,button.clientHeight-fixed)/1.05);
+                    }
                 }
                 const value=Math.max(minimum,size)+'px';if(view.readouts.style.getPropertyValue(property)!==value)view.readouts.style.setProperty(property,value);
             }
@@ -93,10 +99,16 @@
             }
             const original=document.getElementById('endTimeGoalLock'),cloud=document.getElementById('scopeConnectionButton');
             if(original){
-                view.endLock.hidden=original.hidden;
+                view.endLock.hidden=original.hidden;view.root.dataset.deadline=String(!original.hidden);
                 for(const name of ['aria-label','aria-pressed']){const value=original.getAttribute(name);if(value!==null)view.endLock.setAttribute(name,value);}
-                const box=(cloud||original).getBoundingClientRect(),root=view.root.getBoundingClientRect();
-                if(box.width)view.endLock.style.left=(box.left+box.width/2-root.left)+'px';
+                const root=view.root.getBoundingClientRect(),box=cloud?.getBoundingClientRect();
+                let center=root.right-16;
+                if(box?.width)center=box.left+box.width/2;
+                else if(cloud){
+                    const parent=cloud.parentElement.getBoundingClientRect(),style=getComputedStyle(cloud);
+                    if(parent.width)center=parent.right-(parseFloat(style.right)||0)-(parseFloat(style.width)||40)/2;
+                }
+                view.endLock.style.left=(Math.max(root.left+9,Math.min(root.right-9,center))-root.left)+'px';
             }
         });
     }
