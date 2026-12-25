@@ -83,3 +83,5 @@ html[data-layout-settings-pending="true"] .compact-top-header {visibility:hidden
     background:var(--timer-attention-fill,var(--wm-blue-dark))!important;
     border-radius:8px;color:var(--timer-attention-ink,var(--wm-white))!important;
 }
+
+.compact-top-cell[data-next="true"] {box-shadow:inset 0 0 0 1.5px var(--timer-attention-mid,var(--wm-blue-light))!important;}

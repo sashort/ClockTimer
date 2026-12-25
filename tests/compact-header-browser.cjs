@@ -4,7 +4,11 @@ const fixture=require('./order-filler-master-fixture.cjs');
  const f=await fixture({input:'transcript',clockTime:'2026-12-15T17:00:00Z',timezoneId:'America/New_York'});
  try{
   const p=f.page,op=require('./retained-page-operation.cjs')(p),root=p.locator('.compact-top-header');
-  await p.route('**/api/settings/',route=>route.fulfill({json:{userId:2,settings:{version:1}}}));
+  let settings={version:1};
+  await p.route('**/api/settings/',async route=>{
+   if(route.request().method()==='PATCH'){const body=route.request().postDataJSON();settings={...settings,[body.namespace]:{...settings[body.namespace],...body.changes}};}
+   await route.fulfill({json:{userId:2,settings}});
+  });
   await p.setViewportSize({width:390,height:844});
   await op(async()=>{
    await WMOFActions.connectUser('test','test');document.querySelector('#loginDialog').close();

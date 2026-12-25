@@ -164,7 +164,7 @@
             view.readouts.dataset.auto=String(auto);
         }
         const upcoming=ui.goal_bar?.next_goal?.ids||[];
-        for(const cell of [...view.cells,view.standard])cell.button.dataset.next=String(active&&upcoming.includes(cell.button.dataset.goal));
+        for(const cell of [...view.cells,view.standard])cell.button.dataset.next=String(active&&upcoming.includes(cell.button.dataset.goal)&&Number.isFinite(rows.get(cell.button.dataset.goal)?.remaining)&&rows.get(cell.button.dataset.goal).remaining>=0);
         if(before!==structure||previousOrder!==view.order)animateReadouts(view,previous,priorVisible);
         fit(view);
         if(changed){
