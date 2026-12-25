@@ -167,8 +167,19 @@
             view.standard.button.title=text(ids.edit);
             view.readouts.dataset.auto=String(auto);
         }
-        const upcoming=ui.goal_bar?.next_goal?.ids||[];
-        for(const cell of [...view.cells,view.standard])cell.button.dataset.next=String(active&&upcoming.includes(cell.button.dataset.goal)&&Number.isFinite(rows.get(cell.button.dataset.goal)?.remaining)&&rows.get(cell.button.dataset.goal).remaining>=0);
+        // Standard represents aggregate 100% in Aggregate mode, and Trip 100% otherwise.
+        // Choose among the visible readouts, retaining the Auto lock's identity.
+        const balances=new Map([...rows].map(([id,row])=>[id,row.remaining]));
+        if(aggregate)balances.set('standard',-summary.total?.netTimeMilliseconds);
+        const candidates=[...view.cells,view.standard].filter(cell=>!cell.button.hidden&&
+            (!auto||!override||cell.button.dataset.goal===override))
+            .map(cell=>balances.get(cell.button.dataset.goal)).filter(value=>Number.isFinite(value)&&value>=0);
+        const next=Math.min(...candidates);
+        for(const cell of [...view.cells,view.standard]){
+            const id=cell.button.dataset.goal,value=balances.get(id);
+            cell.button.dataset.next=String(active&&!cell.button.hidden&&Number.isFinite(value)&&value>=0&&
+                (!auto||!override||id===override)&&Math.abs(value-next)<1);
+        }
         if(before!==structure||previousOrder!==view.order)animateReadouts(view,previous,priorVisible);
         fit(view);
         if(changed){

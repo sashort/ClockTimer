@@ -51,6 +51,8 @@ const fixture=require('./order-filler-master-fixture.cjs');
    }
   }
   for(const type of ['trip','total','auto'])for(const mode of ['remaining','elapsed','calculated-end'])await check(mode,type);
+  await op(()=>clockTimer.configure({goal_type:'total',total_goal:'100%'}));await p.clock.runFor(400);
+  assert.deepEqual(await p.locator('.compact-top-cell[data-next=true]').evaluateAll(es=>es.map(e=>e.dataset.goal).sort()),['standard','total'],'aggregate 100% and its Standard balance share next-goal styling');
   for(const lock of ['trip','total','standard']){
    await op(lock=>clockTimer.configure({goal_type:'auto',auto_goal_override:lock}),lock);await p.clock.runFor(350);
    assert.equal(await p.locator('.compact-top-cell[data-locked=true]').getAttribute('data-goal'),lock);
