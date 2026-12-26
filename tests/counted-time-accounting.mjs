@@ -172,7 +172,7 @@ try {
     gained.renderedTimeMode='elapsed';
     assert.equal(gained.getUIState().time_component.value,20*60000,'elapsed is productive time, not productive time minus credit');
     assert.equal(gained.getSummarySnapshot().trip.renderedTime,'0:20:00','summary elapsed agrees with live elapsed');
-    assert.equal(gained.getGoalBarSnapshot().nodes.find(n=>n.id==='standard').time,'0:40:00','Standard elapsed target includes earned allowance');
+    assert.equal(gained.getGoalBarSnapshot().nodes.find(n=>n.id==='standard').time,'0:20:00','goal-bar Actual shows current productive work, independently of the target allowance');
     gained.renderedTimeMode='remaining';
     const snapshot=gained.captureState();const factualEvents=JSON.stringify(snapshot.events);
     gained.restoreState(snapshot);
