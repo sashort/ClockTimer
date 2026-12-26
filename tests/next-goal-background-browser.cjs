@@ -4,7 +4,14 @@ const assert=require('node:assert/strict'),path=require('node:path'),{chromium}=
  try{
   const p=await browser.newPage({viewport:{width:390,height:230}});
   await p.setContent('<main class="app" data-action-display="compact" data-percentage-display="bar" data-compact-header="true" style="display:block;width:100%;height:100%;padding:12px"><section class="trip-summary"><section class="compact-top-header"><div class="compact-top-readouts">'+['Trip','Day','Standard'].map((label,i)=>'<button class="compact-top-cell" type="button" data-goal="'+label.toLowerCase()+'" data-next="'+(i===0)+'" data-selected="'+(i===0)+'" data-locked="false"><span class="compact-top-name"><span class="compact-top-lock" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span class="compact-top-label">'+label+'</span></span><span class="compact-top-metric">Remaining</span><output class="compact-top-value">'+['5:16','13:00','8:00'][i]+'</output></button>').join('')+'</div></section></section></main>');
-  for(const file of ['styles/default/app.css','styles/halloween/index.css','styles/christmas/index.css','CompactHeader.css'])await p.addStyleTag({path:path.resolve(file)});
+  for(const file of ['styles/default/app.css','styles/halloween/index.css','styles/christmas/index.css','CompactHeader.css']){
+   if(process.env.NEXT_GOAL_STYLE_BASE_URL){
+    const response=await fetch(new URL(file+'?focused-style='+Date.now(),process.env.NEXT_GOAL_STYLE_BASE_URL));
+    assert(response.ok,'live stylesheet '+file);
+    const content=await response.text();assert.equal(content,require('node:fs').readFileSync(path.resolve(file),'utf8'),'deployed stylesheet matches release '+file);
+    await p.addStyleTag({content});
+   }else await p.addStyleTag({path:path.resolve(file)});
+  }
   await p.emulateMedia({reducedMotion:'reduce'});
   for(const theme of ['default','halloween','christmas']){
    await p.evaluate(theme=>document.documentElement.dataset.seasonalTheme=theme,theme);

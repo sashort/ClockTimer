@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 jobs:
   master:
-    if: ${{ !contains(github.event.head_commit.message, '[home-only]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[home-only]') && !contains(github.event.head_commit.message, '[compact-style-only]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:

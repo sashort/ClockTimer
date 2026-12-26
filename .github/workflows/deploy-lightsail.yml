@@ -11,6 +11,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  compact-style:
+    if: ${{ contains(github.event.head_commit.message, '[compact-style-only]') }}
+    runs-on: ubuntu-latest
+    outputs:
+      baseline: ${{ steps.scope.outputs.baseline }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/check-compact-style-release.cjs
+      - run: node tests/compact-style-workflow.cjs
+      - name: Verify CSS-only release scope against the live build
+        id: scope
+        run: node scripts/check-compact-style-release.cjs
+      - run: npm install --no-audit --no-fund
+        working-directory: tests
+      - name: Use runner Chrome
+        run: echo "BROWSER_EXECUTABLE=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - run: node tests/next-goal-background-browser.cjs
+      - run: node tests/compact-header-browser.cjs
   home-scope:
     if: ${{ contains(github.event.head_commit.message, '[home-only]') }}
     runs-on: ubuntu-latest
@@ -23,7 +46,7 @@ jobs:
           node-version: 22
       - run: node scripts/check-home-release.cjs
   wav-library:
-    if: ${{ !contains(github.event.head_commit.message, '[home-only]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[home-only]') && !contains(github.event.head_commit.message, '[compact-style-only]') }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -66,12 +89,13 @@ jobs:
           compression-level: 0
           retention-days: 7
   mobile-keyboard:
+    if: ${{ !contains(github.event.head_commit.message, '[compact-style-only]') }}
     uses: ./.github/workflows/mobile-keyboard.yml
   server-speech-tests:
-    if: ${{ !contains(github.event.head_commit.message, '[home-only]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[home-only]') && !contains(github.event.head_commit.message, '[compact-style-only]') }}
     uses: ./.github/workflows/speech-server.yml
   speech-tests:
-    if: ${{ !contains(github.event.head_commit.message, '[home-only]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[home-only]') && !contains(github.event.head_commit.message, '[compact-style-only]') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -237,7 +261,7 @@ jobs:
           node tests/pocketsphinx-grammar-catalog.mjs
           node tests/speech-chain-actions.mjs
   settings-browser:
-    if: ${{ !contains(github.event.head_commit.message, '[home-only]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[home-only]') && !contains(github.event.head_commit.message, '[compact-style-only]') }}
     runs-on: ubuntu-latest
     needs: [wav-library]
     # browser-resume:start
@@ -408,7 +432,7 @@ jobs:
       - run: php -l graphical-settings.php
       - run: node scripts/ci-browser-resume.cjs php tests/graphical-settings-page.php
   break-session-backend:
-    if: ${{ !contains(github.event.head_commit.message, '[home-only]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[home-only]') && !contains(github.event.head_commit.message, '[compact-style-only]') }}
     runs-on: ubuntu-latest
     services:
       mariadb:
@@ -458,13 +482,13 @@ jobs:
           CLOCKTIMER_TEST_DSN: mysql:host=127.0.0.1;port=3306;dbname=clocktimer_test;charset=utf8mb4
           CLOCKTIMER_TEST_PASSWORD: clocktimer-test
   deploy:
-    if: ${{ always() && github.ref == 'refs/heads/web-speech-experiment' && needs.mobile-keyboard.result == 'success' && ((contains(github.event.head_commit.message, '[home-only]') && needs.home-scope.result == 'success') || (!contains(github.event.head_commit.message, '[home-only]') && needs.speech-tests.result == 'success' && needs.settings-browser.result == 'success' && needs.break-session-backend.result == 'success' && needs.server-speech-tests.result == 'success' && needs.wav-library.result == 'success')) }}
-    needs: [home-scope, speech-tests, settings-browser, break-session-backend, server-speech-tests, wav-library, mobile-keyboard]
+    if: ${{ always() && github.ref == 'refs/heads/web-speech-experiment' && ((contains(github.event.head_commit.message, '[compact-style-only]') && needs.compact-style.result == 'success') || (!contains(github.event.head_commit.message, '[compact-style-only]') && needs.mobile-keyboard.result == 'success' && ((contains(github.event.head_commit.message, '[home-only]') && needs.home-scope.result == 'success') || (!contains(github.event.head_commit.message, '[home-only]') && needs.speech-tests.result == 'success' && needs.settings-browser.result == 'success' && needs.break-session-backend.result == 'success' && needs.server-speech-tests.result == 'success' && needs.wav-library.result == 'success')))) }}
+    needs: [compact-style, home-scope, speech-tests, settings-browser, break-session-backend, server-speech-tests, wav-library, mobile-keyboard]
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/download-artifact@v4
-        if: ${{ !contains(github.event.head_commit.message, '[home-only]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[home-only]') && !contains(github.event.head_commit.message, '[compact-style-only]') }}
         with:
           pattern: wav-library-*
           path: wav-release
@@ -486,7 +510,7 @@ jobs:
           chmod 600 ~/.ssh/known_hosts
 
       - name: Stage WAV library before activating code
-        if: ${{ !contains(github.event.head_commit.message, '[home-only]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[home-only]') && !contains(github.event.head_commit.message, '[compact-style-only]') }}
         shell: bash
         env:
           LAMP_HOST: ${{ secrets.LAMP_HOST }}
@@ -510,8 +534,9 @@ jobs:
             'set -euo pipefail
              DEPLOY_BRANCH=web-speech-experiment
              HOME_ONLY="${{ contains(github.event.head_commit.message, '[home-only]') }}"
+             STYLE_ONLY="${{ contains(github.event.head_commit.message, '[compact-style-only]') }}"
 
-             if [ "$HOME_ONLY" != "true" ]; then
+             if [ "$HOME_ONLY" != "true" ] && [ "$STYLE_ONLY" != "true" ]; then
              if ! sudo -n /opt/bitnami/ctlscript.sh status mariadb; then
                echo "MariaDB is not running; starting it."
                sudo -n /opt/bitnami/ctlscript.sh start mariadb
@@ -550,8 +575,14 @@ jobs:
                sudo -n chmod u+rw inbound/.htaccess
              fi
 
+             if [ "$STYLE_ONLY" = "true" ]; then
+               test "$(git rev-parse HEAD)" = "${{ needs.compact-style.outputs.baseline }}"
+             fi
              git reset --hard HEAD
              git fetch --force origin "$DEPLOY_BRANCH:refs/remotes/origin/$DEPLOY_BRANCH"
+             if [ "$STYLE_ONLY" = "true" ]; then
+               test "$(git rev-parse "origin/$DEPLOY_BRANCH")" = "${{ github.sha }}"
+             fi
              git checkout -B "$DEPLOY_BRANCH" "origin/$DEPLOY_BRANCH"
              git reset --hard "origin/$DEPLOY_BRANCH"
 
@@ -566,6 +597,12 @@ jobs:
 
              echo "Deploy branch: $(git branch --show-current)"
              echo "Deploy commit: $(git rev-parse HEAD)"
+
+             if [ "$STYLE_ONLY" = "true" ]; then
+               python3 scripts/stamp-version.py
+               echo "Focused Compact Header style release activated."
+               exit 0
+             fi
 
              if [ "$HOME_ONLY" = "true" ]; then
                python3 scripts/stamp-version.py
@@ -640,16 +677,25 @@ jobs:
       - run: npm install --no-audit --no-fund
         working-directory: tests
       - run: npx playwright install --with-deps chromium
+        if: ${{ !contains(github.event.head_commit.message, '[compact-style-only]') }}
         working-directory: tests
+      - name: Use runner Chrome for focused live CSS verification
+        if: ${{ contains(github.event.head_commit.message, '[compact-style-only]') }}
+        run: echo "BROWSER_EXECUTABLE=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - name: Verify deployed next-goal stylesheet and contrast
+        if: ${{ contains(github.event.head_commit.message, '[compact-style-only]') }}
+        run: node tests/next-goal-background-browser.cjs
+        env:
+          NEXT_GOAL_STYLE_BASE_URL: https://wmof.sashort-apps.com/
       - name: Verify deployed Order Filler workflows
-        if: ${{ !contains(github.event.head_commit.message, '[home-only]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[home-only]') && !contains(github.event.head_commit.message, '[compact-style-only]') }}
         run: node tests/order-filler-post-deploy.cjs
         env:
           ORDER_FILLER_TEST_BASE_URL: https://wmof.sashort-apps.com/
           CLOCKTIMER_DIAGNOSTICS_CATEGORY: press
           CLOCKTIMER_DIAGNOSTICS_TOKEN: ${{ secrets.CLOCKTIMER_DIAGNOSTICS_TOKEN }}
       - name: Verify deployed Web Speech integration
-        if: ${{ !contains(github.event.head_commit.message, '[home-only]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[home-only]') && !contains(github.event.head_commit.message, '[compact-style-only]') }}
         run: node tests/web-speech-browser.cjs
         env:
           ORDER_FILLER_TEST_BASE_URL: https://wmof.sashort-apps.com/
@@ -671,7 +717,7 @@ jobs:
           name: deployed-mobile-keyboard
           path: tests/artifacts/home-keyboard/
       - uses: actions/upload-artifact@v4
-        if: ${{ always() && !contains(github.event.head_commit.message, '[home-only]') }}
+        if: ${{ always() && !contains(github.event.head_commit.message, '[home-only]') && !contains(github.event.head_commit.message, '[compact-style-only]') }}
         with:
           name: deployed-order-filler-diagnostics
           path: tests/artifacts/language-tests/

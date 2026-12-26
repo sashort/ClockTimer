@@ -9,11 +9,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node tests/check-compact-style-release.cjs
+      - run: node tests/compact-style-workflow.cjs
+      - run: node scripts/check-compact-style-release.cjs
       - run: npm install --no-audit --no-fund
         working-directory: tests
       - name: Use runner Chrome
         run: echo "BROWSER_EXECUTABLE=$(command -v google-chrome)" >> "$GITHUB_ENV"
       - run: node tests/next-goal-background-browser.cjs
+      - run: node tests/compact-header-browser.cjs
