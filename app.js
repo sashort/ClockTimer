@@ -23431,7 +23431,9 @@
                 clockTimer.configure({auto_goal:preferences.syncGoals, goal_bounding:endTimeGoalBoundingSuspended?false:preferences.goalBounding,include_pending_down_time:getIncludePendingDownTime()});
                 applyScope(safeStorageGet(STORAGE.percentMode)||'trip',false);
                 applyRenderedTimeMode(safeStorageGet(STORAGE.renderedTimeMode)||'remaining',false);
-                setTripLogRange(safeStorageGet(STORAGE.tripLogRange),{persist:false,notify:false});
+                // Account hydration can replace the pre-login range and invalidate its totals.
+                // Refresh after all saved accounting preferences have been restored.
+                setTripLogRange(safeStorageGet(STORAGE.tripLogRange),{persist:false,announce:false});
                 audioSettings=loadAudioSettings();renderAudioSettings();applyAudioOutputSettings();
                 updateSummaryValues();
             } catch(error){globalThis.dispatchEvent(new CustomEvent('wmof:persistence-error',{detail:{error}}));}

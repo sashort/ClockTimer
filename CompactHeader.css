@@ -1,6 +1,7 @@
 /* One primary row; an interval adds one row. Existing timer wings are reused. */
 .app[data-action-display="compact"][data-percentage-display="bar"][data-compact-header="true"] {
-    --compact-top-primary-height:88px;
+    --compact-top-primary-height:94px;
+    --compact-top-header-gap:6px;
     --compact-top-interval-height:80px;
     --compact-top-height:var(--compact-top-primary-height);
     --timer-summary-header-height:var(--compact-top-height);
@@ -17,12 +18,12 @@
 .app[data-compact-header="true"] :is(#standardTimeButton,.rendered-time-cell) {display:none!important;}
 .compact-top-header {display:none;}
 .app[data-compact-header="true"] .compact-top-header {
-    display:grid;grid-template-rows:var(--compact-top-primary-height) 0fr;
-    grid-column:1/-1;grid-row:1;position:relative;min-width:0;min-height:0;align-self:stretch;
+    display:grid;grid-template-rows:calc(var(--compact-top-primary-height) - var(--compact-top-header-gap)) 0fr;
+    grid-column:1/-1;grid-row:1;margin-top:var(--compact-top-header-gap);position:relative;min-width:0;min-height:0;align-self:stretch;
     color:var(--compact-top-ink);background:var(--compact-top-fill);border-radius:9px;overflow:hidden;isolation:isolate;
     transition:grid-template-rows 300ms ease;
 }
-.app[data-compact-header="true"][data-compact-header-rows="2"] .compact-top-header {grid-template-rows:var(--compact-top-primary-height) 1fr;}
+.app[data-compact-header="true"][data-compact-header-rows="2"] .compact-top-header {grid-template-rows:calc(var(--compact-top-primary-height) - var(--compact-top-header-gap)) 1fr;}
 .app[data-compact-header="true"] .compact-top-header[data-timer-only="true"] {grid-template-rows:0fr 1fr;}
 .compact-top-header [hidden] {display:none!important;}
 .compact-top-readouts {display:flex;min-width:0;align-items:stretch;padding:8px 0;--compact-top-value-size:28px;--compact-top-label-size:12px;}
@@ -57,7 +58,7 @@
 .compact-top-deadline svg {width:100%;height:100%;}
 html[data-layout-settings-pending="true"] .compact-top-header {visibility:hidden!important;}
 @media(max-height:650px) {
-    .app[data-action-display="compact"][data-percentage-display="bar"][data-compact-header="true"] {--compact-top-primary-height:72px;--compact-top-interval-height:70px;}
+    .app[data-action-display="compact"][data-percentage-display="bar"][data-compact-header="true"] {--compact-top-primary-height:78px;--compact-top-interval-height:70px;}
     .compact-top-readouts {padding:4px 0;}
     .app[data-compact-header="true"] .compact-top-interval :is(.compact-interval-timer,.pending-break-main-preview) > output {font-size:27px;}
 }

@@ -1,14 +1,16 @@
 name: Compact Bar header checks
 on:
   push:
-    branches: ['codex/compact-bar-header']
+    branches: ['codex/compact-aggregate-login-refresh']
     paths:
+      - 'app.js'
       - 'CompactHeader.*'
       - 'CompactActions.js'
       - 'TimerSummaryView.js'
       - 'templates/**'
       - 'lang/en-US/ui-text.json'
       - 'tests/compact-header-browser.cjs'
+      - 'tests/compact-header-login-browser.cjs'
       - 'tests/next-goal-countdown-browser.cjs'
       - 'tests/timer-attention-browser.cjs'
       - '.github/workflows/compact-header.yml'
@@ -38,6 +40,8 @@ jobs:
             cd tests
             npx playwright install chromium
           fi
+      - name: Login aggregate regression
+        run: node tests/compact-header-login-browser.cjs
       - name: Interval attention and buffer enclosure
         run: |
           node tests/timer-attention-browser.cjs
@@ -59,7 +63,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "Build Compact Bar header pages [skip ci]"
-            git push origin HEAD:codex/compact-bar-header
+            git push origin HEAD:codex/compact-aggregate-login-refresh
           fi
           echo "VERIFIED_HEAD=$(git rev-parse HEAD)"
       - uses: actions/upload-artifact@v4
