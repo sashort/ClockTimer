@@ -81,8 +81,8 @@ html[data-layout-settings-pending="true"] .compact-top-header {visibility:hidden
 }
 
 .compact-top-cell[data-next="true"] {
-    background:var(--timer-attention-fill,var(--wm-blue-dark))!important;
-    border-radius:8px;color:var(--timer-attention-ink,var(--wm-white))!important;
+    background:var(--compact-top-next-fill)!important;
+    border-radius:8px;color:var(--compact-top-next-ink)!important;
 }
 
 .compact-top-cell[data-next="true"] {box-shadow:inset 0 0 0 1.5px var(--timer-attention-mid,var(--wm-blue-light))!important;}
@@ -92,3 +92,16 @@ html[data-layout-settings-pending="true"] .compact-top-header {visibility:hidden
 
 .compact-top-deadline {left:calc(100% - 16px);top:0;width:18px;height:18px;}
 .compact-top-header[data-deadline="true"] .compact-top-readouts {padding-top:20px;padding-bottom:0;}
+
+/* Next-to-elapse uses a distinct solid surface, separate from the interval fill. */
+.app {--compact-top-next-fill:var(--wm-blue-light);--compact-top-next-ink:var(--wm-blue-dark);}
+html[data-seasonal-theme="halloween"] .app {
+    --compact-top-next-fill:#e4ad55;
+    --compact-top-next-ink:#21170f;
+}
+html[data-seasonal-theme="christmas"] .app {
+    --compact-top-next-fill:#b84d61;
+    --compact-top-next-ink:#fff8e9;
+}
+.compact-top-cell[data-next="true"] :is(.compact-top-name,.compact-top-lock) {color:inherit;}
+.compact-top-cell[data-next="true"][data-selected="true"]:not([data-locked="true"]) .compact-top-name::before {background:currentColor;}

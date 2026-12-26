@@ -1,0 +1,19 @@
+name: Next goal background contrast
+on:
+  push:
+    branches: ['codex/next-goal-background']
+permissions:
+  contents: read
+jobs:
+  contrast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+        working-directory: tests
+      - name: Use runner Chrome
+        run: echo "BROWSER_EXECUTABLE=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - run: node tests/next-goal-background-browser.cjs
