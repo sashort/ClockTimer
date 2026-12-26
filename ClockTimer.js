@@ -7472,7 +7472,7 @@
             return true;
         }
 
-        configure(configuration = {}) {
+        configure(configuration = {}, {goalSource} = {}) {
             if (!configuration || typeof configuration !== "object" || Array.isArray(configuration)) {
                 throw new TypeError("configuration must be an object.");
             }
@@ -7485,6 +7485,9 @@
                 "calculated_end time": "calculated-end",
                 time_remaining: "remaining"
             };
+            if (goalSource !== undefined && !["user","settings"].includes(goalSource)) throw new RangeError("Invalid goal source.");
+            const previousGoalSource=this.#semanticGoalSetSource;
+            if(goalSource!==undefined)this.#semanticGoalSetSource=goalSource;
             this.#configuring = true;
             try {
                 if (renderedKey) {
@@ -7585,6 +7588,7 @@
             }
             finally {
                 this.#configuring = false;
+                this.#semanticGoalSetSource=previousGoalSource;
             }
             this.#emitUIState("configured");
             return this.uiState;

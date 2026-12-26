@@ -39,3 +39,9 @@ Goal bar time labels show live Actual, Remaining or End values, preserving marke
 The login regression covers all supported Full/Compact and Classic/Bar/Grid combinations:
 `node tests/compact-header-login-browser.cjs`. Live readouts are covered by
 `node tests/goal-bar-live-times-browser.cjs`.
+
+The explicit Trip goal is saved as `wmof.clock.tripGoal` in the signed-in account's
+Order Filler settings (default 100%). Auto and Trip use this same user goal.
+Sync, inferred targets and temporary End Time targets do not replace it.
+Settings restoration uses `configure(values,{goalSource:'settings'})` so loading a
+saved user goal preserves Sync and is not treated as a new user edit.

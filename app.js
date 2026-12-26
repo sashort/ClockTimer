@@ -58,6 +58,7 @@
     let tripTotalsRefreshQueue = Promise.resolve();
     const STORAGE = {
         aggregateGoals: "wmof.clock.aggregateGoals",
+        tripGoal: "wmof.clock.tripGoal",
         autoGoalOverride: "wmof.clock.autoGoalOverride",
         percentMode: "wmof.clock.percentMode",
         renderedTimeMode: "wmof.clock.renderedTimeMode",
@@ -5863,7 +5864,19 @@
     }
 
     const aggregateScopes=['day','week','pay-period','month','year','custom'];
-    let applyingAggregateGoal=false;
+    let applyingAggregateGoal=false,applyingTripGoal=false;
+    function restoreTripGoalPreference(){
+        const stored=Number(safeStorageGet(STORAGE.tripGoal));
+        const value=Number.isFinite(stored)&&stored>0&&stored<=150?stored:100;
+        applyingTripGoal=true;
+        try{clockTimer.configure({trip_goal:value+'%'},{goalSource:'settings'});}
+        finally{applyingTripGoal=false;}
+    }
+    function saveTripGoalPreference(){
+        if(applyingTripGoal||(globalThis.WMOFAccountSettings&&!globalThis.WMOFAccountSettings.loaded))return;
+        const value=clockTimer.getGoalEditorSnapshot('trip').actual_percent;
+        if(Number.isFinite(value)&&value>0&&value<=150){void safeStorageSet(STORAGE.tripGoal,String(value));aggregateMenuCache.clear();}
+    }
     let mainModeMenu;
     const aggregateMenuCache=new Map(),scopeCalendars=new Map();
     let goalSettingsKey,aggregateGoalState,autoOverrideState;
@@ -22728,6 +22741,7 @@
         showTripEndTransitionOverlay(event.detail);
     }
 
+    clockTimer.addEventListener('goalChanged',event=>{if(event.detail?.goal==='trip'&&event.detail.value===null&&event.detail.source==='user')saveTripGoalPreference();});
     clockTimer.addEventListener('goalChanged',event=>{if(event.detail?.goal==='total'&&event.detail.value===null&&!applyingAggregateGoal){const goals=aggregateGoals();goals[getTripLogRange()]=100;void saveAggregateGoals(goals);}});
     function onTotalGoalSet(event) {
         if(!applyingAggregateGoal&&(!globalThis.WMOFAccountSettings||globalThis.WMOFAccountSettings.loaded)){const goals=aggregateGoals(),value=clockTimer.getGoalEditorSnapshot('total').actual_percent;if(value>0&&value<=150){goals[getTripLogRange()]=value;void saveAggregateGoals(goals);}aggregateMenuCache.clear();}
@@ -22735,10 +22749,13 @@
     }
 
     function onTripGoalSet(event) {
+        if(applyingTripGoal)return;
+        saveTripGoalPreference();
         reserveSemanticEvent(event, "Trip goal explicitly set");
     }
 
     function onTripGoalAutomaticallySet(event) {
+        if(applyingTripGoal)return;
         reserveSemanticEvent(event, "Trip goal derived automatically");
     }
 
@@ -23428,6 +23445,7 @@
                 selectedTripLogAnchorDate=undefined;resolvedTripLogCalendar=undefined;selectedPendingDownTimePreference=undefined;selectedTripLogIncludeCurrentPreference=undefined;
                 const graphical=getGraphicalSettings(),preferences=getTripPreferences();
                 applyGraphicalSettings(graphical);fillGraphicalForm(graphical);fillTripPreferencesForm(preferences);
+                restoreTripGoalPreference();
                 clockTimer.configure({auto_goal:preferences.syncGoals, goal_bounding:endTimeGoalBoundingSuspended?false:preferences.goalBounding,include_pending_down_time:getIncludePendingDownTime()});
                 applyScope(safeStorageGet(STORAGE.percentMode)||'trip',false);
                 applyRenderedTimeMode(safeStorageGet(STORAGE.renderedTimeMode)||'remaining',false);

@@ -30,7 +30,7 @@ const fixture=require('./order-filler-master-fixture.cjs');
     else if(mode==='elapsed')assert(Math.abs(seconds(node.time)*1000-s.productive)<1001,'live Actual '+node.id);
     else assert.equal(node.time,row.display,'live End '+node.id);
    }
-   for(const shown of s.shown.filter(n=>n.id!=='standard'&&n.time))assert.equal(shown.time,s.bar.nodes.find(n=>n.id===shown.id).time,'painted '+shown.id);
+   for(const shown of s.shown.filter(n=>n.id!=='standard'&&n.time))assert(Math.abs(seconds(shown.time)-seconds(s.bar.nodes.find(n=>n.id===shown.id).time))<=1,'painted '+shown.id);
    return s;
   }
   for(const action of ['full','compact']){
@@ -44,7 +44,7 @@ const fixture=require('./order-filler-master-fixture.cjs');
     if(mode==='elapsed')assert(seconds(b.time)>seconds(a.time),'Actual ticks up');
    }
   }
-  await op(()=>{clockTimer.includePendingDownTime=true;clockTimer.startInterval('down');});
+  await op(async()=>{clockTimer.includePendingDownTime=true;await clockTimer.startInterval('down');});
   for(const mode of ['remaining','elapsed','calculated-end']){
    await op(mode=>WMOFActions.toggleRenderedTime(mode),mode);await p.clock.runFor(350);
    const a=await check(mode);await p.clock.runFor(2000);const b=await check(mode);

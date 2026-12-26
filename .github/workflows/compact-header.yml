@@ -13,6 +13,7 @@ on:
       - 'tests/compact-header-browser.cjs'
       - 'tests/compact-header-login-browser.cjs'
       - 'tests/goal-bar-live-times-browser.cjs'
+      - 'tests/trip-goal-preference-browser.cjs'
       - 'tests/next-goal-countdown-browser.cjs'
       - 'tests/timer-attention-browser.cjs'
       - '.github/workflows/compact-header.yml'
@@ -42,6 +43,8 @@ jobs:
             cd tests
             npx playwright install chromium
           fi
+      - name: Trip goal preferences
+        run: node tests/trip-goal-preference-browser.cjs
       - name: Login aggregate regression
         run: node tests/compact-header-login-browser.cjs
       - name: Live goal-bar readouts
