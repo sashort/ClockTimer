@@ -43,6 +43,8 @@ jobs:
             cd tests
             npx playwright install chromium
           fi
+      - name: Goal bar model readouts
+        run: node tests/goal-bar.mjs
       - name: Trip goal preferences
         run: node tests/trip-goal-preference-browser.cjs
       - name: Login aggregate regression

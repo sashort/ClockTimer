@@ -31,12 +31,12 @@ c.setAttribute('total-label','Week');c.configure({trip_goal:'125%'});assert.equa
 
 assert.equal(bar.nodes.find(n=>n.id==='total').percent,125,'Day 110% infers 125% trip requirement');
 assert.deepEqual(Array.from(bar.nodes,n=>Number(n.percent.toFixed(6))),[100,110,125,150]);
-assert.deepEqual(Array.from(bar.nodes,n=>n.time),['0:00:00','0:02:43','0:06:00','0:10:00']);
+assert.deepEqual(Array.from(bar.nodes,n=>n.time),['0:10:00','0:07:16','0:04:00','0:10:00']);
 for(const mode of ['elapsed','calculated-end','remaining']){
  c.renderedTimeMode=mode;state=c.getUIState();bar=state.goal_bar;
  const now=new window.Date('2026-09-18T16:24:00Z');const tripEnd=[now.getHours(),now.getMinutes(),now.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');
  assert.equal(bar.nodes.find(n=>n.current).time,mode==='remaining'?'0:10:00':mode==='elapsed'?'0:20:00':tripEnd,'Current uses trip '+mode+' readout');
- if(mode==='elapsed')assert.equal(bar.nodes.find(n=>n.id==='standard').time,'0:30:00','Standard elapsed is trip standard, without aggregate history');
+ if(mode==='elapsed')assert.equal(bar.nodes.find(n=>n.id==='standard').time,'0:20:00','Actual labels show work counted now, without aggregate history');
  assert(bar.nodes.every(n=>typeof n.time==='string'&&n.time.length>0),'all '+mode+' positions have a time');
 }
 // Missing a target must not replace the Standard-based remaining baseline.
