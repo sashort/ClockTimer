@@ -2040,11 +2040,20 @@
                 const credit = Number(summary.trip?.allowanceCreditMilliseconds??0);
                 const productiveTarget = (standard+credit)/(node.percent/100);
                 const position = productiveTarget-credit;
-                const end = this.#calculateTripGoalRequirementsForGoal(node.percent/100, {allowMissed:true}).adjustedEndTime;
-                const text = mode === "elapsed" ? this.#formatElapsedRenderedDuration(productiveTarget)
-                    : mode === "calculated-end" ? this.#formatSummaryEndTime(end ? new Date(end) : undefined)
-                    : duration(standard-position);
-                return Object.freeze({...node, remaining_milliseconds:Number.isFinite(productiveTarget)&&Number.isFinite(summary.trip?.productiveTimeMilliseconds)?productiveTarget-summary.trip.productiveTimeMilliseconds:null, counted_position:position, time:text,
+                const remaining = Number.isFinite(productiveTarget)&&Number.isFinite(summary.trip?.productiveTimeMilliseconds)
+                    ? productiveTarget-summary.trip.productiveTimeMilliseconds : null;
+                const requirements = this.#calculateTripGoalRequirementsForGoal(node.percent/100, {allowMissed:true});
+                const parsedEnd = Date.parse(requirements.adjustedEndTime);
+                const end = Number.isFinite(parsedEnd) ? parsedEnd
+                    : Number.isFinite(remaining) ? now.getTime()+Math.max(0,remaining) : NaN;
+                // Keep the marker's threshold position, but show its live readout.
+                // Actual is work counted now; Remaining and End use this goal's deadline.
+                const value = mode === "elapsed" ? summary.trip?.productiveTimeMilliseconds : remaining;
+                const text = mode === "calculated-end"
+                    ? this.#formatSummaryEndTime(Number.isFinite(end)?new Date(Math.max(now.getTime(),end)):undefined)
+                    : this.#decorateTripTimeText(mode === "elapsed"
+                        ? this.#formatElapsedRenderedDuration(value) : duration(value),now,value,mode);
+                return Object.freeze({...node, remaining_milliseconds:remaining, counted_position:position, time:text,
                     failed:Number.isFinite(current) && current*100 < node.percent-1e-7});
             });
             nodes.push(Object.freeze({id:"current", label:"Current", current:true,

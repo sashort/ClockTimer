@@ -4,6 +4,7 @@ on:
     branches: ['codex/compact-aggregate-login-refresh']
     paths:
       - 'app.js'
+      - 'ClockTimer.js'
       - 'CompactHeader.*'
       - 'CompactActions.js'
       - 'TimerSummaryView.js'
@@ -11,6 +12,7 @@ on:
       - 'lang/en-US/ui-text.json'
       - 'tests/compact-header-browser.cjs'
       - 'tests/compact-header-login-browser.cjs'
+      - 'tests/goal-bar-live-times-browser.cjs'
       - 'tests/next-goal-countdown-browser.cjs'
       - 'tests/timer-attention-browser.cjs'
       - '.github/workflows/compact-header.yml'
@@ -42,6 +44,8 @@ jobs:
           fi
       - name: Login aggregate regression
         run: node tests/compact-header-login-browser.cjs
+      - name: Live goal-bar readouts
+        run: node tests/goal-bar-live-times-browser.cjs
       - name: Interval attention and buffer enclosure
         run: |
           node tests/timer-attention-browser.cjs

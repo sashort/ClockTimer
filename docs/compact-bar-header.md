@@ -32,3 +32,10 @@ Run `node scripts/build-pages.cjs` after changing the template asset includes.
 The focused browser coverage is `node tests/compact-header-browser.cjs`;
 `tests/next-goal-countdown-browser.cjs` also covers the replacement of the old
 extra running-goal countdown row while preserving its Full-mode behavior.
+
+Login restores the account range and accounting preferences before requesting its totals.
+A 6 px gap separates the hamburger/header row from Compact Bar's first readout.
+Goal bar time labels show live Actual, Remaining or End values, preserving marker positions.
+The login regression covers all supported Full/Compact and Classic/Bar/Grid combinations:
+`node tests/compact-header-login-browser.cjs`. Live readouts are covered by
+`node tests/goal-bar-live-times-browser.cjs`.
