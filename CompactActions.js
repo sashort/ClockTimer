@@ -50,7 +50,7 @@
         fitOverGoal(host);
         const full=host.id==='endTripButton',padX=Math.min(9,Math.max(0,(host.clientWidth-(group.right-group.left))/2-1)),padY=full?Math.min(7,Math.max(0,(host.clientHeight-(group.bottom-group.top))/2-1)):7;
         const sides=[...host.querySelectorAll(':scope > .break-buffer-side')].map(e=>e.getBoundingClientRect()),buffered=sides.length===2;
-        const app=host.closest('.app')||host,area=app.getBoundingClientRect(),style=getComputedStyle(app),split=full&&box.width<area.width*.75,left=buffered?Math.max(area.left+(parseFloat(style.paddingLeft)||0),full?box.left+host.clientLeft:-Infinity):group.left-padX,right=buffered?Math.min(area.right-(parseFloat(style.paddingRight)||0),full?box.right-(parseFloat(getComputedStyle(host).borderRightWidth)||0):Infinity):group.right+padX,top=group.top-padY,bottom=group.bottom+padY,width=right-left,height=bottom-top;
+        const app=host.closest('.app')||host,area=app.getBoundingClientRect(),style=getComputedStyle(app),bounded=full||Boolean(host.closest('.compact-top-interval')),left=buffered?Math.max(area.left+(parseFloat(style.paddingLeft)||0),bounded?box.left+host.clientLeft:-Infinity):group.left-padX,right=buffered?Math.min(area.right-(parseFloat(style.paddingRight)||0),bounded?box.right-(parseFloat(getComputedStyle(host).borderRightWidth)||0):Infinity):group.right+padX,top=group.top-padY,bottom=group.bottom+padY,width=right-left,height=bottom-top;
         if(!(width>3&&height>3)){frame.hidden=true;return;}
         for(const [key,value] of Object.entries({left:left-box.left-host.clientLeft,top:top-box.top-host.clientTop,width,height})){const text=value+'px';if(frame.style[key]!==text)frame.style[key]=text;}
         const x1=1.5,x2=width-1.5,y1=1.5,y2=height-1.5,panelLeft=group.left-padX-left,panelRight=group.right+padX-left,armTop=Math.max(y1,Math.min(...sides.map(r=>r.top))-1.5-top),armBottom=Math.min(y2,Math.max(...sides.map(r=>r.bottom))+1.5-top);
@@ -77,7 +77,7 @@
         if(!host.isConnected)return;fitFullBreakText(host);const sides=[...host.querySelectorAll(':scope > .break-buffer-side')];if(!sides.length)return;
         const labels=timerLabels(host).map(e=>e.getBoundingClientRect());if(!labels.length)return;
         const box=host.getBoundingClientRect(),app=host.closest('.app'),a=(app||host).getBoundingClientRect(),style=getComputedStyle(app||host),paddingLeft=parseFloat(style.paddingLeft)||0,paddingRight=parseFloat(style.paddingRight)||0;
-        const split=host.id==='endTripButton'&&box.width<a.width*.75;
+        const split=Boolean(host.closest('.compact-top-interval'))||host.id==='endTripButton'&&box.width<a.width*.75;
         const group={left:Math.min(...labels.map(r=>r.left)),right:Math.max(...labels.map(r=>r.right)),top:Math.min(...labels.map(r=>r.top)),bottom:Math.max(...labels.map(r=>r.bottom))},left=Math.max(a.left+paddingLeft+3,split?box.left+3:-Infinity),right=Math.min(a.right-paddingRight-3,split?box.right-3:Infinity),height=(group.bottom-group.top)/3,panelPadding=Math.min(9,Math.max(0,(host.clientWidth-(group.right-group.left))/2-1));
         for(const side of sides){const isLeft=side.classList.contains('left'),start=isLeft?left:group.right+panelPadding,end=isLeft?group.left-panelPadding:right;side.style.left=(start-box.left-host.clientLeft)+'px';side.style.width=Math.max(0,end-start)+'px';side.style.height=height+'px';side.style.top=((group.top+group.bottom)/2-box.top-host.clientTop)+'px';}
         fitAttention(host);
