@@ -3046,6 +3046,20 @@
     const touchBreakBufferPreview=document.createElement("div");
     touchBreakBufferPreview.className="break-picker-buffer-preview";touchBreakBufferPreview.hidden=true;
     breakDialog.querySelector(".dialog-header").after(touchBreakBufferPreview);
+    const restartBreakTimerButton=document.createElement("button");
+    restartBreakTimerButton.id="restartBreakTimerButton";
+    restartBreakTimerButton.type="button";
+    restartBreakTimerButton.className="break-countdown-restart secondary-action";
+    restartBreakTimerButton.hidden=true;
+    restartBreakTimerButton.setAttribute("aria-label",globalThis.WMOFLanguagePack.text("f1600001-0000-4000-8000-000000000002"));
+    restartBreakTimerButton.title=restartBreakTimerButton.getAttribute("aria-label");
+    const restartBreakTimerIcon=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    restartBreakTimerIcon.setAttribute("viewBox","0 0 24 24");restartBreakTimerIcon.setAttribute("aria-hidden","true");
+    restartBreakTimerIcon.innerHTML='<path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/>';
+    const restartBreakTimerCaption=document.createElement("span");
+    restartBreakTimerCaption.textContent=globalThis.WMOFLanguagePack.text("f1600001-0000-4000-8000-000000000001");
+    restartBreakTimerButton.append(restartBreakTimerIcon,restartBreakTimerCaption);
+    $("#breakTypeOK").before(restartBreakTimerButton);
     const downBreakBufferPreview=touchBreakBufferPreview.cloneNode();
     const mainBreakBufferPreview=document.createElement("div");
     mainBreakBufferPreview.className="pending-break-main-preview";mainBreakBufferPreview.hidden=true;
@@ -3053,6 +3067,7 @@
 
     function refreshTouchBreakBufferPreview() {
         const pickerOpen=breakDialog.open&&!breakDialog.classList.contains('dialog-closing');
+        restartBreakTimerButton.hidden=!(pickerOpen&&touchBreakPickerStart instanceof Date);
         const choiceOpen=downBreakBufferDialog.open&&!downBreakBufferDialog.classList.contains('dialog-closing');
         const mainAt=choiceOpen?downBreakBufferChoice?.at:pickerOpen?touchBreakPickerStart:undefined;
         app.toggleAttribute('data-break-picker-preview',mainAt instanceof Date);
@@ -18075,6 +18090,7 @@
         breakButton.hidden = !controls.breakVisible;
         setInteractionDisabled(breakButton, controls.busy || Boolean(clockTimer.tripRecovery) || !actions.openBreakSelector);
         if ($("#breakTypeOK")) setInteractionDisabled($("#breakTypeOK"), controls.busy || !breakDialog.allowOk);
+        setInteractionDisabled(restartBreakTimerButton,controls.busy);
         downButton.hidden = !controls.downVisible;
         setInteractionDisabled(downButton, controls.busy || !actions.startDown);
         endTripButton.hidden = !controls.primaryVisible;
@@ -20110,6 +20126,11 @@
             action:
                 "continueDownTime"
         });
+
+    globalThis.WMOFInteractionFunctions.bindAction({
+        element: restartBreakTimerButton, event:"click", name:"restartBreakTimerClick",
+        action:"restartBreakTimer", preventDefault:true
+    });
 
     globalThis.WMOFInteractionFunctions.bindAction({
         element: $("#breakTypeOK"), event: "click", name: "confirmBreakTypeClick",
@@ -25198,6 +25219,13 @@
                 if (opened) touchBreakPickerStart = globalThis.SpeechMenu?.executionContext ? undefined : openedAt;
                 refreshTouchBreakBufferPreview();
                 return opened;
+            },
+
+            restartBreakTimer() {
+                if(!breakDialog.open||breakDialog.classList.contains("dialog-closing")||!(touchBreakPickerStart instanceof Date))return false;
+                touchBreakPickerStart=new Date();
+                refreshTouchBreakBufferPreview();
+                return true;
             },
 
             openBreakStartMenu() {

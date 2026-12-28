@@ -7927,6 +7927,18 @@
       "id": "f1300001-0000-4000-8000-000000000001",
       "text": "No Trip",
       "default": "No Trip"
+    },
+    "f1600001-0000-4000-8000-000000000001": {
+      "id": "f1600001-0000-4000-8000-000000000001",
+      "text": "Restart",
+      "default": "Restart",
+      "source": "app.js:break selector countdown"
+    },
+    "f1600001-0000-4000-8000-000000000002": {
+      "id": "f1600001-0000-4000-8000-000000000002",
+      "text": "Restart countdown",
+      "default": "Restart countdown",
+      "source": "app.js:break selector countdown"
     }
   }
 }

@@ -8955,3 +8955,9 @@ body.settings-embedded shared-modal-host {background:transparent!important;}
 body.settings-embedded shared-modal-host::backdrop {display:none!important;}
 
 .audio-instrument-setting[data-theme-controlled="true"] > span:first-child {opacity:.55;text-decoration:line-through;}
+
+/* Restart the pending touch countdown without growing the selector vertically. */
+#breakDialog .dialog-actions:has(#restartBreakTimerButton:not([hidden])) {grid-template-columns:repeat(2,minmax(0,1fr));}
+#restartBreakTimerButton {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;padding:8px 12px;line-height:1.15;}
+#restartBreakTimerButton[hidden] {display:none!important;}
+#restartBreakTimerButton svg {width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
