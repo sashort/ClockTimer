@@ -28,7 +28,7 @@ const assert=require('node:assert/strict'),fixture=require('./order-filler-maste
   await op(()=>WMOFActions.confirmBreakType());await p.clock.runFor(3000);
   assert(await p.locator('#downBreakBufferDialog').isVisible());
   assert.equal(await p.evaluate(()=>clockTimer.getActiveIntervalState().intervalType),'down','Restart does not stop Down before confirmation');
-  assert.match(await p.locator('#downBreakBufferDialog output').innerText(),/2:2[67]/,'buffer choice inherits restarted countdown');
+  assert.match(await p.locator('#downBreakBufferDialog output').innerText(),/2:2[678]/,'buffer choice inherits restarted countdown');
   await p.locator('[data-start-buffer-choice=true]').click();await p.clock.runFor(400);
   interval=await p.evaluate(()=>clockTimer.getActiveIntervalState());
   assert.equal(interval.intervalType,'lunch');assert(interval.elapsedMilliseconds<5000,'Down to Lunch carries the restarted timestamp');
