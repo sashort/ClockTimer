@@ -20128,8 +20128,8 @@
         });
 
     globalThis.WMOFInteractionFunctions.bindAction({
-        element: restartBreakTimerButton, event:"click", name:"restartBreakTimerClick",
-        action:"restartBreakTimer", preventDefault:true
+        element: restartBreakTimerButton, event:"click", name:"setBreakTimerStartClick",
+        action:"setBreakTimerStart", preventDefault:true
     });
 
     globalThis.WMOFInteractionFunctions.bindAction({
@@ -25221,7 +25221,7 @@
                 return opened;
             },
 
-            restartBreakTimer() {
+            setBreakTimerStart() {
                 if(!breakDialog.open||breakDialog.classList.contains("dialog-closing")||!(touchBreakPickerStart instanceof Date))return false;
                 touchBreakPickerStart=new Date();
                 refreshTouchBreakBufferPreview();

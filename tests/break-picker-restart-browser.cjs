@@ -37,7 +37,7 @@ const assert=require('node:assert/strict'),fixture=require('./order-filler-maste
   await op(()=>WMOFActions.openBreakStartMenu());await p.clock.runFor(300);
   assert.equal(await button.isVisible(),false);
   await op(()=>document.querySelector('#breakDialog').close());await p.clock.runFor(300);
-  assert.equal(await op(()=>WMOFActions.restartBreakTimer()),false,'closed picker cannot restart a stale timer');
+  assert.equal(await op(()=>WMOFActions.setBreakTimerStart()),false,'closed picker cannot restart a stale timer');
   await op(()=>WMOFActions.openBreakMenu());await p.clock.runFor(500);
   assert.equal(await button.isVisible(),true,'touch picker restores Restart after voice selection');
   assert.equal(await p.locator('#breakTypeOK').isDisabled(),true,'Restart is independent of choosing a break');
