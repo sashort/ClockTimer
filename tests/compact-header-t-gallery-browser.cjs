@@ -64,7 +64,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     await p.screenshot({path:path.join(folder,'frame-'+String(i).padStart(3,'0')+'.png'),clip});
    }
    assert(widths.some((value,i)=>i&&Math.abs(value-widths[i-1])>.1),'background follows wing/row motion');
-   cp.execFileSync('ffmpeg',['-y','-framerate','12','-i',path.join(folder,'frame-%03d.png'),'-filter_complex','[0:v]split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer','-loop','0',path.join(out,name+'.gif')],{stdio:'ignore'});
+   cp.execFileSync('ffmpeg',['-y','-threads','1','-filter_complex_threads','1','-framerate','12','-i',path.join(folder,'frame-%03d.png'),'-filter_complex','[0:v]split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer','-loop','0',path.join(out,name+'.gif')],{stdio:'ignore'});
    fs.rmSync(folder,{recursive:true,force:true});
    await p.clock.runFor(500);
   }

@@ -18,6 +18,12 @@ jobs:
         working-directory: tests
       - name: Use runner Chrome
         run: echo "BROWSER_EXECUTABLE=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - name: Install animation encoder when needed
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
       - run: node tests/compact-header-t-gallery-browser.cjs
       - run: node tests/compact-header-spacing-browser.cjs
       - run: node tests/compact-header-browser.cjs
