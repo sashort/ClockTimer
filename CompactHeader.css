@@ -95,7 +95,7 @@ html[data-layout-settings-pending="true"] .compact-top-header {visibility:hidden
 .compact-top-header[data-deadline="true"] .compact-top-readouts {padding-top:20px;padding-bottom:0;}
 
 /* Next-to-elapse uses a distinct solid surface, separate from the interval fill. */
-.app {--compact-top-next-fill:var(--wm-blue-light);--compact-top-next-ink:var(--wm-blue-dark);}
+.app {--compact-top-next-fill:var(--wm-blue-sky);--compact-top-next-ink:var(--wm-blue-dark);}
 html[data-seasonal-theme="halloween"] .app {
     --compact-top-next-fill:#e4ad55;
     --compact-top-next-ink:#21170f;
