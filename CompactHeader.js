@@ -93,8 +93,9 @@
             const timer=[...view.interval.children].find(node=>!node.hidden);
             const labels=timer?[...timer.querySelectorAll(':scope > .break-action-label,:scope > span:not(.break-buffer-side),:scope > output')].filter(node=>node.getBoundingClientRect().width):[];
             const labelWidth=Math.max(0,...labels.map(node=>node.getBoundingClientRect().width));
-            const wing=Math.max(0,Math.min(1,parseFloat(timer?.style.getPropertyValue('--buffer-wing-open'))||0));
-            const stemWidth=Math.min(width-4*spacing,Math.max(112,labelWidth+2*spacing*(1+wing)));
+            const frame=timer?.querySelector(':scope > .timer-attention-frame');
+            const panelWidth=Number(frame?.dataset.panelWidth)||labelWidth+18;
+            const stemWidth=Math.min(width-4*spacing,Math.max(112,panelWidth+2*spacing));
             const shoulder=shaped?Math.min(height,view.readouts.getBoundingClientRect().bottom-box.top+spacing):height;
             const target=[shaped?(width-stemWidth)/2:0,shaped?(width+stemWidth)/2:width,shoulder];
             const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;

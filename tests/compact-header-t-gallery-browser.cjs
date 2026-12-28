@@ -17,7 +17,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    return p.evaluate(()=>{
     const root=document.querySelector('.compact-top-header'),svg=root.querySelector('.compact-top-backdrop'),r=root.getBoundingClientRect(),d=svg.querySelector('path').getAttribute('d'),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),outline=new Path2D(d);
     const host=[...root.querySelector('.compact-top-interval').children].find(n=>!n.hidden),wing=Number(host?.style.getPropertyValue('--buffer-wing-open'))||0;
-    return {kind:svg.dataset.shape,corners:(d.match(/Q/g)||[]).length,count:root.querySelectorAll('.compact-top-cell:not([hidden])').length,
+    const panelWidth=Number(host?.querySelector(':scope > .timer-attention-frame')?.dataset.panelWidth)||0;
+    const labelBoxes=host?[...host.querySelectorAll(':scope > .break-action-label,:scope > span:not(.break-buffer-side),:scope > output')].map(e=>e.getBoundingClientRect()):[];
+    const center=labelBoxes.length?(Math.min(...labelBoxes.map(b=>b.left))+Math.max(...labelBoxes.map(b=>b.right)))/2-r.left:r.width/2;
+    return {panelWidth,gaps:[center-panelWidth/2-Number(svg.dataset.stemLeft),Number(svg.dataset.stemRight)-center-panelWidth/2],kind:svg.dataset.shape,corners:(d.match(/Q/g)||[]).length,count:root.querySelectorAll('.compact-top-cell:not([hidden])').length,
      transparentCorners:!ctx.isPointInPath(outline,2,r.height-16)&&!ctx.isPointInPath(outline,r.width-2,r.height-16),
      center:ctx.isPointInPath(outline,r.width/2,r.height-12),top:ctx.isPointInPath(outline,16,16),wing,
      bounds:[Number(svg.dataset.stemLeft),Number(svg.dataset.stemRight)],pointer:getComputedStyle(svg).pointerEvents};
@@ -29,6 +32,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     await op(mode=>clockTimer.configure({goal_type:mode}),mode);await p.clock.runFor(500);
     const s=await shape();assert.equal(s.kind,'t');assert.equal(s.corners,8,'all eight T corners use curves');
     assert(s.transparentCorners&&s.center&&s.top,'T silhouette keeps lower corners clear '+JSON.stringify(s));
+    assert(s.panelWidth>0&&s.gaps.every(gap=>gap>=7.5),'at least eight pixels outside the animated panel border '+JSON.stringify(s));
     assert.equal(s.count,mode==='auto'?3:2);assert.equal(s.pointer,'none','backdrop cannot intercept input');
     const file=path.join(out,key+'-'+mode+'.png');await p.locator('.compact-top-header').screenshot({path:file});samples.set(key+'-'+mode,fs.readFileSync(file).toString('base64'));
    }
@@ -69,6 +73,6 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    await p.clock.runFor(500);
   }
   assert.deepEqual(f.errors,[]);
-  console.log('PASS 33 T samples, 2/3 top readouts, eight rounded corners, transparent cutouts, all break phases, Down, selector preview and two recorded wing/row animations');
+  console.log('PASS 33 T samples, 2/3 top readouts, eight rounded corners, transparent cutouts, all break phases, Down, eight-pixel border clearance, selector preview and two recorded wing/row animations');
  }finally{await f.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

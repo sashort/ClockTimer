@@ -50,6 +50,8 @@
         fitOverGoal(host);
         const full=host.id==='endTripButton',padX=Math.min(9,Math.max(0,(host.clientWidth-(group.right-group.left))/2-1)),padY=full?Math.min(7,Math.max(0,(host.clientHeight-(group.bottom-group.top))/2-1)):7;
         const sides=[...host.querySelectorAll(':scope > .break-buffer-side')].map(e=>e.getBoundingClientRect()),buffered=sides.length===2;
+        // Include the full animated stroke around the central panel.
+        frame.dataset.panelWidth=String(group.right-group.left+2*padX+(buffered?3:0));
         const app=host.closest('.app')||host,area=app.getBoundingClientRect(),style=getComputedStyle(app),bounded=full||Boolean(host.closest('.compact-top-interval')),left=buffered?Math.max(area.left+(parseFloat(style.paddingLeft)||0),bounded?box.left+host.clientLeft:-Infinity):group.left-padX,right=buffered?Math.min(area.right-(parseFloat(style.paddingRight)||0),bounded?box.right-(parseFloat(getComputedStyle(host).borderRightWidth)||0):Infinity):group.right+padX,top=group.top-padY,bottom=group.bottom+padY,width=right-left,height=bottom-top;
         if(!(width>3&&height>3)){frame.hidden=true;return;}
         for(const [key,value] of Object.entries({left:left-box.left-host.clientLeft,top:top-box.top-host.clientTop,width,height})){const text=value+'px';if(frame.style[key]!==text)frame.style[key]=text;}
