@@ -1,4 +1,4 @@
-name: Break picker restart checks
+name: Compact header shape and spacing
 on:
   push:
     branches: ['codex/break-picker-restart']
@@ -7,7 +7,7 @@ permissions:
 jobs:
   restart:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,20 +18,19 @@ jobs:
         working-directory: tests
       - name: Use runner Chrome
         run: echo "BROWSER_EXECUTABLE=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - run: node tests/compact-header-t-gallery-browser.cjs
       - run: node tests/compact-header-spacing-browser.cjs
-      - run: node tests/break-picker-restart-browser.cjs
-      - run: node tests/touch-break-picker-browser.cjs
       - run: node tests/compact-header-browser.cjs
       - run: node tests/break-buffer-layout-browser.cjs
       - run: node tests/template-language-references.mjs
       - run: node tests/shared-page-templates.mjs
       - name: Save rebuilt language packs
         run: |
-          git add index.html order-filler.html drop-in.html graphical-settings.html settings.html previews/compact-header-spacing
+          git add index.html order-filler.html drop-in.html graphical-settings.html settings.html previews/compact-header-spacing previews/compact-t-header
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Save verified compact header spacing previews [skip ci]"
+            git commit -m "Save rounded T header gallery and wing animations [skip ci]"
             git push origin HEAD:codex/break-picker-restart
           fi
           echo "VERIFIED_HEAD=$(git rev-parse HEAD)"

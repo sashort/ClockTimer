@@ -22,7 +22,7 @@
 .app[data-compact-header="true"] .compact-top-header {
     display:grid;grid-template-rows:calc(var(--compact-top-primary-height) - var(--compact-top-header-gap) - 2 * var(--compact-top-spacing)) 0fr;
     grid-column:1/-1;grid-row:1;margin-top:var(--compact-top-header-gap);padding:var(--compact-top-spacing);position:relative;min-width:0;min-height:0;align-self:stretch;
-    color:var(--compact-top-ink);background:var(--compact-top-fill);border-radius:9px;overflow:hidden;isolation:isolate;
+    color:var(--compact-top-ink);background:transparent;border-radius:9px;overflow:hidden;isolation:isolate;
     transition:grid-template-rows 300ms ease;
 }
 .app[data-compact-header="true"][data-compact-header-rows="2"] .compact-top-header {grid-template-rows:calc(var(--compact-top-primary-height) - var(--compact-top-header-gap) - 2 * var(--compact-top-spacing)) 1fr;row-gap:var(--compact-top-row-gap);}
@@ -106,3 +106,7 @@ html[data-seasonal-theme="christmas"] .app {
 }
 .compact-top-cell[data-next="true"] :is(.compact-top-name,.compact-top-lock) {color:inherit;}
 .compact-top-cell[data-next="true"][data-selected="true"]:not([data-locked="true"]) .compact-top-name::before {background:currentColor;}
+
+/* One continuous, rounded silhouette; the background never clips the timer or wings. */
+.compact-top-backdrop {position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:-1;}
+.compact-top-backdrop path {fill:var(--compact-top-fill);}

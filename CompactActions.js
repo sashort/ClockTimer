@@ -61,6 +61,7 @@
         for(const element of [svg.querySelector('mask'),svg.querySelector('foreignObject')]){element.setAttribute('width',width);element.setAttribute('height',height);}
         for(const path of svg.querySelectorAll('path'))if(path.getAttribute('d')!==d)path.setAttribute('d',d);
         frame.hidden=false;
+        globalThis.WMOFCompactHeader?.refreshBackground?.(host);
     }
     function renderAttention(host,kind){
         if(!host)return;let frame=host.querySelector(':scope > .timer-attention-frame');

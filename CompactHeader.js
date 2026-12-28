@@ -40,8 +40,11 @@
         const idle=document.createElement('div');idle.className='compact-top-idle';
         idle.innerHTML='<span class="compact-top-idle-percent"></span><span class="compact-top-idle-time"></span>';
         const interval=document.createElement('div');interval.className='compact-top-interval';
-        root.append(readouts,idle,interval);app.querySelector('.trip-summary').append(root);
-        const view={app,root,readouts,idle,interval,borrowed:new Map(),frame:0,fitFrame:0};
+        const backdrop=document.createElementNS('http://www.w3.org/2000/svg','svg');
+        backdrop.classList.add('compact-top-backdrop');backdrop.setAttribute('aria-hidden','true');backdrop.setAttribute('focusable','false');
+        const backdropPath=document.createElementNS('http://www.w3.org/2000/svg','path');backdrop.append(backdropPath);
+        root.append(backdrop,readouts,idle,interval);app.querySelector('.trip-summary').append(root);
+        const view={app,root,readouts,idle,interval,backdrop,backdropPath,borrowed:new Map(),frame:0,fitFrame:0,backdropFrame:0};
         view.cells=[cell(view),cell(view)];view.standard=cell(view,true);
         view.cells[0].button.dataset.goal='trip';view.cells[1].button.dataset.goal='total';view.standard.button.style.order='2';view.motion=new Map();
         for(const [index,cell] of [...view.cells,view.standard].entries()){cell.value.id='compactHeaderTime'+index;cell.button.setAttribute('aria-describedby',cell.value.id);}
@@ -70,6 +73,49 @@
         cell.button.dataset.locked=String(Boolean(locked));cell.button.dataset.selected=String(Boolean(selected));
         cell.lock.hidden=!locked;put(cell.label,label);put(cell.metric,metric);put(cell.value,value);
         const caption=[label,metric].join(' ');if(cell.button.getAttribute('aria-label')!==caption)cell.button.setAttribute('aria-label',caption);
+    }
+    function roundedBackdrop(points,radius=8) {
+        const near=(point,other)=>{
+            const length=Math.hypot(other[0]-point[0],other[1]-point[1]),fraction=length?Math.min(radius/length,.5):0;
+            return [point[0]+(other[0]-point[0])*fraction,point[1]+(other[1]-point[1])*fraction];
+        };
+        const corners=points.map((point,index)=>({point,from:near(point,points[(index+points.length-1)%points.length]),to:near(point,points[(index+1)%points.length])}));
+        return 'M '+corners[0].from.join(' ')+' '+corners.map(c=>'L '+c.from.join(' ')+' Q '+c.point.join(' ')+' '+c.to.join(' ')).join(' ')+' Z';
+    }
+    function fitBackdrop(view) {
+        if(view.backdropFrame||view.root.hidden)return;
+        const draw=timestamp=>{
+            view.backdropFrame=0;if(view.root.hidden||view.app.dataset.compactHeader!=='true')return;
+            const box=view.root.getBoundingClientRect(),width=box.width,height=box.height;
+            if(!(width>0&&height>0))return;
+            const shaped=view.app.dataset.compactHeaderRows==='2'&&!view.readouts.hidden;
+            const spacing=parseFloat(getComputedStyle(view.root).paddingLeft)||8;
+            const timer=[...view.interval.children].find(node=>!node.hidden);
+            const labels=timer?[...timer.querySelectorAll(':scope > .break-action-label,:scope > span:not(.break-buffer-side),:scope > output')].filter(node=>node.getBoundingClientRect().width):[];
+            const labelWidth=Math.max(0,...labels.map(node=>node.getBoundingClientRect().width));
+            const wing=Math.max(0,Math.min(1,parseFloat(timer?.style.getPropertyValue('--buffer-wing-open'))||0));
+            const stemWidth=Math.min(width-4*spacing,Math.max(112,labelWidth+2*spacing*(1+wing)));
+            const shoulder=shaped?Math.min(height,view.readouts.getBoundingClientRect().bottom-box.top+spacing):height;
+            const target=[shaped?(width-stemWidth)/2:0,shaped?(width+stemWidth)/2:width,shoulder];
+            const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if(!view.backdropShape||reduced)view.backdropShape=target;
+            const elapsed=Math.max(1,Math.min(50,timestamp-(view.backdropAt??timestamp-16))),blend=1-Math.exp(-elapsed/65);
+            view.backdropAt=timestamp;
+            view.backdropShape=view.backdropShape.map((value,index)=>Math.abs(value-target[index])<.15?target[index]:value+(target[index]-value)*blend);
+            const [rawLeft,rawRight,rawTop]=view.backdropShape,left=Math.max(0,Math.min(width/2,rawLeft)),right=Math.min(width,Math.max(width/2,rawRight)),top=Math.min(height,Math.max(0,rawTop));
+            const points=[[0,0],[width,0],[width,top],[right,top],[right,height],[left,height],[left,top],[0,top]];
+            const path=roundedBackdrop(points);
+            view.backdrop.setAttribute('viewBox','0 0 '+width+' '+height);
+            if(view.backdropPath.getAttribute('d')!==path)view.backdropPath.setAttribute('d',path);
+            view.backdrop.dataset.shape=shaped?'t':'rectangle';
+            view.backdrop.dataset.stemLeft=String(left);view.backdrop.dataset.stemRight=String(right);view.backdrop.dataset.shoulder=String(top);
+            if(view.backdropShape.some((value,index)=>Math.abs(value-target[index])>.15))view.backdropFrame=requestAnimationFrame(draw);
+        };
+        view.backdropFrame=requestAnimationFrame(draw);
+    }
+    function refreshBackground(host) {
+        const app=host?.closest?.('.app'),view=app&&views.get(app);
+        if(view&&view.interval.contains(host))fitBackdrop(view);
     }
     function fit(view) {
         if(view.root.hidden||view.fitFrame)return;
@@ -110,6 +156,7 @@
                 }
                 view.endLock.style.left=(Math.max(root.left+9,Math.min(root.right-9,center))-root.left)+'px';
             }
+            fitBackdrop(view);
         });
     }
     function update(view) {
@@ -218,5 +265,5 @@
         if(document.body.classList.contains('settings-page'))return;
         view ||= init(app);view.state=state;view.options=options;view.schedule();
     }
-    globalThis.WMOFCompactHeader=Object.freeze({render});
+    globalThis.WMOFCompactHeader=Object.freeze({render,refreshBackground});
 })();
